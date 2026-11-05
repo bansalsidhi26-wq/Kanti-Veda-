@@ -1,0 +1,360 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --theme-bg-main: #FFFFFF;
+  --theme-bg-secondary: #F7FEF0;
+  --theme-text-main: #1F1F1F;
+  --theme-text-muted: #5C6E5A;
+  --theme-heading: #293B27;
+  --theme-card: #FFFFFF;
+  --theme-card-subtle: #FAFDF7;
+  --theme-border: #E2EBDC;
+  --theme-border-strong: #C2D4BA;
+  --theme-primary: #87E64C;
+  --theme-primary-text: #1F1F1F;
+}
+
+html.dark {
+  --theme-bg-main: #121212;
+  --theme-bg-secondary: #1E1E1E;
+  --theme-text-main: #F5F5F5;
+  --theme-text-muted: #9E9E9E;
+  --theme-heading: #FFFFFF;
+  --theme-card: #242424;
+  --theme-card-subtle: #1C1C1C;
+  --theme-border: #3A3A3A;
+  --theme-border-strong: #4A4A4A;
+  --theme-primary: #87E64C;
+  --theme-primary-text: #121212;
+}
+
+@theme {
+  --color-brand-primary: #87E64C;
+  --color-brand-cream: #F7FEF0;
+  --color-brand-dark: #1F1F1F;
+  --color-brand-forest: #293B27;
+  --color-brand-forest-light: #374E34;
+  --color-brand-forest-dark: #1C281B;
+  --color-brand-surface: #FFFFFF;
+  --color-brand-muted: #5C6E5A;
+  --color-brand-border: #E2EBDC;
+
+  /* Font Pairing: Playfair Display (Headings & Product Names) + Lato (Body, Nav & CTAs) */
+  --font-serif: "Playfair Display", Georgia, "Times New Roman", serif;
+  --font-sans: "Lato", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-heading: "Playfair Display", Georgia, "Times New Roman", serif;
+  --font-body: "Lato", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  /* Smooth 250ms Theme Transition */
+  html,
+  body,
+  header,
+  main,
+  footer,
+  nav,
+  article,
+  section,
+  aside,
+  input,
+  select,
+  textarea {
+    transition-property: background-color, border-color, color, fill, stroke, box-shadow;
+    transition-duration: 250ms;
+    transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  }
+
+  body {
+    font-family: var(--font-sans);
+    background-color: var(--theme-bg-secondary);
+    color: var(--theme-text-main);
+    font-size: 0.9375rem; /* 15px - optimal readability for Lato */
+    line-height: 1.625;
+    letter-spacing: 0.01em;
+  }
+
+  html.dark body {
+    background-color: #121212;
+    color: #F5F5F5;
+  }
+
+  /* ========================================================================= */
+  /* TYPOGRAPHY HIERARCHY & STYLING                                           */
+  /* Headings: Playfair Display – bold, elegant, sophisticated, and premium   */
+  /* Navigation & Main Points: Lato – bold (700) and highly distinctive       */
+  /* Body: Lato – clean, comfortable, regular weight line spacing             */
+  /* ========================================================================= */
+
+  /* Global Headings: Playfair Display */
+  h1, h2, h3, h4, .font-serif, .font-serif-title, .font-heading, .section-title {
+    font-family: var(--font-serif);
+    font-weight: 700;
+    text-rendering: optimizeLegibility;
+  }
+
+  /* H1: Main hero heading – bold (700), prominent, and elegant */
+  h1 {
+    font-family: var(--font-serif);
+    font-weight: 700;
+    line-height: 1.15;
+    letter-spacing: -0.02em;
+  }
+
+  /* H2: Major section headings – bold (700) with proper spacing */
+  h2 {
+    font-family: var(--font-serif);
+    font-weight: 700;
+    line-height: 1.25;
+    letter-spacing: -0.015em;
+  }
+
+  /* H3: Subsection headings and product category titles – bold (700) */
+  h3 {
+    font-family: var(--font-serif);
+    font-weight: 700;
+    line-height: 1.3;
+    letter-spacing: -0.01em;
+  }
+
+  /* H4: Subsection & feature card headings – bold (700) */
+  h4 {
+    font-family: var(--font-serif);
+    font-weight: 700;
+    line-height: 1.35;
+    letter-spacing: -0.005em;
+  }
+
+  /* H5 & H6: Section kickers, main points, and structured badges – bold (700) */
+  h5, h6, .main-point, .key-label, .feature-title {
+    font-family: var(--font-sans);
+    font-weight: 700;
+    line-height: 1.4;
+    letter-spacing: 0.04em;
+  }
+
+  /* Body text & Paragraphs: Lato – regular font weight (400) with comfortable line spacing */
+  p, li, dd, dt, blockquote {
+    font-family: var(--font-sans);
+    font-weight: 400;
+    line-height: 1.65;
+  }
+
+  /* Navigation Menu: Lato – bold (700) weight across normal, hover, and active states */
+  nav, .nav-item, [role="navigation"] {
+    font-family: var(--font-sans);
+    font-weight: 700;
+    letter-spacing: 0.035em;
+  }
+
+  nav button, nav a, .nav-link {
+    font-weight: 700;
+  }
+
+  /* Header Navigation Row: Specifically ensure selected nav component and all nav buttons are bold */
+  #header-nav-row nav,
+  #header-nav-row nav button,
+  #header-nav-row nav a,
+  #header-nav-row nav span {
+    font-weight: 700 !important;
+  }
+
+  /* Buttons & CTA Text: Lato – bold and clear for high visibility */
+  button, .btn, input[type="button"], input[type="submit"] {
+    font-family: var(--font-sans);
+    letter-spacing: 0.025em;
+  }
+
+  /* Product Names & Category Names: Playfair Display – bold (700) and distinctive */
+  .product-title, .product-name, .category-title, [data-product-title] {
+    font-family: var(--font-serif);
+    font-weight: 700;
+    letter-spacing: -0.01em;
+  }
+
+  /* Footer headings: Bold (700) and properly structured */
+  footer h4, footer h5, .footer-heading {
+    font-family: var(--font-sans);
+    font-weight: 700;
+    letter-spacing: 0.05em;
+  }
+
+  /* ========================================================================= */
+  /* INTERACTIVE CURSOR BEHAVIOR & TRANSITIONS                                 */
+  /* - cursor: pointer for buttons, links, clickable cards & controls          */
+  /* - cursor: text for text fields & search inputs                            */
+  /* - cursor: default for ordinary body copy and static elements              */
+  /* ========================================================================= */
+  button,
+  a,
+  [role="button"],
+  input[type="button"],
+  input[type="submit"],
+  input[type="reset"],
+  summary {
+    cursor: pointer;
+  }
+
+  input[type="text"],
+  input[type="email"],
+  input[type="tel"],
+  input[type="password"],
+  input[type="number"],
+  input[type="search"],
+  textarea {
+    cursor: text;
+  }
+
+  select {
+    cursor: pointer;
+  }
+}
+/* Custom scrollbar styling */
+::-webkit-scrollbar {
+  width: 8px;
+  height: 8px;
+}
+::-webkit-scrollbar-track {
+  background: #F7FEF0;
+}
+::-webkit-scrollbar-thumb {
+  background: #C2D4BA;
+  border-radius: 4px;
+}
+::-webkit-scrollbar-thumb:hover {
+  background: #293B27;
+}
+
+html.dark ::-webkit-scrollbar-track {
+  background: #1E1E1E;
+}
+html.dark ::-webkit-scrollbar-thumb {
+  background: #3A3A3A;
+  border-radius: 4px;
+}
+html.dark ::-webkit-scrollbar-thumb:hover {
+  background: #87E64C;
+}
+
+/* Dark mode typography optical refinements */
+html.dark h1,
+html.dark h2,
+html.dark h3,
+html.dark h4,
+html.dark .font-serif,
+html.dark .font-serif-title,
+html.dark .font-heading,
+html.dark .section-title {
+  color: #FFFFFF;
+}
+
+/* ========================================================================= */
+/* ELEGANT ANIMATION KEYFRAMES & UTILITIES                                   */
+/* Subtle, smooth, premium transitions designed for Kanti Veda               */
+/* ========================================================================= */
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes fadeInDown {
+  from {
+    opacity: 0;
+    transform: translateY(-8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@keyframes dropdownEnter {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+/* Page loading / route transition */
+.animate-page-enter {
+  animation: fadeIn 350ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-fade-in {
+  animation: fadeIn 450ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-fade-in-up {
+  animation: fadeInUp 450ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-fade-in-down {
+  animation: fadeInDown 300ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+.animate-dropdown {
+  animation: dropdownEnter 200ms cubic-bezier(0.16, 1, 0.3, 1) forwards;
+}
+
+/* Scroll reveal utility classes */
+.reveal-on-scroll {
+  opacity: 0;
+  transform: translateY(16px);
+  transition: opacity 500ms cubic-bezier(0.16, 1, 0.3, 1), transform 500ms cubic-bezier(0.16, 1, 0.3, 1);
+  will-change: opacity, transform;
+}
+
+.reveal-on-scroll.is-revealed {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* ========================================================================= */
+/* ACCESSIBILITY & MOTION PREFERENCES                                       */
+/* Smooth transitions default to 200ms–300ms ease-in-out                     */
+/* Respect user preference when reduced motion is requested                  */
+/* ========================================================================= */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+
+  .reveal-on-scroll {
+    opacity: 1 !important;
+    transform: none !important;
+    transition: none !important;
+  }
+}

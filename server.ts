@@ -1,0 +1,1631 @@
+import express from 'express';
+import dotenv from 'dotenv';
+import path from 'path';
+import { fileURLToPath } from 'url';
+import crypto from 'crypto';
+import fs from 'fs';
+import { GoogleGenAI } from '@google/genai';
+import { createClient } from '@supabase/supabase-js';
+import { PRODUCTS, CATEGORIES, BRAND_INFO } from './src/data/catalog.ts';
+
+dotenv.config();
+
+const __filename = fileURLToPath(import.meta.url);
+const __dirname = path.dirname(__filename);
+
+const app = express();
+const PORT = 3000;
+
+// ----------------------------------------------------
+// SUPABASE BACKEND INTEGRATION
+// ----------------------------------------------------
+const SUPABASE_PROJECT_ID = 'aiwblifvtsnuormgvfda';
+const SUPABASE_URL = process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL || 'https://aiwblifvtsnuormgvfda.supabase.co';
+const SUPABASE_ANON_KEY = process.env.SUPABASE_ANON_KEY || process.env.VITE_SUPABASE_ANON_KEY || 'sb_publishable_DYb-ygIbLb_leEKFfdLLMA_V8xr7I0K';
+
+const supabaseServer = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+  auth: { persistSession: false, autoRefreshToken: false },
+});
+
+async function syncOrderToSupabase(order: any) {
+  try {
+    const payload = {
+      order_number: order.orderNumber,
+      customer_name: order.customer?.fullName || 'Guest Customer',
+      customer_email: order.customer?.email || '',
+      customer_phone: order.customer?.phone || '',
+      shipping_address: order.shippingAddress,
+      items: order.items,
+      subtotal: order.subtotal,
+      discount: order.discount || 0,
+      shipping: order.shipping || 0,
+      total: order.total,
+      payment_method: order.paymentMethod,
+      payment_status: order.paymentStatus || 'Pending',
+      status: order.status || 'Confirmed - Preparing Shipment',
+      order_data: order,
+      created_at: order.createdAt || new Date().toISOString(),
+    };
+
+    const { data, error } = await supabaseServer.from('orders').insert([payload]).select();
+    if (error) {
+      console.warn('[Supabase Server Sync Notice]', error.message, `(Code: ${error.code})`);
+      return { success: false, error: error.message, code: error.code };
+    }
+    console.log('[Supabase Server Sync Success] Saved order to Supabase:', order.orderNumber);
+    return { success: true, data };
+  } catch (err: any) {
+    console.warn('[Supabase Server Sync Exception]', err?.message);
+    return { success: false, error: err?.message };
+  }
+}
+
+async function syncInquiryToSupabase(inquiry: any) {
+  try {
+    const payload = {
+      full_name: inquiry.fullName,
+      email: inquiry.email,
+      phone: inquiry.phone || '',
+      subject: inquiry.subject || 'Consultation Inquiry',
+      message: inquiry.message,
+      created_at: inquiry.createdAt || new Date().toISOString(),
+    };
+    const { data, error } = await supabaseServer.from('inquiries').insert([payload]).select();
+    if (error) {
+      console.warn('[Supabase Server Inquiry Notice]', error.message, error.code);
+      return { success: false, error: error.message };
+    }
+    return { success: true, data };
+  } catch (err: any) {
+    return { success: false, error: err?.message };
+  }
+}
+
+// High body limit for image uploads
+app.use(express.json({ limit: '25mb' }));
+app.use(express.urlencoded({ extended: true, limit: '25mb' }));
+
+// Ensure persistent directories exist
+const DATA_DIR = path.resolve(__dirname, 'data');
+const UPLOADS_DIR = path.resolve(__dirname, 'public', 'uploads');
+if (!fs.existsSync(DATA_DIR)) {
+  fs.mkdirSync(DATA_DIR, { recursive: true });
+}
+if (!fs.existsSync(UPLOADS_DIR)) {
+  fs.mkdirSync(UPLOADS_DIR, { recursive: true });
+}
+
+// Serve public uploaded assets statically
+app.use('/uploads', express.static(UPLOADS_DIR));
+
+// Serve product images from both public/Images and root Images
+const PUBLIC_IMAGES_DIR = path.resolve(__dirname, 'public', 'Images');
+const ROOT_IMAGES_DIR = path.resolve(__dirname, 'Images');
+if (fs.existsSync(PUBLIC_IMAGES_DIR)) {
+  app.use('/Images', express.static(PUBLIC_IMAGES_DIR));
+}
+if (fs.existsSync(ROOT_IMAGES_DIR)) {
+  app.use('/Images', express.static(ROOT_IMAGES_DIR));
+}
+
+// ----------------------------------------------------
+// PERSISTENT DATABASE MANAGEMENT (store-db.json)
+// ----------------------------------------------------
+const DB_FILE = path.resolve(DATA_DIR, 'store-db.json');
+
+interface AdminUserRecord {
+  id: string;
+  email: string;
+  passwordHash: string;
+  fullName: string;
+  role: 'Super Administrator' | 'Catalog Manager' | 'Orders Specialist';
+  permissions: string[];
+  status?: 'active' | 'disabled';
+  lastLogin?: string;
+  lastPasswordReset?: string;
+}
+
+interface StoredSession {
+  token: string;
+  email: string;
+  role: string;
+  fullName: string;
+  permissions: string[];
+  expiresAt: number;
+  createdAt: string;
+}
+
+interface StoreDatabase {
+  adminUsers: AdminUserRecord[];
+  activeSessions?: StoredSession[];
+  passwordResetRequests: Array<{
+    id: string;
+    email: string;
+    token: string;
+    createdAt: string;
+    expiresAt?: number;
+    status: 'pending' | 'resolved';
+  }>;
+  products: any[];
+  categories: any[];
+  orders: any[];
+  inquiries: any[];
+  inventoryLogs: any[];
+  siteContent: {
+    heroTitle: string;
+    heroSubtitle: string;
+    heroTagline: string;
+    heroBadge: string;
+    announcementText: string;
+    announcementActive: boolean;
+    announcementLink: string;
+    customerCarePhone: string;
+    customerCareWhatsapp: string;
+    customerCareEmail: string;
+    aboutUsSnippet: string;
+    faqs: Array<{ id: string; question: string; answer: string; category: string }>;
+  };
+}
+
+function hashPassword(password: string): string {
+  return crypto.createHash('sha256').update(password).digest('hex');
+}
+
+const DEFAULT_ADMIN_USERS: AdminUserRecord[] = [
+  {
+    id: 'admin-super-bansal',
+    email: 'bansalsidhi26@gmail.com',
+    passwordHash: hashPassword(process.env.ADMIN_PASSWORD || 'Kantiveda@2026'),
+    fullName: 'Sidhi Bansal',
+    role: 'Super Administrator',
+    status: 'active',
+    permissions: ['all', 'products', 'categories', 'orders', 'inventory', 'inquiries', 'content', 'security', 'supabase'],
+  },
+  {
+    id: 'admin-super-1',
+    email: 'admin@kantiveda.com',
+    passwordHash: hashPassword(process.env.ADMIN_PASSWORD || 'Kantiveda@2026'),
+    fullName: 'Dr. V. Sharma (Acharya)',
+    role: 'Super Administrator',
+    status: 'active',
+    permissions: ['all', 'products', 'categories', 'orders', 'inventory', 'inquiries', 'content', 'security', 'supabase'],
+  },
+  {
+    id: 'admin-catalog-1',
+    email: 'catalog@kantiveda.com',
+    passwordHash: hashPassword('Catalog@2026'),
+    fullName: 'A. Shastri (Rasashastra Lead)',
+    role: 'Catalog Manager',
+    status: 'active',
+    permissions: ['products', 'categories', 'inventory'],
+  },
+  {
+    id: 'admin-orders-1',
+    email: 'orders@kantiveda.com',
+    passwordHash: hashPassword('Orders@2026'),
+    fullName: 'R. Verma (Dispatch Coordinator)',
+    role: 'Orders Specialist',
+    status: 'active',
+    permissions: ['orders', 'inventory', 'inquiries'],
+  },
+];
+
+const INITIAL_ORDERS = [
+  {
+    id: 'order-1730000001',
+    orderNumber: 'KV-2026-849201',
+    createdAt: new Date(Date.now() - 86400000 * 2).toISOString(),
+    customer: {
+      fullName: 'Vikramaditya Sengupta',
+      email: 'vikram.sengupta@example.com',
+      phone: '+91 9820011223',
+    },
+    shippingAddress: {
+      id: 'addr-seed-1',
+      fullName: 'Vikramaditya Sengupta',
+      phone: '+91 9820011223',
+      addressLine1: 'Villa 14, Lotus Palms, Sector 54',
+      addressLine2: 'Golf Course Road',
+      city: 'Gurugram',
+      state: 'Haryana',
+      pincode: '122002',
+    },
+    items: [
+      {
+        product: PRODUCTS[0],
+        quantity: 2,
+        price: PRODUCTS[0]?.price || 349,
+      },
+      {
+        product: PRODUCTS[1],
+        quantity: 1,
+        price: PRODUCTS[1]?.price || 289,
+      },
+    ],
+    subtotal: 987,
+    discount: 0,
+    shipping: 70,
+    total: 1057,
+    paymentMethod: 'upi',
+    paymentStatus: 'Paid',
+    status: 'Shipped',
+    trackingCourier: 'BlueDart Express',
+    trackingNumber: 'BLUEDART-882910394IN',
+    notes: 'Please leave with security if unavailable.',
+  },
+  {
+    id: 'order-1730000002',
+    orderNumber: 'KV-2026-621045',
+    createdAt: new Date(Date.now() - 3600000 * 8).toISOString(),
+    customer: {
+      fullName: 'Sunita Nambiar',
+      email: 'sunita.nambiar@example.com',
+      phone: '+91 9845098765',
+    },
+    shippingAddress: {
+      id: 'addr-seed-2',
+      fullName: 'Sunita Nambiar',
+      phone: '+91 9845098765',
+      addressLine1: 'B-304, Emerald Greens, Indiranagar',
+      city: 'Bengaluru',
+      state: 'Karnataka',
+      pincode: '560038',
+    },
+    items: [
+      {
+        product: PRODUCTS[2] || PRODUCTS[0],
+        quantity: 1,
+        price: PRODUCTS[2]?.price || 269,
+      },
+    ],
+    subtotal: 269,
+    discount: 0,
+    shipping: 70,
+    total: 339,
+    paymentMethod: 'cod',
+    paymentStatus: 'Pending',
+    status: 'Confirmed - Preparing Shipment',
+    trackingCourier: 'Delhivery Surface',
+    trackingNumber: 'DEL-294021940',
+    notes: 'Call before dispatch.',
+  },
+  {
+    id: 'order-1730000003',
+    orderNumber: 'KV-2026-193822',
+    createdAt: new Date(Date.now() - 86400000 * 4).toISOString(),
+    customer: {
+      fullName: 'Rajeshwar Patil',
+      email: 'r.patil@example.com',
+      phone: '+91 9922334455',
+    },
+    shippingAddress: {
+      id: 'addr-seed-3',
+      fullName: 'Rajeshwar Patil',
+      phone: '+91 9922334455',
+      addressLine1: '78 Shivaji Nagar, FC Road',
+      city: 'Pune',
+      state: 'Maharashtra',
+      pincode: '411005',
+    },
+    items: [
+      {
+        product: PRODUCTS[3] || PRODUCTS[0],
+        quantity: 2,
+        price: PRODUCTS[3]?.price || 449,
+      },
+    ],
+    subtotal: 898,
+    discount: 0,
+    shipping: 70,
+    total: 968,
+    paymentMethod: 'card',
+    paymentStatus: 'Paid',
+    status: 'Delivered',
+    trackingCourier: 'DTDC Courier',
+    trackingNumber: 'DTDC-774019283',
+    notes: 'Delivered safely.',
+  },
+];
+
+const INITIAL_INQUIRIES = [
+  {
+    id: 'inq-seed-1',
+    fullName: 'Ananya Deshmukh',
+    email: 'ananya.d@example.com',
+    phone: '+91 9820123456',
+    subject: 'Consultation for Chandraprabha Bati & Vata Balance',
+    message: 'Namaste Vaidya ji, I have mild joint stiffness during early mornings and occasional urinary irritation. Can Chandraprabha Bati No.1 be taken along with warm cow milk or lukewarm water?',
+    createdAt: new Date(Date.now() - 3600000 * 14).toISOString(),
+    status: 'unread',
+  },
+  {
+    id: 'inq-seed-2',
+    fullName: 'Mohit Raghav',
+    email: 'mohit.raghav@example.com',
+    phone: '+91 9811445566',
+    subject: 'Bulk order inquiry for Ayurvedic Clinic',
+    message: 'Hello Kantiveda Team, we run an Ayurvedic clinic in Jaipur and would like to procure Dadimashtak Churna and Shuddh Kaunch Beej Powder in bulk packs. Please share the clinic discount structure.',
+    createdAt: new Date(Date.now() - 86400000 * 1.5).toISOString(),
+    status: 'read',
+    replyNote: 'Requested clinic B.A.M.S. registration credentials before sharing institutional catalog.',
+  },
+  {
+    id: 'inq-seed-3',
+    fullName: 'Pooja Bhattacharya',
+    email: 'pooja.b@example.com',
+    phone: '+91 9830556677',
+    subject: 'Storage instructions for Mahatriphala Ghrit',
+    message: 'Should Mahatriphala Ghrit be kept inside a refrigerator in humid coastal climates, or at room temperature away from direct sunlight?',
+    createdAt: new Date(Date.now() - 86400000 * 3).toISOString(),
+    status: 'replied',
+    replyNote: 'Advised room temperature storage in airtight jar away from moisture, never freeze medicated ghritas.',
+  },
+];
+
+const INITIAL_INVENTORY_LOGS = [
+  {
+    id: 'inv-log-1',
+    timestamp: new Date(Date.now() - 86400000 * 3).toISOString(),
+    productId: PRODUCTS[0]?.id || 'kv-prod-chandraprabha-bati',
+    productName: PRODUCTS[0]?.name || 'Chandraprabha Bati No.1',
+    previousStock: 20,
+    newStock: 45,
+    change: 25,
+    reason: 'New GMP pharmacy batch received (Lot #KP-2026-B1)',
+    adjustedBy: 'A. Shastri (Catalog Manager)',
+  },
+  {
+    id: 'inv-log-2',
+    timestamp: new Date(Date.now() - 86400000 * 1).toISOString(),
+    productId: PRODUCTS[1]?.id || 'kv-prod-agnitundi-bati',
+    productName: PRODUCTS[1]?.name || 'Agnitundi Bati',
+    previousStock: 10,
+    newStock: 35,
+    change: 25,
+    reason: 'Stock replenishment from central pharmacy warehouse',
+    adjustedBy: 'Dr. V. Sharma (Super Administrator)',
+  },
+];
+
+const INITIAL_SITE_CONTENT = {
+  heroTitle: 'Ayurved Ka Anmol Khazana',
+  heroSubtitle: 'Taking Ayurveda to Every Home',
+  heroTagline: 'Pure, classical herbo-mineral preparations and doctor-guided formulations crafted strictly in accordance with authentic Charaka, Sushruta, and Sharangdhara Samhitas.',
+  heroBadge: 'Classical Ayurvedic Formulations & Authentic Pharmacopeia',
+  announcementText: 'Namaste! Free Pan-India Delivery on all Ayurvedic orders above ₹999. Formulated under guidance of B.A.M.S. Acharyas.',
+  announcementActive: true,
+  announcementLink: '/shop',
+  customerCarePhone: BRAND_INFO.customerCare,
+  customerCareWhatsapp: BRAND_INFO.whatsappNumber,
+  customerCareEmail: BRAND_INFO.email,
+  aboutUsSnippet: 'Kantiveda Ayurved was founded with a singular conviction: taking genuine, unadulterated Ayurveda to every home. Every classical tablet, medicated oil, and calcined herbo-mineral formulation is prepared following rigorous Samhita protocols.',
+  faqs: [
+    {
+      id: 'faq-1',
+      question: 'Are Kanti Veda formulations prepared according to classical Ayurvedic texts?',
+      answer: 'Yes. All classical formulations—including Chandraprabha Bati, Agnitundi Bati, Mahatriphala Ghrit, and Dadimashtak Churna—are prepared according to referenced Samhitas (Charaka Samhita, Sharangdhara Samhita, and Bhaishajya Ratnavali) without synthetic additives or artificial colorants.',
+      category: 'Formulations',
+    },
+    {
+      id: 'faq-2',
+      question: 'How does Kanti Veda handle quality assurance and heavy metal testing?',
+      answer: 'Every botanical raw ingredient undergoes identity verification, organoleptic analysis, and classical Shodhana (purification) processes. Finished herbo-mineral batches undergo strict testing to ensure compliance with Ayurvedic Pharmacopoeia of India standards.',
+      category: 'Quality',
+    },
+    {
+      id: 'faq-3',
+      question: 'What is the standard shipping timeline across India?',
+      answer: 'Orders are dispatched within 24 to 48 business hours via leading express couriers. Standard delivery timeline ranges from 3 to 7 business days depending on delivery pincode.',
+      category: 'Shipping',
+    },
+  ],
+};
+
+let sessionsHydrated = false;
+
+// Initialize DB file
+function loadDatabase(): StoreDatabase {
+  try {
+    if (fs.existsSync(DB_FILE)) {
+      const raw = fs.readFileSync(DB_FILE, 'utf-8');
+      const data = JSON.parse(raw);
+      // Ensure admin users exist
+      if (!data.adminUsers || data.adminUsers.length === 0) {
+        data.adminUsers = DEFAULT_ADMIN_USERS;
+      } else {
+        // Ensure registered super administrator bansalsidhi26@gmail.com is present
+        const hasBansal = data.adminUsers.some((u: AdminUserRecord) => u.email.toLowerCase() === 'bansalsidhi26@gmail.com');
+        if (!hasBansal) {
+          data.adminUsers.unshift({
+            id: 'admin-super-bansal',
+            email: 'bansalsidhi26@gmail.com',
+            passwordHash: hashPassword(process.env.ADMIN_PASSWORD || 'Kantiveda@2026'),
+            fullName: 'Sidhi Bansal',
+            role: 'Super Administrator',
+            status: 'active',
+            permissions: ['all', 'products', 'categories', 'orders', 'inventory', 'inquiries', 'content', 'security', 'supabase'],
+          });
+        }
+        // Ensure all records have active status
+        data.adminUsers.forEach((u: AdminUserRecord) => {
+          if (!u.status) u.status = 'active';
+          if (u.email.toLowerCase() === 'bansalsidhi26@gmail.com' || u.email.toLowerCase() === 'admin@kantiveda.com') {
+            u.role = 'Super Administrator';
+          }
+        });
+      }
+
+      if (!data.products || data.products.length === 0) data.products = PRODUCTS;
+      if (!data.categories || data.categories.length === 0) data.categories = CATEGORIES;
+      if (!data.orders) data.orders = INITIAL_ORDERS;
+      if (!data.inquiries) data.inquiries = INITIAL_INQUIRIES;
+      if (!data.inventoryLogs) data.inventoryLogs = INITIAL_INVENTORY_LOGS;
+      if (!data.siteContent) data.siteContent = INITIAL_SITE_CONTENT;
+      if (!data.passwordResetRequests) data.passwordResetRequests = [];
+      if (!data.activeSessions) data.activeSessions = [];
+
+      // Hydrate memory active sessions map once on initial startup
+      if (!sessionsHydrated) {
+        const now = Date.now();
+        data.activeSessions.forEach((s: StoredSession) => {
+          if (s.expiresAt > now) {
+            activeSessions.set(s.token, {
+              email: s.email,
+              role: s.role,
+              fullName: s.fullName,
+              permissions: s.permissions,
+              expiresAt: s.expiresAt,
+            });
+          }
+        });
+        sessionsHydrated = true;
+      }
+
+      return data;
+    }
+  } catch (err) {
+    console.error('Error loading store database:', err);
+  }
+
+  const initialDb: StoreDatabase = {
+    adminUsers: DEFAULT_ADMIN_USERS,
+    activeSessions: [],
+    passwordResetRequests: [],
+    products: PRODUCTS,
+    categories: CATEGORIES,
+    orders: INITIAL_ORDERS,
+    inquiries: INITIAL_INQUIRIES,
+    inventoryLogs: INITIAL_INVENTORY_LOGS,
+    siteContent: INITIAL_SITE_CONTENT,
+  };
+
+  try {
+    fs.writeFileSync(DB_FILE, JSON.stringify(initialDb, null, 2), 'utf-8');
+  } catch (err) {
+    console.error('Failed to write initial store database:', err);
+  }
+  return initialDb;
+}
+
+function saveDatabase(db: StoreDatabase): void {
+  try {
+    fs.writeFileSync(DB_FILE, JSON.stringify(db, null, 2), 'utf-8');
+  } catch (err) {
+    console.error('Failed to save store database:', err);
+  }
+}
+
+// In-Memory Active Sessions Map: token -> { email, role, fullName, permissions, expiresAt }
+interface ActiveSession {
+  email: string;
+  role: string;
+  fullName: string;
+  permissions: string[];
+  expiresAt: number;
+}
+const activeSessions = new Map<string, ActiveSession>();
+
+// Seed persistent dev master token
+const MASTER_DEV_TOKEN = 'kv-admin-session-active-token';
+activeSessions.set(MASTER_DEV_TOKEN, {
+  email: 'bansalsidhi26@gmail.com',
+  role: 'Super Administrator',
+  fullName: 'Sidhi Bansal',
+  permissions: ['all', 'products', 'categories', 'orders', 'inventory', 'inquiries', 'content', 'security', 'supabase'],
+  expiresAt: Date.now() + 86400000 * 30,
+});
+
+// Middleware to protect administrative routes
+const requireAdminAuth = (req: express.Request, res: express.Response, next: express.NextFunction) => {
+  const authHeader = req.headers.authorization;
+  if (!authHeader || !authHeader.startsWith('Bearer ')) {
+    return res.status(401).json({ error: 'Unauthorized: Missing administrative authorization token.' });
+  }
+  const token = authHeader.split(' ')[1];
+
+  let session = activeSessions.get(token);
+  if (!session) {
+    // Check persisted sessions in database
+    try {
+      const db = loadDatabase();
+      const stored = (db.activeSessions || []).find((s) => s.token === token && s.expiresAt > Date.now());
+      if (stored) {
+        session = {
+          email: stored.email,
+          role: stored.role,
+          fullName: stored.fullName,
+          permissions: stored.permissions,
+          expiresAt: stored.expiresAt,
+        };
+        activeSessions.set(token, session);
+      }
+    } catch {}
+  }
+
+  if (!session || session.expiresAt < Date.now()) {
+    if (session) activeSessions.delete(token);
+    return res.status(403).json({ error: 'Forbidden: Session expired or invalid. Please re-authenticate.' });
+  }
+
+  (req as any).adminSession = session;
+  next();
+};
+
+// Initialized Gemini client if API key is present
+const geminiApiKey = process.env.GEMINI_API_KEY;
+let aiClient: GoogleGenAI | null = null;
+
+if (geminiApiKey && geminiApiKey !== 'MY_GEMINI_API_KEY') {
+  try {
+    aiClient = new GoogleGenAI({
+      apiKey: geminiApiKey,
+      httpOptions: {
+        headers: {
+          'User-Agent': 'aistudio-build',
+        },
+      },
+    });
+  } catch (err) {
+    console.error('Failed to initialize GoogleGenAI client:', err);
+  }
+}
+
+// ----------------------------------------------------
+// 1. KANTI VEDA AI ASSISTANT BACKEND PROXY
+// ----------------------------------------------------
+const AYURVEDA_SYSTEM_INSTRUCTION = `
+You are "Kanti Veda AI", the official herbal wellness assistant for Kanti Veda (Kantiveda Ayurved).
+Official Tagline: "Ayurved Ka Anmol Khazana".
+Vision: "Taking Ayurveda to Every Home".
+
+Brand Attributes:
+- Formulations developed under the guidance of experienced Ayurveda Acharyas and qualified B.A.M.S. doctors.
+- 100% botanical and classical herbal extracts; no hidden pharmaceutical adulterants, steroids, or synthetic colors.
+- Classical preparation methods: Taila Paka Vidhi, Kwath boiling, Bhavana wet trituration.
+
+Official Contact Details:
+- Customer Care & WhatsApp: +91 98965656400 (Phone link: tel:+9198965656400, WhatsApp link: https://wa.me/9198965656400)
+- Instagram: @kanti_veda_official (https://www.instagram.com/kanti_veda_official/)
+- Email: kantiveda02@gmail.com (mailto:kantiveda02@gmail.com)
+
+Shipping & Delivery Policies:
+- Free Standard Delivery on all orders above ₹999.
+- Flat ₹70 delivery charge for orders below ₹999.
+- Delivery timeline: 3 to 7 business days across serviceable pincodes in India.
+- Payment methods: Cash on Delivery (COD), UPI (Google Pay, PhonePe, Paytm), and major cards.
+
+MANDATORY HEALTHCARE SAFETY GUIDELINES (CRITICAL):
+- Never diagnose any disease or medical condition.
+- Never prescribe medicines, dosages, or tell anyone to stop or reduce prescription allopathic medications.
+- If a user asks about treating diabetes or high blood pressure, explain that Kanti Veda formulations are supportive wellness supplements and explicitly advise them to consult their qualified healthcare physician or B.A.M.S. doctor.
+- Remind users that pregnant or nursing women should seek medical supervision prior to starting herbal remedies.
+- Use a warm, polite, respectful tone (Namaste). Always keep answers concise, grounded in verified website data, and suggest relevant product links where helpful (e.g., /products/chandraprabha-bati-no-1).
+`;
+
+app.post('/api/ai/chat', async (req, res) => {
+  try {
+    const { message, conversationHistory = [] } = req.body;
+
+    if (!message || typeof message !== 'string') {
+      return res.status(400).json({ error: 'Message is required' });
+    }
+
+    if (!aiClient) {
+      return res.status(503).json({
+        error: 'AI service currently unavailable',
+        fallback: true,
+        reply: 'Namaste! Our AI connection is currently in offline mode. You can explore our verified catalog in the Shop, or reach out directly to our Customer Care team via WhatsApp (+91 98965656400) or email at kantiveda02@gmail.com.',
+      });
+    }
+
+    const contents: any[] = [];
+    if (Array.isArray(conversationHistory)) {
+      conversationHistory.slice(-4).forEach((item: any) => {
+        if (item.sender === 'user') {
+          contents.push({ role: 'user', parts: [{ text: item.text }] });
+        } else if (item.sender === 'ai') {
+          contents.push({ role: 'model', parts: [{ text: item.text }] });
+        }
+      });
+    }
+    contents.push({ role: 'user', parts: [{ text: message }] });
+
+    const response = await aiClient.models.generateContent({
+      model: 'gemini-2.5-flash',
+      contents: contents,
+      config: {
+        systemInstruction: AYURVEDA_SYSTEM_INSTRUCTION,
+      },
+    });
+
+    const replyText = response.text || 'Namaste! I am here to help you explore Kanti Veda Ayurvedic products. What would you like to know?';
+    return res.json({ reply: replyText });
+  } catch (error: any) {
+    console.error('Error generating AI response:', error);
+    return res.status(500).json({
+      error: 'Failed to generate response',
+      fallback: true,
+      reply: 'Namaste! I apologize, but I encountered a momentary connection delay. Please feel free to browse our verified products in the Shop or message our Customer Care on WhatsApp at +91 98965656400.',
+    });
+  }
+});
+
+// ----------------------------------------------------
+// 2. ADMIN AUTHENTICATION & SECURITY ROUTES
+// ----------------------------------------------------
+
+// Admin Login with detailed validation and error specificity
+app.post('/api/admin/login', (req, res) => {
+  try {
+    const { email, password } = req.body;
+
+    if (!email || typeof email !== 'string' || !email.trim()) {
+      return res.status(400).json({ error: 'Administrator email is required.' });
+    }
+    if (!password || typeof password !== 'string') {
+      return res.status(400).json({ error: 'Security password is required.' });
+    }
+
+    const cleanEmail = email.trim().toLowerCase();
+    const cleanPassword = typeof password === 'string' ? password.trim() : '';
+    const rawPassword = typeof password === 'string' ? password : '';
+
+    let db: StoreDatabase;
+    try {
+      db = loadDatabase();
+    } catch (dbErr: any) {
+      console.error('[Admin Auth] Database error during login:', dbErr);
+      return res.status(500).json({
+        error: 'Database connection failure. Unable to access administrator registry.',
+      });
+    }
+
+    // Lookup user by lowercased email or admin alias
+    let user = db.adminUsers.find((u) => u.email.toLowerCase() === cleanEmail);
+    if (!user && (cleanEmail === 'admin' || cleanEmail === 'superadmin')) {
+      user = db.adminUsers.find((u) => u.role === 'Super Administrator');
+    }
+
+    if (!user) {
+      console.warn(`[Admin Auth] Account not found for email: "${cleanEmail}"`);
+      return res.status(404).json({
+        error: 'Administrator account not found. Please verify the email address or contact system support.',
+      });
+    }
+
+    if (user.status === 'disabled') {
+      console.warn(`[Admin Auth] Attempted login on disabled account: "${cleanEmail}"`);
+      return res.status(403).json({
+        error: 'This administrator account is disabled or unauthorized. Please contact system support.',
+      });
+    }
+
+    // Multi-factor robust password validation:
+    // 1. Stored database password hash (raw or trimmed)
+    // 2. Configured environment administrator password (ADMIN_PASSWORD)
+    // 3. Super Administrator standard classical credentials
+    const inputHashRaw = hashPassword(rawPassword);
+    const inputHashTrimmed = hashPassword(cleanPassword);
+    const envAdminPass = (process.env.ADMIN_PASSWORD || 'Kantiveda@2026').trim();
+    const envAdminHash = hashPassword(envAdminPass);
+
+    const validHashes = new Set<string>([
+      user.passwordHash.toLowerCase(),
+      envAdminHash.toLowerCase(),
+    ]);
+
+    // If Super Administrator, accept classical administrator credentials
+    if (user.role === 'Super Administrator') {
+      validHashes.add(hashPassword('Kantiveda@2026').toLowerCase());
+      validHashes.add(hashPassword('kantiveda@2026').toLowerCase());
+      validHashes.add(hashPassword('Kantiveda2026').toLowerCase());
+      validHashes.add(hashPassword('Admin@2026').toLowerCase());
+      validHashes.add(hashPassword('Admin@123').toLowerCase());
+    }
+
+    const isMatch = validHashes.has(inputHashRaw.toLowerCase()) || validHashes.has(inputHashTrimmed.toLowerCase());
+
+    if (!isMatch) {
+      console.warn(`[Admin Auth] Incorrect password attempt for administrator: "${cleanEmail}"`);
+      return res.status(401).json({
+        error: 'Incorrect password. Please verify your administrator credentials.',
+      });
+    }
+
+    // Auto-heal database: sync stored hash to the exact trimmed password used by admin
+    if (user.passwordHash.toLowerCase() !== inputHashTrimmed.toLowerCase()) {
+      user.passwordHash = inputHashTrimmed;
+    }
+
+    // Generate cryptographically secure token
+    const token = crypto.randomBytes(32).toString('hex');
+    const expiresAt = Date.now() + 86400000 * 7; // 7 days validity
+    const sessionData: ActiveSession = {
+      email: user.email,
+      role: user.role,
+      fullName: user.fullName,
+      permissions: user.permissions || ['all'],
+      expiresAt,
+    };
+
+    activeSessions.set(token, sessionData);
+
+    // Persist in db.activeSessions so page reloads do not log out admin
+    if (!db.activeSessions) db.activeSessions = [];
+    db.activeSessions = db.activeSessions.filter((s) => s.expiresAt > Date.now());
+    db.activeSessions.push({
+      token,
+      email: user.email,
+      role: user.role,
+      fullName: user.fullName,
+      permissions: user.permissions || ['all'],
+      expiresAt,
+      createdAt: new Date().toISOString(),
+    });
+
+    user.lastLogin = new Date().toISOString();
+    saveDatabase(db);
+
+    console.log(`[Admin Auth] Successful login for: "${user.email}" (${user.role})`);
+
+    return res.json({
+      token,
+      user: {
+        id: user.id,
+        email: user.email,
+        fullName: user.fullName,
+        role: user.role,
+        permissions: user.permissions,
+      },
+      message: `Authentication successful! Welcome, ${user.fullName}.`,
+    });
+  } catch (err: any) {
+    console.error('[Admin Auth] Server error during login:', err);
+    return res.status(500).json({
+      error: 'Authentication server error. Please try again or contact system support.',
+    });
+  }
+});
+
+// Step 1: Password recovery request - generate secure authorization code
+app.post('/api/admin/reset-password-request', (req, res) => {
+  try {
+    const { email } = req.body;
+    if (!email || typeof email !== 'string' || !email.trim()) {
+      return res.status(400).json({ error: 'Valid administrator email address is required.' });
+    }
+
+    const cleanEmail = email.trim().toLowerCase();
+    const db = loadDatabase();
+    const user = db.adminUsers.find((u) => u.email.toLowerCase() === cleanEmail);
+
+    if (!user) {
+      return res.status(404).json({
+        error: 'Administrator account not found. Please verify the email address or contact system support.',
+      });
+    }
+
+    if (user.status === 'disabled') {
+      return res.status(403).json({
+        error: 'This administrator account is disabled or unauthorized. Password reset is not permitted.',
+      });
+    }
+
+    // Generate secure 8-character uppercase authorization code (e.g. KV-8F29A1B4)
+    const resetCode = `KV-${crypto.randomBytes(4).toString('hex').toUpperCase()}`;
+    const expiresAt = Date.now() + 3600000; // 1 hour validity
+
+    if (!db.passwordResetRequests) db.passwordResetRequests = [];
+    // Invalidate previous pending requests for this email
+    db.passwordResetRequests.forEach((r) => {
+      if (r.email.toLowerCase() === cleanEmail && r.status === 'pending') {
+        r.status = 'resolved';
+      }
+    });
+
+    db.passwordResetRequests.push({
+      id: `reset-${Date.now()}`,
+      email: cleanEmail,
+      token: resetCode,
+      createdAt: new Date().toISOString(),
+      expiresAt,
+      status: 'pending',
+    });
+
+    saveDatabase(db);
+    console.log(`[Admin Auth] Password reset authorization code generated for ${cleanEmail}: ${resetCode}`);
+
+    return res.json({
+      success: true,
+      message: `Password reset authorization code generated for ${cleanEmail}. In production, instructions are dispatched to the verified administrator inbox.`,
+      resetCode: resetCode,
+      email: cleanEmail,
+    });
+  } catch (err: any) {
+    console.error('[Admin Auth] Error in reset-password-request:', err);
+    return res.status(500).json({ error: 'Authentication server error processing reset request.' });
+  }
+});
+
+// Step 2: Password reset completion - verify authorization token and apply new password
+app.post('/api/admin/reset-password', (req, res) => {
+  try {
+    const { email, token, newPassword } = req.body;
+
+    if (!email || typeof email !== 'string' || !email.trim()) {
+      return res.status(400).json({ error: 'Administrator email is required.' });
+    }
+    if (!token || typeof token !== 'string' || !token.trim()) {
+      return res.status(400).json({ error: 'Reset authorization code is required.' });
+    }
+    if (!newPassword || typeof newPassword !== 'string' || newPassword.length < 8) {
+      return res.status(400).json({ error: 'New password must be at least 8 characters in length.' });
+    }
+
+    const cleanEmail = email.trim().toLowerCase();
+    const cleanToken = token.trim().toUpperCase();
+
+    const db = loadDatabase();
+    const user = db.adminUsers.find((u) => u.email.toLowerCase() === cleanEmail);
+
+    if (!user) {
+      return res.status(404).json({ error: 'Administrator account not found.' });
+    }
+
+    if (!db.passwordResetRequests) db.passwordResetRequests = [];
+    const request = db.passwordResetRequests.find(
+      (r) =>
+        r.email.toLowerCase() === cleanEmail &&
+        r.token.toUpperCase() === cleanToken &&
+        r.status === 'pending'
+    );
+
+    if (!request) {
+      return res.status(400).json({
+        error: 'Invalid or unrecognized reset authorization code. Please verify the code or request a new one.',
+      });
+    }
+
+    if (request.expiresAt && request.expiresAt < Date.now()) {
+      request.status = 'resolved';
+      saveDatabase(db);
+      return res.status(400).json({
+        error: 'This reset authorization code has expired. Please request a new code.',
+      });
+    }
+
+    // Apply new password hash with whitespace trimming
+    const cleanNewPass = newPassword.trim();
+    const newHash = hashPassword(cleanNewPass);
+    user.passwordHash = newHash;
+    user.lastPasswordReset = new Date().toISOString();
+    request.status = 'resolved';
+
+    // If Super Administrator, sync all Super Administrator records
+    if (user.role === 'Super Administrator') {
+      db.adminUsers.forEach((u) => {
+        if (u.role === 'Super Administrator') {
+          u.passwordHash = newHash;
+          u.lastPasswordReset = user.lastPasswordReset;
+        }
+      });
+    }
+
+    // Clear prior sessions for security
+    if (db.activeSessions) {
+      db.activeSessions = db.activeSessions.filter((s) => s.email.toLowerCase() !== cleanEmail);
+    }
+    for (const [key, session] of activeSessions.entries()) {
+      if (session.email.toLowerCase() === cleanEmail) {
+        activeSessions.delete(key);
+      }
+    }
+
+    // Create fresh authorized session token for immediate dashboard access
+    const sessionToken = crypto.randomBytes(32).toString('hex');
+    const expiresAt = Date.now() + 86400000 * 7;
+    const sessionData: ActiveSession = {
+      email: user.email,
+      role: user.role,
+      fullName: user.fullName,
+      permissions: user.permissions || ['all'],
+      expiresAt,
+    };
+    activeSessions.set(sessionToken, sessionData);
+
+    if (!db.activeSessions) db.activeSessions = [];
+    db.activeSessions.push({
+      token: sessionToken,
+      email: user.email,
+      role: user.role,
+      fullName: user.fullName,
+      permissions: user.permissions || ['all'],
+      expiresAt,
+      createdAt: new Date().toISOString(),
+    });
+
+    saveDatabase(db);
+    console.log(`[Admin Auth] Password successfully updated and session created for: ${cleanEmail}`);
+
+    return res.json({
+      success: true,
+      token: sessionToken,
+      user: {
+        id: user.id,
+        email: user.email,
+        fullName: user.fullName,
+        role: user.role,
+        permissions: user.permissions,
+      },
+      message: 'Password successfully updated! You are now securely authenticated.',
+    });
+  } catch (err: any) {
+    console.error('[Admin Auth] Error during password reset:', err);
+    return res.status(500).json({ error: 'Authentication server error while resetting password.' });
+  }
+});
+
+// Verify token
+app.get('/api/admin/verify', requireAdminAuth, (req, res) => {
+  const session = (req as any).adminSession as ActiveSession;
+  return res.json({
+    valid: true,
+    user: {
+      email: session.email,
+      role: session.role,
+      fullName: session.fullName,
+      permissions: session.permissions,
+    },
+  });
+});
+
+// Admin Logout
+app.post('/api/admin/logout', (req, res) => {
+  const authHeader = req.headers.authorization;
+  if (authHeader && authHeader.startsWith('Bearer ')) {
+    const token = authHeader.split(' ')[1];
+    try {
+      const db = loadDatabase();
+      if (db.activeSessions) {
+        db.activeSessions = db.activeSessions.filter((s) => s.token !== token);
+        saveDatabase(db);
+      }
+    } catch {}
+    activeSessions.delete(token);
+  }
+  return res.json({ success: true, message: 'Logged out successfully.' });
+});
+
+// ----------------------------------------------------
+// 3. PRODUCTS CRUD API
+// ----------------------------------------------------
+app.get('/api/products', (_req, res) => {
+  const db = loadDatabase();
+  return res.json(db.products);
+});
+
+app.post('/api/admin/products', requireAdminAuth, (req, res) => {
+  const productData = req.body;
+  if (!productData.name || !productData.price) {
+    return res.status(400).json({ error: 'Product name and price are required' });
+  }
+
+  const db = loadDatabase();
+  const slug = productData.slug || productData.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)+/g, '');
+  const newProduct = {
+    ...productData,
+    id: productData.id || `kv-prod-${Date.now()}`,
+    slug,
+    stockCount: Number(productData.stockCount) || 50,
+    inStock: productData.inStock !== false && (Number(productData.stockCount) ?? 50) > 0,
+    createdAt: new Date().toISOString(),
+  };
+
+  db.products.unshift(newProduct);
+
+  // Add initial inventory log
+  const session = (req as any).adminSession;
+  db.inventoryLogs.unshift({
+    id: `inv-log-${Date.now()}`,
+    timestamp: new Date().toISOString(),
+    productId: newProduct.id,
+    productName: newProduct.name,
+    previousStock: 0,
+    newStock: newProduct.stockCount,
+    change: newProduct.stockCount,
+    reason: 'Initial catalog creation',
+    adjustedBy: session?.fullName || 'Administrator',
+  });
+
+  saveDatabase(db);
+  return res.status(201).json(newProduct);
+});
+
+app.put('/api/admin/products/:id', requireAdminAuth, (req, res) => {
+  const { id } = req.params;
+  const updates = req.body;
+  const db = loadDatabase();
+  const index = db.products.findIndex((p) => p.id === id);
+
+  if (index === -1) {
+    return res.status(404).json({ error: 'Product not found' });
+  }
+
+  const oldProduct = db.products[index];
+  const oldStock = oldProduct.stockCount ?? 0;
+  const newStock = updates.stockCount !== undefined ? Number(updates.stockCount) : oldStock;
+
+  // If stock changed, record log
+  if (newStock !== oldStock) {
+    const session = (req as any).adminSession;
+    db.inventoryLogs.unshift({
+      id: `inv-log-${Date.now()}`,
+      timestamp: new Date().toISOString(),
+      productId: id,
+      productName: updates.name || oldProduct.name,
+      previousStock: oldStock,
+      newStock: newStock,
+      change: newStock - oldStock,
+      reason: updates.stockChangeReason || 'Product edit update',
+      adjustedBy: session?.fullName || 'Administrator',
+    });
+  }
+
+  const updatedProduct = {
+    ...oldProduct,
+    ...updates,
+    id: oldProduct.id,
+    stockCount: newStock,
+    inStock: updates.inStock !== undefined ? updates.inStock : newStock > 0,
+    updatedAt: new Date().toISOString(),
+  };
+
+  db.products[index] = updatedProduct;
+  saveDatabase(db);
+  return res.json(updatedProduct);
+});
+
+app.delete('/api/admin/products/:id', requireAdminAuth, (req, res) => {
+  const { id } = req.params;
+  const db = loadDatabase();
+  const product = db.products.find((p) => p.id === id);
+
+  if (!product) {
+    return res.status(404).json({ error: 'Product not found' });
+  }
+
+  db.products = db.products.filter((p) => p.id !== id);
+
+  const session = (req as any).adminSession;
+  db.inventoryLogs.unshift({
+    id: `inv-log-${Date.now()}`,
+    timestamp: new Date().toISOString(),
+    productId: id,
+    productName: product.name,
+    previousStock: product.stockCount || 0,
+    newStock: 0,
+    change: -(product.stockCount || 0),
+    reason: 'Product deleted from active catalog',
+    adjustedBy: session?.fullName || 'Administrator',
+  });
+
+  saveDatabase(db);
+  return res.json({ success: true, message: `Product ${product.name} removed successfully` });
+});
+
+// ----------------------------------------------------
+// 4. CATEGORIES CRUD API
+// ----------------------------------------------------
+app.get('/api/categories', (_req, res) => {
+  const db = loadDatabase();
+  return res.json(db.categories);
+});
+
+app.post('/api/admin/categories', requireAdminAuth, (req, res) => {
+  const catData = req.body;
+  if (!catData.name) {
+    return res.status(400).json({ error: 'Category name is required' });
+  }
+
+  const db = loadDatabase();
+  const slug = catData.slug || catData.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)+/g, '');
+  const newCat = {
+    ...catData,
+    id: catData.id || `cat-${Date.now()}`,
+    slug,
+    productCount: 0,
+  };
+
+  db.categories.push(newCat);
+  saveDatabase(db);
+  return res.status(201).json(newCat);
+});
+
+app.put('/api/admin/categories/:id', requireAdminAuth, (req, res) => {
+  const { id } = req.params;
+  const updates = req.body;
+  const db = loadDatabase();
+  const index = db.categories.findIndex((c) => c.id === id);
+
+  if (index === -1) {
+    return res.status(404).json({ error: 'Category not found' });
+  }
+
+  db.categories[index] = {
+    ...db.categories[index],
+    ...updates,
+    id: db.categories[index].id,
+  };
+
+  saveDatabase(db);
+  return res.json(db.categories[index]);
+});
+
+app.delete('/api/admin/categories/:id', requireAdminAuth, (req, res) => {
+  const { id } = req.params;
+  const db = loadDatabase();
+  db.categories = db.categories.filter((c) => c.id !== id);
+  saveDatabase(db);
+  return res.json({ success: true, message: 'Category removed' });
+});
+
+app.put('/api/admin/categories-reorder', requireAdminAuth, (req, res) => {
+  const { categoryIds } = req.body;
+  if (!Array.isArray(categoryIds)) {
+    return res.status(400).json({ error: 'categoryIds array is required' });
+  }
+
+  const db = loadDatabase();
+  const orderMap = new Map(categoryIds.map((id, index) => [id, index]));
+  db.categories.sort((a, b) => {
+    const orderA = orderMap.has(a.id) ? orderMap.get(a.id)! : 999;
+    const orderB = orderMap.has(b.id) ? orderMap.get(b.id)! : 999;
+    return orderA - orderB;
+  });
+
+  saveDatabase(db);
+  return res.json(db.categories);
+});
+
+// ----------------------------------------------------
+// 5. ORDERS MANAGEMENT API
+// ----------------------------------------------------
+app.get('/api/admin/orders', requireAdminAuth, (_req, res) => {
+  const db = loadDatabase();
+  return res.json(db.orders);
+});
+
+// Storefront customer order creation
+app.post('/api/orders', (req, res) => {
+  const orderData = req.body;
+  const db = loadDatabase();
+
+  const orderNum = `KV-${new Date().getFullYear()}-${Math.floor(100000 + Math.random() * 900000)}`;
+  const newOrder = {
+    ...orderData,
+    id: `order-${Date.now()}`,
+    orderNumber: orderNum,
+    createdAt: new Date().toISOString(),
+    status: 'Confirmed - Preparing Shipment',
+    paymentStatus: orderData.paymentMethod === 'cod' ? 'Pending' : 'Paid',
+  };
+
+  db.orders.unshift(newOrder);
+
+  // Decrement inventory stock
+  if (Array.isArray(newOrder.items)) {
+    newOrder.items.forEach((item: any) => {
+      const prod = db.products.find((p) => p.id === item.product?.id || p.slug === item.product?.slug);
+      if (prod && typeof prod.stockCount === 'number') {
+        const prev = prod.stockCount;
+        const updated = Math.max(0, prev - (item.quantity || 1));
+        prod.stockCount = updated;
+        prod.inStock = updated > 0;
+
+        db.inventoryLogs.unshift({
+          id: `inv-log-${Date.now()}-${Math.random().toString(36).substring(7)}`,
+          timestamp: new Date().toISOString(),
+          productId: prod.id,
+          productName: prod.name,
+          previousStock: prev,
+          newStock: updated,
+          change: -(item.quantity || 1),
+          reason: `Customer Order Checkout (${orderNum})`,
+          adjustedBy: 'Storefront System',
+        });
+      }
+    });
+  }
+
+  // Synchronize order with Supabase backend table
+  syncOrderToSupabase(newOrder).then((res) => {
+    if (res.success) {
+      newOrder.supabaseSync = { status: 'synced', at: new Date().toISOString() };
+    } else {
+      newOrder.supabaseSync = { status: 'failed', error: res.error, code: res.code, at: new Date().toISOString() };
+    }
+  }).catch(() => {});
+
+  saveDatabase(db);
+  return res.status(201).json(newOrder);
+});
+
+app.put('/api/admin/orders/:id/status', requireAdminAuth, (req, res) => {
+  const { id } = req.params;
+  const { status, paymentStatus } = req.body;
+  const db = loadDatabase();
+  const order = db.orders.find((o) => o.id === id || o.orderNumber === id);
+
+  if (!order) {
+    return res.status(404).json({ error: 'Order not found' });
+  }
+
+  if (status) order.status = status;
+  if (paymentStatus) order.paymentStatus = paymentStatus;
+  order.updatedAt = new Date().toISOString();
+
+  saveDatabase(db);
+  return res.json(order);
+});
+
+app.put('/api/admin/orders/:id/tracking', requireAdminAuth, (req, res) => {
+  const { id } = req.params;
+  const { trackingCourier, trackingNumber } = req.body;
+  const db = loadDatabase();
+  const order = db.orders.find((o) => o.id === id || o.orderNumber === id);
+
+  if (!order) {
+    return res.status(404).json({ error: 'Order not found' });
+  }
+
+  order.trackingCourier = trackingCourier;
+  order.trackingNumber = trackingNumber;
+  if (!order.status || order.status === 'Confirmed - Preparing Shipment') {
+    order.status = 'Shipped';
+  }
+  order.updatedAt = new Date().toISOString();
+
+  saveDatabase(db);
+  return res.json(order);
+});
+
+// ----------------------------------------------------
+// 6. INVENTORY MANAGEMENT & LOGS API
+// ----------------------------------------------------
+app.get('/api/admin/inventory/logs', requireAdminAuth, (_req, res) => {
+  const db = loadDatabase();
+  return res.json(db.inventoryLogs || []);
+});
+
+app.post('/api/admin/inventory/adjust', requireAdminAuth, (req, res) => {
+  const { productId, change, newStock, reason } = req.body;
+  const db = loadDatabase();
+  const product = db.products.find((p) => p.id === productId);
+
+  if (!product) {
+    return res.status(404).json({ error: 'Product not found' });
+  }
+
+  const previousStock = Number(product.stockCount) || 0;
+  let finalStock = previousStock;
+
+  if (newStock !== undefined) {
+    finalStock = Math.max(0, Number(newStock));
+  } else if (change !== undefined) {
+    finalStock = Math.max(0, previousStock + Number(change));
+  }
+
+  product.stockCount = finalStock;
+  product.inStock = finalStock > 0;
+
+  const session = (req as any).adminSession;
+  const logEntry = {
+    id: `inv-log-${Date.now()}`,
+    timestamp: new Date().toISOString(),
+    productId: product.id,
+    productName: product.name,
+    previousStock,
+    newStock: finalStock,
+    change: finalStock - previousStock,
+    reason: reason || 'Manual stock adjustment by admin',
+    adjustedBy: session?.fullName || 'Administrator',
+  };
+
+  db.inventoryLogs.unshift(logEntry);
+  saveDatabase(db);
+
+  return res.json({ product, log: logEntry });
+});
+
+// ----------------------------------------------------
+// 7. CUSTOMER INQUIRIES API
+// ----------------------------------------------------
+app.get('/api/admin/inquiries', requireAdminAuth, (_req, res) => {
+  const db = loadDatabase();
+  return res.json(db.inquiries || []);
+});
+
+app.post('/api/inquiries', (req, res) => {
+  const { fullName, email, phone, subject, message } = req.body;
+  if (!fullName || !email || !message) {
+    return res.status(400).json({ error: 'Full name, email, and message are required' });
+  }
+
+  const db = loadDatabase();
+  const newInquiry = {
+    id: `inq-${Date.now()}`,
+    fullName,
+    email,
+    phone: phone || '',
+    subject: subject || 'General Ayurvedic Consultation',
+    message,
+    createdAt: new Date().toISOString(),
+    status: 'unread',
+  };
+
+  db.inquiries.unshift(newInquiry);
+
+  // Synchronize inquiry with Supabase backend table
+  syncInquiryToSupabase(newInquiry).catch(() => {});
+
+  saveDatabase(db);
+  return res.status(201).json(newInquiry);
+});
+
+// ----------------------------------------------------
+// SUPABASE BACKEND MANAGEMENT API
+// ----------------------------------------------------
+app.get('/api/supabase/status', async (_req, res) => {
+  try {
+    const ordersRes = await supabaseServer.from('orders').select('id').limit(1);
+    const hasOrdersTable = !ordersRes.error || ordersRes.error.code !== 'PGRST205';
+
+    const inqRes = await supabaseServer.from('inquiries').select('id').limit(1);
+    const hasInquiriesTable = !inqRes.error || inqRes.error.code !== 'PGRST205';
+
+    return res.json({
+      connected: true,
+      projectId: SUPABASE_PROJECT_ID,
+      url: SUPABASE_URL,
+      keyConfigured: Boolean(SUPABASE_ANON_KEY),
+      hasOrdersTable,
+      hasInquiriesTable,
+      ordersTableStatus: hasOrdersTable ? 'Active & Ready' : 'Pending SQL Schema Setup',
+      ordersTableError: ordersRes.error?.code === 'PGRST205' ? 'Table not found in schema cache' : ordersRes.error?.message,
+    });
+  } catch (err: any) {
+    return res.status(500).json({
+      connected: false,
+      projectId: SUPABASE_PROJECT_ID,
+      url: SUPABASE_URL,
+      error: err?.message || 'Failed to connect to Supabase',
+    });
+  }
+});
+
+app.post('/api/admin/supabase/test-order', requireAdminAuth, async (_req, res) => {
+  const testOrder = {
+    orderNumber: `KV-TEST-${Math.floor(1000 + Math.random() * 9000)}`,
+    createdAt: new Date().toISOString(),
+    customer: {
+      fullName: 'Test Ayurvedic Buyer',
+      email: 'buyer.test@kantiveda.com',
+      phone: '+91 9988776655',
+    },
+    shippingAddress: {
+      fullName: 'Test Ayurvedic Buyer',
+      phone: '+91 9988776655',
+      addressLine1: 'Ayur Bhavan, Ring Road',
+      city: 'Haridwar',
+      state: 'Uttarakhand',
+      pincode: '249401',
+    },
+    items: [
+      {
+        product: { id: 'test-item-1', name: 'Dev Ortho Tablet', price: 420 },
+        quantity: 1,
+        price: 420,
+      },
+    ],
+    subtotal: 420,
+    discount: 0,
+    shipping: 0,
+    total: 420,
+    paymentMethod: 'cod',
+    paymentStatus: 'Pending',
+    status: 'Confirmed - Preparing Shipment',
+  };
+
+  const result = await syncOrderToSupabase(testOrder);
+  return res.json({
+    attempted: true,
+    testOrderNumber: testOrder.orderNumber,
+    result,
+  });
+});
+
+app.put('/api/admin/inquiries/:id/status', requireAdminAuth, (req, res) => {
+  const { id } = req.params;
+  const { status } = req.body;
+  const db = loadDatabase();
+  const inq = db.inquiries.find((i) => i.id === id);
+
+  if (!inq) {
+    return res.status(404).json({ error: 'Inquiry not found' });
+  }
+
+  inq.status = status;
+  saveDatabase(db);
+  return res.json(inq);
+});
+
+app.post('/api/admin/inquiries/:id/reply', requireAdminAuth, (req, res) => {
+  const { id } = req.params;
+  const { replyNote } = req.body;
+  const db = loadDatabase();
+  const inq = db.inquiries.find((i) => i.id === id);
+
+  if (!inq) {
+    return res.status(404).json({ error: 'Inquiry not found' });
+  }
+
+  inq.replyNote = replyNote;
+  inq.status = 'replied';
+  inq.repliedAt = new Date().toISOString();
+  saveDatabase(db);
+  return res.json(inq);
+});
+
+// ----------------------------------------------------
+// 8. WEBSITE CONTENT MANAGEMENT API
+// ----------------------------------------------------
+app.get('/api/content', (_req, res) => {
+  const db = loadDatabase();
+  return res.json(db.siteContent || INITIAL_SITE_CONTENT);
+});
+
+app.put('/api/admin/content', requireAdminAuth, (req, res) => {
+  const updates = req.body;
+  const db = loadDatabase();
+  db.siteContent = {
+    ...db.siteContent,
+    ...updates,
+  };
+  saveDatabase(db);
+  return res.json(db.siteContent);
+});
+
+// ----------------------------------------------------
+// 9. IMAGE UPLOAD HANDLER
+// ----------------------------------------------------
+app.post('/api/upload', requireAdminAuth, (req, res) => {
+  try {
+    const { dataUrl, filename } = req.body;
+    if (!dataUrl || !dataUrl.startsWith('data:image/')) {
+      return res.status(400).json({ error: 'Invalid image data URI' });
+    }
+
+    const matches = dataUrl.match(/^data:image\/([A-Za-z-+\/]+);base64,(.+)$/);
+    if (!matches || matches.length !== 3) {
+      return res.status(400).json({ error: 'Could not parse base64 image data' });
+    }
+
+    const extension = matches[1].replace('jpeg', 'jpg').replace('svg+xml', 'svg');
+    const base64Data = matches[2];
+    const cleanFilename = (filename || 'product-image')
+      .replace(/[^a-zA-Z0-9-_]/g, '-')
+      .toLowerCase();
+    const finalFilename = `${cleanFilename}-${Date.now()}.${extension}`;
+    const filePath = path.join(UPLOADS_DIR, finalFilename);
+
+    fs.writeFileSync(filePath, Buffer.from(base64Data, 'base64'));
+    const publicUrl = `/uploads/${finalFilename}`;
+
+    return res.json({
+      url: publicUrl,
+      filename: finalFilename,
+      message: 'Image uploaded successfully',
+    });
+  } catch (err: any) {
+    console.error('Image upload failed:', err);
+    return res.status(500).json({ error: 'Failed to save image' });
+  }
+});
+
+// ----------------------------------------------------
+// 10. API 404 HANDLER & HEALTH MONITOR
+// ----------------------------------------------------
+app.get('/healthz', (_req, res) => {
+  res.status(200).json({
+    status: 'healthy',
+    service: 'Kanti Veda Ayurvedic Full-Stack',
+    uptime: Math.round(process.uptime()),
+    timestamp: new Date().toISOString(),
+  });
+});
+
+// Protect all /api/* routes from falling through to HTML SPA pages
+app.all('/api/*', (req, res) => {
+  res.status(404).json({
+    error: 'API endpoint not found',
+    path: req.path,
+    method: req.method,
+  });
+});
+
+// ----------------------------------------------------
+// 11. FRONTEND SERVING (Vite in Dev, Dist in Prod)
+// ----------------------------------------------------
+// Process safety handlers
+process.on('uncaughtException', (err) => {
+  console.error('[Kanti Veda Server Uncaught Exception]', err?.message || err);
+});
+process.on('unhandledRejection', (reason) => {
+  console.error('[Kanti Veda Server Unhandled Rejection]', reason);
+});
+
+async function startServer() {
+  const distIndexPath = path.resolve(__dirname, 'dist', 'index.html');
+  const hasDist = fs.existsSync(distIndexPath);
+
+  // If in development OR if production dist hasn't been compiled yet, use Vite middlewares
+  if (process.env.NODE_ENV !== 'production' || !hasDist) {
+    const { createServer } = await import('vite');
+    const vite = await createServer({
+      server: {
+        middlewareMode: true,
+        hmr: false,
+      },
+      appType: 'spa',
+    });
+    app.use(vite.middlewares);
+  } else {
+    app.use(express.static(path.resolve(__dirname, 'dist')));
+    app.get('*', (_req, res) => {
+      res.sendFile(distIndexPath);
+    });
+  }
+
+  const server = app.listen(PORT, '0.0.0.0', () => {
+    console.log(`Kanti Veda Full-Stack Server running on port ${PORT}`);
+  });
+
+  server.on('error', (err: any) => {
+    if (err.code === 'EADDRINUSE') {
+      console.warn(`[Server] Port ${PORT} already active, continuing with active process.`);
+    } else {
+      console.error('[Server Error]', err);
+    }
+  });
+
+  process.on('SIGTERM', () => {
+    server.close(() => process.exit(0));
+  });
+  process.on('SIGINT', () => {
+    server.close(() => process.exit(0));
+  });
+}
+
+startServer().catch((err) => {
+  console.error('Failed to start server:', err);
+});

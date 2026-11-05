@@ -1,0 +1,95 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
+  <url>
+    <loc>https://kantiveda.com/</loc>
+    <changefreq>daily</changefreq>
+    <priority>1.0</priority>
+  </url>
+  <url>
+    <loc>https://kantiveda.com/shop</loc>
+    <changefreq>daily</changefreq>
+    <priority>0.9</priority>
+  </url>
+  <url>
+    <loc>https://kantiveda.com/about-us</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://kantiveda.com/quality-control</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://kantiveda.com/blog</loc>
+    <changefreq>weekly</changefreq>
+    <priority>0.8</priority>
+  </url>
+  <url>
+    <loc>https://kantiveda.com/contact</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://kantiveda.com/faq</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.7</priority>
+  </url>
+  <url>
+    <loc>https://kantiveda.com/medical-disclaimer</loc>
+    <changefreq>monthly</changefreq>
+    <priority>0.6</priority>
+  </url>
+  <url>
+    <loc>https://kantiveda.com/privacy-policy</loc>
+    <changefreq>yearly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
+    <loc>https://kantiveda.com/terms-and-conditions</loc>
+    <changefreq>yearly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
+    <loc>https://kantiveda.com/shipping-policy</loc>
+    <changefreq>yearly</changefreq>
+    <priority>0.5</priority>
+  </url>
+  <url>
+    <loc>https://kantiveda.com/return-refund-policy</loc>
+    <changefreq>yearly</changefreq>
+    <priority>0.5</priority>
+  </url>
+
+  <!-- Categories -->
+  <url><loc>https://kantiveda.com/categories/diabetes-metabolic</loc><priority>0.8</priority></url>
+  <url><loc>https://kantiveda.com/categories/joint-mobility</loc><priority>0.8</priority></url>
+  <url><loc>https://kantiveda.com/categories/respiratory</loc><priority>0.8</priority></url>
+  <url><loc>https://kantiveda.com/categories/digestive</loc><priority>0.8</priority></url>
+  <url><loc>https://kantiveda.com/categories/general-wellness</loc><priority>0.8</priority></url>
+  <url><loc>https://kantiveda.com/categories/skin-care</loc><priority>0.8</priority></url>
+  <url><loc>https://kantiveda.com/categories/weight-management</loc><priority>0.8</priority></url>
+  <url><loc>https://kantiveda.com/categories/kidney-health</loc><priority>0.8</priority></url>
+  <url><loc>https://kantiveda.com/categories/blood-pressure</loc><priority>0.8</priority></url>
+  <url><loc>https://kantiveda.com/categories/mens-wellness</loc><priority>0.8</priority></url>
+  <url><loc>https://kantiveda.com/categories/womens-wellness</loc><priority>0.8</priority></url>
+
+  <!-- Products -->
+  <url><loc>https://kantiveda.com/products/madhumeh-veda-tablet</loc><priority>0.9</priority></url>
+  <url><loc>https://kantiveda.com/products/sandhi-veda-taila</loc><priority>0.9</priority></url>
+  <url><loc>https://kantiveda.com/products/sandhi-veda-vati</loc><priority>0.8</priority></url>
+  <url><loc>https://kantiveda.com/products/shwas-veda-kashaya</loc><priority>0.8</priority></url>
+  <url><loc>https://kantiveda.com/products/paachan-veda-churna</loc><priority>0.8</priority></url>
+  <url><loc>https://kantiveda.com/products/urja-veda-rasayan</loc><priority>0.8</priority></url>
+  <url><loc>https://kantiveda.com/products/kanti-snan-lepa</loc><priority>0.8</priority></url>
+  <url><loc>https://kantiveda.com/products/medho-veda-guggulu</loc><priority>0.8</priority></url>
+  <url><loc>https://kantiveda.com/products/vrikka-veda-kwath</loc><priority>0.8</priority></url>
+  <url><loc>https://kantiveda.com/products/hrid-veda-vati</loc><priority>0.8</priority></url>
+  <url><loc>https://kantiveda.com/products/stree-veda-rasayan</loc><priority>0.8</priority></url>
+  <url><loc>https://kantiveda.com/products/vajra-veda-rasayan</loc><priority>0.8</priority></url>
+
+  <!-- Articles -->
+  <url><loc>https://kantiveda.com/blog/understanding-ayurvedic-metabolic-balance-gudmar-jamun</loc><priority>0.7</priority></url>
+  <url><loc>https://kantiveda.com/blog/dinacharya-ritucharya-daily-rituals-for-every-home</loc><priority>0.7</priority></url>
+  <url><loc>https://kantiveda.com/blog/the-triphala-principle-digestive-harmony-and-ojas</loc><priority>0.7</priority></url>
+</urlset>

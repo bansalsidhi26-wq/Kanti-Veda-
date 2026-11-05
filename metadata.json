@@ -1,0 +1,6 @@
+{
+  "name": "Kanti Veda - Ayurved Ka Anmol Khazana",
+  "description": "Authentic Ayurvedic healthcare, herbal wellness, and personal care formulations inspired by traditional knowledge and guided by quality standards.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
