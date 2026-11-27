@@ -1,6 +1,7 @@
 import React from 'react';
 import { useNavigation } from '../context/NavigationContext';
-import { BLOG_ARTICLES, PRODUCTS } from '../data/catalog';
+import { useCatalog } from '../context/CatalogContext';
+import { BLOG_ARTICLES } from '../data/catalog';
 import { ProductCard } from '../components/shop/ProductCard';
 import { BackToHome } from '../components/common/BackToHome';
 import { 
@@ -19,6 +20,7 @@ interface BlogDetailPageProps {
 
 export const BlogDetailPage: React.FC<BlogDetailPageProps> = ({ articleSlug }) => {
   const { navigate } = useNavigation();
+  const { products } = useCatalog();
 
   const article = BLOG_ARTICLES.find((a) => a.slug === articleSlug);
 
@@ -37,7 +39,7 @@ export const BlogDetailPage: React.FC<BlogDetailPageProps> = ({ articleSlug }) =
     );
   }
 
-  const relatedProducts = PRODUCTS.filter((p) =>
+  const relatedProducts = products.filter((p) =>
     article.relatedProducts.includes(p.slug)
   );
 

@@ -1,8 +1,9 @@
 import { PRODUCTS, CATEGORIES, BLOG_ARTICLES, BRAND_INFO } from '../data/catalog';
 import { Product, Category, BlogArticle, Order, InventoryLog, SiteContent, AdminUser } from '../data/types';
+import { calculateFinalPrice, getEffectiveDiscountPercentage } from '../utils/pricing';
 
-const PRODUCTS_STORAGE_KEY = 'kanti_veda_admin_products_v4';
-const CATEGORIES_STORAGE_KEY = 'kanti_veda_admin_categories_v4';
+const PRODUCTS_STORAGE_KEY = 'kanti_veda_admin_products_v5';
+const CATEGORIES_STORAGE_KEY = 'kanti_veda_admin_categories_v5';
 const BLOG_STORAGE_KEY = 'kanti_veda_admin_blog_v1';
 const INQUIRIES_STORAGE_KEY = 'kanti_veda_inquiries_v2';
 const ADMIN_TOKEN_KEY = 'kanti_veda_admin_token_v2';
@@ -81,19 +82,13 @@ export function clearAdminSession(): void {
 // ----------------------------------------------------------------
 export function getStoredProducts(): Product[] {
   try {
+    // Clean legacy v4 cache so old dummy products never resurface
+    localStorage.removeItem('kanti_veda_admin_products_v4');
+    localStorage.removeItem('kanti_veda_admin_categories_v4');
     const raw = localStorage.getItem(PRODUCTS_STORAGE_KEY);
     if (raw) {
       const parsed = JSON.parse(raw);
       if (Array.isArray(parsed)) {
-        const existingIds = new Set(parsed.map((p) => p.id));
-        const missing = PRODUCTS.filter((p) => !existingIds.has(p.id));
-        if (missing.length > 0) {
-          const merged = [...parsed, ...missing];
-          try {
-            localStorage.setItem(PRODUCTS_STORAGE_KEY, JSON.stringify(merged));
-          } catch {}
-          return merged;
-        }
         return parsed;
       }
     }
@@ -113,7 +108,7 @@ export async function fetchProductsFromApi(): Promise<Product[]> {
     const res = await fetch('/api/products');
     if (res.ok) {
       const data = await res.json();
-      if (Array.isArray(data) && data.length > 0) {
+      if (Array.isArray(data)) {
         saveStoredProducts(data);
         return data;
       }
@@ -129,6 +124,20 @@ export async function apiSaveProduct(productData: Partial<Product>, isNew = fals
   const url = isNew ? '/api/admin/products' : `/api/admin/products/${productData.id}`;
   const method = isNew ? 'POST' : 'PUT';
 
+  const normalizedMrp = Math.max(1, Math.round(Number(productData.mrp ?? productData.price ?? 399)));
+  const normalizedDiscount =
+    productData.discountPercentage !== undefined && Number.isFinite(Number(productData.discountPercentage))
+      ? Math.max(0, Math.min(100, Number(productData.discountPercentage)))
+      : getEffectiveDiscountPercentage(normalizedMrp, Number(productData.price ?? normalizedMrp), 15);
+  const normalizedPrice = calculateFinalPrice(normalizedMrp, normalizedDiscount);
+
+  const payload: Partial<Product> = {
+    ...productData,
+    mrp: normalizedMrp,
+    discountPercentage: normalizedDiscount,
+    price: normalizedPrice,
+  };
+
   try {
     const res = await fetch(url, {
       method,
@@ -136,7 +145,7 @@ export async function apiSaveProduct(productData: Partial<Product>, isNew = fals
         'Content-Type': 'application/json',
         Authorization: `Bearer ${token}`,
       },
-      body: JSON.stringify(productData),
+      body: JSON.stringify(payload),
     });
 
     if (res.ok) {
@@ -144,7 +153,7 @@ export async function apiSaveProduct(productData: Partial<Product>, isNew = fals
       const current = getStoredProducts();
       let updated: Product[];
       if (isNew) {
-        updated = [saved, ...current];
+        updated = [saved, ...current.filter((p) => p.id !== saved.id)];
       } else {
         updated = current.map((p) => (p.id === saved.id ? saved : p));
       }
@@ -157,33 +166,37 @@ export async function apiSaveProduct(productData: Partial<Product>, isNew = fals
 
   // Fallback local save
   const current = getStoredProducts();
+  const stockCount = Math.max(0, Math.round(Number(payload.stockCount ?? 25)));
   const saved: Product = {
-    ...productData,
-    id: productData.id || `kv-prod-${Date.now()}`,
-    slug: productData.slug || (productData.name || '').toLowerCase().replace(/[^a-z0-9]+/g, '-'),
-    name: productData.name || 'Untitled Formulation',
-    category: productData.category || 'Bati',
-    categorySlug: productData.categorySlug || 'bati',
-    subtitle: productData.subtitle || '',
-    price: Number(productData.price) || 299,
-    mrp: Number(productData.mrp) || 399,
-    inStock: productData.inStock !== false && (Number(productData.stockCount) ?? 10) > 0,
-    stockCount: Number(productData.stockCount) || 25,
-    packSize: productData.packSize || '60 Tablets',
-    form: productData.form || 'Tablet',
-    shortDesc: productData.shortDesc || '',
-    fullDesc: productData.fullDesc || '',
-    keyBenefits: productData.keyBenefits || [],
-    ingredients: productData.ingredients || [],
-    dosageGuideline: productData.dosageGuideline || '1-2 tablets twice daily with warm water',
-    storage: productData.storage || 'Store in a cool, dry place away from direct sunlight',
-    precautions: productData.precautions || ['Keep out of reach of children.'],
-    faqs: productData.faqs || [],
-    accentColor: productData.accentColor || '#87E64C',
-    illustrationType: productData.illustrationType || 'tablet-bottle',
+    ...payload,
+    id: payload.id || `kv-prod-${Date.now()}`,
+    slug: payload.slug || (payload.name || '').toLowerCase().replace(/[^a-z0-9]+/g, '-'),
+    name: payload.name || 'Untitled Formulation',
+    category: payload.category || 'Bati',
+    categorySlug: payload.categorySlug || 'bati',
+    subtitle: payload.subtitle || '',
+    price: normalizedPrice,
+    mrp: normalizedMrp,
+    discountPercentage: normalizedDiscount,
+    inStock: payload.inStock !== false && stockCount > 0,
+    stockCount,
+    packSize: payload.packSize || '60 Tab.',
+    form: payload.form || 'Tablet',
+    shortDesc: payload.shortDesc || '',
+    fullDesc: payload.fullDesc || '',
+    keyBenefits: payload.keyBenefits || [],
+    ingredients: payload.ingredients || [],
+    dosageGuideline: payload.dosageGuideline || '1-2 tablets twice daily with warm water',
+    storage: payload.storage || 'Store in a cool, dry place away from direct sunlight',
+    precautions: payload.precautions || ['Keep out of reach of children.'],
+    faqs: payload.faqs || [],
+    accentColor: payload.accentColor || '#87E64C',
+    illustrationType: payload.illustrationType || 'tablet-bottle',
   };
 
-  const updated = isNew ? [saved, ...current] : current.map((p) => (p.id === saved.id ? saved : p));
+  const updated = isNew
+    ? [saved, ...current.filter((p) => p.id !== saved.id)]
+    : current.map((p) => (p.id === saved.id ? saved : p));
   saveStoredProducts(updated);
   return saved;
 }

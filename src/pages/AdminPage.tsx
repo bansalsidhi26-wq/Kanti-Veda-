@@ -24,6 +24,7 @@ import {
   CustomerInquiry 
 } from '../services/adminStore';
 import { Product, Category, Order, InventoryLog, SiteContent, AdminUser } from '../data/types';
+import { calculateFinalPrice, getEffectiveDiscountPercentage } from '../utils/pricing';
 import { 
   LayoutDashboard, 
   Package, 
@@ -76,9 +77,12 @@ import {
   checkSupabaseStatus 
 } from '../services/supabase';
 import { ThemeSwitcher } from '../components/common/ThemeSwitcher';
+import { LanguageSwitcher } from '../components/common/LanguageSwitcher';
+import { useLanguage } from '../context/LanguageContext';
 
 export const AdminPage: React.FC = () => {
   const { navigate } = useNavigation();
+  const { isHindi } = useLanguage();
   const { products, categories, refreshCatalog } = useCatalog();
 
   // Authentication State
@@ -306,6 +310,8 @@ export const AdminPage: React.FC = () => {
 
   const handleOpenAddProduct = () => {
     setIsNewProduct(true);
+    const defaultMrp = 400;
+    const defaultDiscount = 15;
     setEditingProduct({
       id: `kv-prod-${Date.now()}`,
       name: '',
@@ -313,11 +319,12 @@ export const AdminPage: React.FC = () => {
       subtitle: '',
       category: categories[0]?.name || 'Bati',
       categorySlug: categories[0]?.slug || 'bati',
-      price: 349,
-      mrp: 449,
+      mrp: defaultMrp,
+      discountPercentage: defaultDiscount,
+      price: calculateFinalPrice(defaultMrp, defaultDiscount),
       inStock: true,
       stockCount: 40,
-      packSize: '60 Tablets (500mg each)',
+      packSize: '60 Tab.',
       form: 'Tablet',
       shortDesc: '',
       fullDesc: '',
@@ -335,7 +342,14 @@ export const AdminPage: React.FC = () => {
 
   const handleOpenEditProduct = (prod: Product) => {
     setIsNewProduct(false);
-    setEditingProduct({ ...prod });
+    const mrp = Math.max(1, Math.round(Number(prod.mrp ?? prod.price ?? 0)));
+    const discountPercentage = getEffectiveDiscountPercentage(mrp, prod.price, prod.discountPercentage);
+    setEditingProduct({
+      ...prod,
+      mrp,
+      discountPercentage,
+      price: calculateFinalPrice(mrp, discountPercentage),
+    });
   };
 
   const handleSaveProduct = async (e: React.FormEvent) => {
@@ -347,10 +361,19 @@ export const AdminPage: React.FC = () => {
       // Find category slug
       const matchedCat = categories.find((c) => c.name === editingProduct.category);
       const catSlug = matchedCat?.slug || editingProduct.categorySlug || 'bati';
+      const mrp = Math.max(1, Math.round(Number(editingProduct.mrp ?? editingProduct.price ?? 0)));
+      const discountPercentage = Math.max(
+        0,
+        Math.min(100, Number(editingProduct.discountPercentage ?? 15))
+      );
+      const price = calculateFinalPrice(mrp, discountPercentage);
 
       await apiSaveProduct(
         {
           ...editingProduct,
+          mrp,
+          discountPercentage,
+          price,
           categorySlug: catSlug,
           inStock: (editingProduct.stockCount ?? 0) > 0,
         },
@@ -649,20 +672,22 @@ export const AdminPage: React.FC = () => {
             <div>
               <div className="flex items-center gap-2">
                 <span className="font-serif font-bold text-base text-[#1F1F1F] dark:text-[#FFFFFF]">
-                  Kanti Veda Admin
+                  {isHindi ? 'कांतिवेदा एडमिन' : 'Kanti Veda Admin'}
                 </span>
                 <span className="text-[10px] font-bold px-2 py-0.5 rounded-full bg-[#87E64C]/30 text-[#293B27] dark:text-[#87E64C] border border-[#87E64C]/50 uppercase tracking-wider">
-                  Live Operations
+                  {isHindi ? 'लाइव संचालन' : 'Live Operations'}
                 </span>
               </div>
               <p className="text-[11px] text-[#5C6E5A] dark:text-[#A0AFA0] font-medium leading-none">
-                Ayurved Ka Anmol Khazana · Internal Management Console
+                {isHindi ? 'Ayurveda ka anmol khazana · आंतरिक प्रबंधन कंसोल' : 'Ayurveda ka anmol khazana · Internal Management Console'}
               </p>
             </div>
           </div>
 
           {/* Quick Actions & Profile */}
           <div className="flex items-center gap-2.5">
+            {/* Language Selector in Admin Header */}
+            <LanguageSwitcher variant="icon-button" />
             
             {/* Theme Toggle in Admin Header */}
             <ThemeSwitcher variant="icon-button" />
@@ -673,7 +698,7 @@ export const AdminPage: React.FC = () => {
               className="hidden sm:inline-flex items-center gap-1.5 text-xs font-bold text-[#293B27] dark:text-[#87E64C] hover:text-[#1F1F1F] dark:hover:text-[#FFFFFF] px-3 py-1.5 rounded-lg border border-[#E2EBDC] dark:border-[#3A3A3A] hover:border-[#87E64C] bg-[#F7FEF0]/50 dark:bg-[#242424] hover:bg-[#F7FEF0] dark:hover:bg-[#1E1E1E] transition-colors cursor-pointer"
             >
               <ExternalLink className="w-3.5 h-3.5" />
-              <span>Visit Customer Store</span>
+              <span>{isHindi ? 'ग्राहक स्टोर देखें' : 'Visit Customer Store'}</span>
             </button>
 
             {/* Profile Chip */}
@@ -694,7 +719,7 @@ export const AdminPage: React.FC = () => {
             {/* Logout Button */}
             <button
               onClick={handleLogout}
-              title="Secure Logout"
+              title={isHindi ? 'लॉगआउट करें' : 'Secure Logout'}
               className="p-2 rounded-lg text-[#5C6E5A] dark:text-[#A0AFA0] hover:text-red-700 dark:hover:text-red-400 hover:bg-red-50 dark:hover:bg-red-950/40 border border-transparent hover:border-red-200 transition-colors cursor-pointer"
             >
               <LogOut className="w-4 h-4" />
@@ -723,7 +748,7 @@ export const AdminPage: React.FC = () => {
             >
               <div className="flex items-center gap-2.5">
                 <LayoutDashboard className={`w-4 h-4 ${activeTab === 'dashboard' ? 'text-[#87E64C]' : 'text-[#5C6E5A]'}`} />
-                <span>Dashboard Overview</span>
+                <span>{isHindi ? 'डैशबोर्ड अवलोकन' : 'Dashboard Overview'}</span>
               </div>
             </button>
 
@@ -738,7 +763,7 @@ export const AdminPage: React.FC = () => {
             >
               <div className="flex items-center gap-2.5">
                 <Package className={`w-4 h-4 ${activeTab === 'products' ? 'text-[#87E64C]' : 'text-[#5C6E5A]'}`} />
-                <span>Product Catalog</span>
+                <span>{isHindi ? 'उत्पाद कैटलॉग' : 'Product Catalog'}</span>
               </div>
               <span className={`text-[10px] px-2 py-0.5 rounded-full font-bold ${
                 activeTab === 'products' ? 'bg-white/20 text-white' : 'bg-[#E2EBDC] text-[#293B27]'
@@ -758,7 +783,7 @@ export const AdminPage: React.FC = () => {
             >
               <div className="flex items-center gap-2.5">
                 <FolderTree className={`w-4 h-4 ${activeTab === 'categories' ? 'text-[#87E64C]' : 'text-[#5C6E5A]'}`} />
-                <span>Categories</span>
+                <span>{isHindi ? 'श्रेणियां' : 'Categories'}</span>
               </div>
               <span className={`text-[10px] px-2 py-0.5 rounded-full font-bold ${
                 activeTab === 'categories' ? 'bg-white/20 text-white' : 'bg-[#E2EBDC] text-[#293B27]'
@@ -778,11 +803,11 @@ export const AdminPage: React.FC = () => {
             >
               <div className="flex items-center gap-2.5">
                 <ShoppingBag className={`w-4 h-4 ${activeTab === 'orders' ? 'text-[#87E64C]' : 'text-[#5C6E5A]'}`} />
-                <span>Customer Orders</span>
+                <span>{isHindi ? 'ग्राहक ऑर्डर्स' : 'Customer Orders'}</span>
               </div>
               {pendingOrders > 0 && (
                 <span className="text-[10px] px-2 py-0.5 rounded-full font-bold bg-[#87E64C] text-[#1F1F1F]">
-                  {pendingOrders} new
+                  {pendingOrders} {isHindi ? 'नए' : 'new'}
                 </span>
               )}
             </button>
@@ -798,11 +823,11 @@ export const AdminPage: React.FC = () => {
             >
               <div className="flex items-center gap-2.5">
                 <Boxes className={`w-4 h-4 ${activeTab === 'inventory' ? 'text-[#87E64C]' : 'text-[#5C6E5A]'}`} />
-                <span>Inventory & Audit Logs</span>
+                <span>{isHindi ? 'इन्वेंट्री व ऑडिट लॉग' : 'Inventory & Audit Logs'}</span>
               </div>
               {lowStockProducts.length > 0 && (
                 <span className="text-[10px] px-2 py-0.5 rounded-full font-bold bg-amber-100 text-amber-800 border border-amber-200">
-                  {lowStockProducts.length} low
+                  {lowStockProducts.length} {isHindi ? 'कम' : 'low'}
                 </span>
               )}
             </button>
@@ -818,7 +843,7 @@ export const AdminPage: React.FC = () => {
             >
               <div className="flex items-center gap-2.5">
                 <Mail className={`w-4 h-4 ${activeTab === 'inquiries' ? 'text-[#87E64C]' : 'text-[#5C6E5A]'}`} />
-                <span>Customer Inquiries</span>
+                <span>{isHindi ? 'ग्राहक पूछताछ' : 'Customer Inquiries'}</span>
               </div>
               {unreadInquiries > 0 && (
                 <span className="text-[10px] px-2 py-0.5 rounded-full font-bold bg-red-100 text-red-800 border border-red-200">
@@ -838,7 +863,7 @@ export const AdminPage: React.FC = () => {
             >
               <div className="flex items-center gap-2.5">
                 <Globe className={`w-4 h-4 ${activeTab === 'content' ? 'text-[#87E64C]' : 'text-[#5C6E5A]'}`} />
-                <span>Website Content</span>
+                <span>{isHindi ? 'वेबसाइट सामग्री' : 'Website Content'}</span>
               </div>
             </button>
 
@@ -856,7 +881,7 @@ export const AdminPage: React.FC = () => {
             >
               <div className="flex items-center gap-2.5">
                 <Database className={`w-4 h-4 ${activeTab === 'supabase' ? 'text-[#87E64C]' : 'text-[#5C6E5A]'}`} />
-                <span>Supabase Backend</span>
+                <span>{isHindi ? 'सुपाबेस बैकएंड' : 'Supabase Backend'}</span>
               </div>
               <span className={`text-[10px] px-2 py-0.5 rounded-full font-bold ${
                 activeTab === 'supabase' ? 'bg-[#87E64C] text-[#1F1F1F]' : 'bg-[#E2EBDC] text-[#293B27]'
@@ -1279,14 +1304,30 @@ export const AdminPage: React.FC = () => {
 
                           {/* Price */}
                           <td className="py-3 px-4">
-                            <div className="font-bold text-[#1F1F1F]">
-                              ₹{prod.price}
-                            </div>
-                            {prod.mrp > prod.price && (
-                              <div className="text-[10px] text-[#5C6E5A] line-through">
-                                ₹{prod.mrp}
-                              </div>
-                            )}
+                            {(() => {
+                              const disc = getEffectiveDiscountPercentage(prod.mrp, prod.price, prod.discountPercentage);
+                              const roundedPrice = Math.round(prod.price);
+                              const roundedMrp = Math.round(prod.mrp);
+                              return (
+                                <div className="space-y-0.5">
+                                  <div className="flex items-center gap-1.5">
+                                    <span className="font-bold text-[#1F1F1F] tabular-nums">
+                                      ₹{roundedPrice}
+                                    </span>
+                                    {disc > 0 && (
+                                      <span className="px-1.5 py-0.5 rounded bg-[#87E64C]/30 text-[#293B27] text-[10px] font-bold">
+                                        {disc}% OFF
+                                      </span>
+                                    )}
+                                  </div>
+                                  {roundedMrp > roundedPrice && (
+                                    <div className="text-[10px] text-[#5C6E5A] line-through tabular-nums">
+                                      ₹{roundedMrp}
+                                    </div>
+                                  )}
+                                </div>
+                              );
+                            })()}
                           </td>
 
                           {/* Inventory */}
@@ -2595,32 +2636,94 @@ export const AdminPage: React.FC = () => {
                 </div>
               </div>
 
-              {/* Pricing & Stock */}
+              {/* Pricing & Discount Auto-Calculation */}
+              <div className="p-4 rounded-2xl border border-[#E2EBDC] bg-[#F7FEF0]/60 space-y-3">
+                <div className="flex items-center justify-between flex-wrap gap-2">
+                  <span className="text-xs font-bold text-[#293B27]">
+                    Pricing & Automatic Discount Calculation
+                  </span>
+                  <span className="text-[10px] font-semibold text-[#5C6E5A]">
+                    Rounded to nearest whole rupee (no decimals)
+                  </span>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                  <div>
+                    <label className="block text-xs font-bold text-[#1F1F1F] mb-1">
+                      Original Price / MRP (₹) *
+                    </label>
+                    <input
+                      type="number"
+                      required
+                      min={1}
+                      step={1}
+                      value={editingProduct.mrp ?? 0}
+                      onChange={(e) => {
+                        const nextMrp = Math.max(0, Math.round(Number(e.target.value) || 0));
+                        const disc = editingProduct.discountPercentage ?? 15;
+                        setEditingProduct({
+                          ...editingProduct,
+                          mrp: nextMrp,
+                          price: calculateFinalPrice(nextMrp, disc),
+                        });
+                      }}
+                      className="w-full px-3 py-2 rounded-xl border border-[#E2EBDC] bg-white text-xs font-bold text-[#1F1F1F] tabular-nums"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-bold text-[#1F1F1F] mb-1">
+                      Discount (%) *
+                    </label>
+                    <input
+                      type="number"
+                      required
+                      min={0}
+                      max={100}
+                      step={1}
+                      value={editingProduct.discountPercentage ?? 15}
+                      onChange={(e) => {
+                        const nextDisc = Math.max(0, Math.min(100, Number(e.target.value) || 0));
+                        const mrp = editingProduct.mrp ?? 0;
+                        setEditingProduct({
+                          ...editingProduct,
+                          discountPercentage: nextDisc,
+                          price: calculateFinalPrice(mrp, nextDisc),
+                        });
+                      }}
+                      className="w-full px-3 py-2 rounded-xl border border-[#E2EBDC] bg-white text-xs font-bold text-[#293B27] tabular-nums"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-bold text-[#1F1F1F] mb-1">
+                      Final Selling Price (Auto)
+                    </label>
+                    <div className="w-full px-3 py-2 rounded-xl border border-[#87E64C] bg-[#87E64C]/20 text-xs font-black text-[#293B27] flex items-center justify-between tabular-nums">
+                      <span>
+                        ₹{calculateFinalPrice(editingProduct.mrp ?? 0, editingProduct.discountPercentage ?? 15)}
+                      </span>
+                      <span className="text-[10px] font-bold text-[#293B27]/80">
+                        {editingProduct.discountPercentage ?? 15}% OFF
+                      </span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Pack Size, Stock Count & Subtitle */}
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
                 <div>
                   <label className="block text-xs font-bold text-[#1F1F1F] mb-1">
-                    Selling Price (₹) *
+                    Quantity / Pack Size *
                   </label>
                   <input
-                    type="number"
+                    type="text"
                     required
-                    min={1}
-                    value={editingProduct.price || 0}
-                    onChange={(e) => setEditingProduct({ ...editingProduct, price: Number(e.target.value) })}
-                    className="w-full px-3 py-2 rounded-xl border border-[#E2EBDC] text-xs font-bold text-[#293B27]"
-                  />
-                </div>
-
-                <div>
-                  <label className="block text-xs font-bold text-[#1F1F1F] mb-1">
-                    Maximum Retail Price (MRP ₹)
-                  </label>
-                  <input
-                    type="number"
-                    min={1}
-                    value={editingProduct.mrp || 0}
-                    onChange={(e) => setEditingProduct({ ...editingProduct, mrp: Number(e.target.value) })}
-                    className="w-full px-3 py-2 rounded-xl border border-[#E2EBDC] text-xs text-[#5C6E5A]"
+                    value={editingProduct.packSize || ''}
+                    onChange={(e) => setEditingProduct({ ...editingProduct, packSize: e.target.value })}
+                    placeholder="e.g. 80 Tab. or 50 gm"
+                    className="w-full px-3 py-2 rounded-xl border border-[#E2EBDC] text-xs text-[#1F1F1F]"
                   />
                 </div>
 
@@ -2634,22 +2737,6 @@ export const AdminPage: React.FC = () => {
                     value={editingProduct.stockCount ?? 0}
                     onChange={(e) => setEditingProduct({ ...editingProduct, stockCount: Number(e.target.value) })}
                     className="w-full px-3 py-2 rounded-xl border border-[#E2EBDC] text-xs font-bold text-[#1F1F1F]"
-                  />
-                </div>
-              </div>
-
-              {/* Pack Size & Subtitle */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                <div>
-                  <label className="block text-xs font-bold text-[#1F1F1F] mb-1">
-                    Pack Size / Packaging
-                  </label>
-                  <input
-                    type="text"
-                    value={editingProduct.packSize || ''}
-                    onChange={(e) => setEditingProduct({ ...editingProduct, packSize: e.target.value })}
-                    placeholder="e.g. 60 Tablets (500mg each)"
-                    className="w-full px-3 py-2 rounded-xl border border-[#E2EBDC] text-xs text-[#1F1F1F]"
                   />
                 </div>
 

@@ -7,6 +7,7 @@ import fs from 'fs';
 import { GoogleGenAI } from '@google/genai';
 import { createClient } from '@supabase/supabase-js';
 import { PRODUCTS, CATEGORIES, BRAND_INFO } from './src/data/catalog.ts';
+import { calculateFinalPrice, getEffectiveDiscountPercentage } from './src/utils/pricing.ts';
 
 dotenv.config();
 
@@ -19,13 +20,78 @@ const PORT = 3000;
 // ----------------------------------------------------
 // SUPABASE BACKEND INTEGRATION
 // ----------------------------------------------------
-const SUPABASE_PROJECT_ID = 'aiwblifvtsnuormgvfda';
-const SUPABASE_URL = process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL || 'https://aiwblifvtsnuormgvfda.supabase.co';
-const SUPABASE_ANON_KEY = process.env.SUPABASE_ANON_KEY || process.env.VITE_SUPABASE_ANON_KEY || 'sb_publishable_DYb-ygIbLb_leEKFfdLLMA_V8xr7I0K';
+const DEFAULT_SUPABASE_URL = 'https://aiwblifvtsnuormgvfda.supabase.co';
+const DEFAULT_SUPABASE_ANON_KEY = 'sb_publishable_DYb-ygIbLb_leEKFfdLLMA_V8xr7I0K';
 
-const supabaseServer = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
-  auth: { persistSession: false, autoRefreshToken: false },
-});
+function sanitizeSupabaseUrl(rawUrl?: string | null): string {
+  if (!rawUrl || typeof rawUrl !== 'string') return DEFAULT_SUPABASE_URL;
+  let trimmed = rawUrl.trim().replace(/^["']|["']$/g, '').trim();
+  if (
+    !trimmed || 
+    trimmed === 'undefined' || 
+    trimmed === 'null' || 
+    trimmed.includes('your-project') ||
+    trimmed === 'MY_SUPABASE_URL'
+  ) {
+    return DEFAULT_SUPABASE_URL;
+  }
+  // Auto-prepend https:// if protocol is omitted
+  if (!/^https?:\/\//i.test(trimmed)) {
+    trimmed = `https://${trimmed}`;
+  }
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.protocol === 'http:' || parsed.protocol === 'https:') {
+      return trimmed;
+    }
+  } catch {
+    // Malformed URL, fall back safely
+  }
+  return DEFAULT_SUPABASE_URL;
+}
+
+function sanitizeSupabaseKey(rawKey?: string | null): string {
+  if (!rawKey || typeof rawKey !== 'string') return DEFAULT_SUPABASE_ANON_KEY;
+  const trimmed = rawKey.trim().replace(/^["']|["']$/g, '').trim();
+  if (
+    !trimmed || 
+    trimmed === 'undefined' || 
+    trimmed === 'null' || 
+    trimmed.includes('your-anon-key') ||
+    trimmed === 'MY_SUPABASE_KEY'
+  ) {
+    return DEFAULT_SUPABASE_ANON_KEY;
+  }
+  return trimmed;
+}
+
+const SUPABASE_PROJECT_ID = 'aiwblifvtsnuormgvfda';
+const SUPABASE_URL = sanitizeSupabaseUrl(process.env.SUPABASE_URL || process.env.VITE_SUPABASE_URL);
+const SUPABASE_ANON_KEY = sanitizeSupabaseKey(process.env.SUPABASE_ANON_KEY || process.env.VITE_SUPABASE_ANON_KEY);
+
+function createSafeSupabaseServerClient() {
+  try {
+    return createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+      auth: { persistSession: false, autoRefreshToken: false },
+    });
+  } catch (err: any) {
+    console.warn('[Supabase Server] Initializing default client fallback:', err?.message);
+    try {
+      return createClient(DEFAULT_SUPABASE_URL, DEFAULT_SUPABASE_ANON_KEY, {
+        auth: { persistSession: false, autoRefreshToken: false },
+      });
+    } catch {
+      return {
+        from: () => ({
+          insert: () => ({ select: async () => ({ data: null, error: { message: 'Supabase client unavailable' } }) }),
+          select: () => ({ limit: async () => ({ data: null, error: { message: 'Supabase client unavailable' } }) }),
+        }),
+      } as any;
+    }
+  }
+}
+
+const supabaseServer = createSafeSupabaseServerClient();
 
 async function syncOrderToSupabase(order: any) {
   try {
@@ -1021,23 +1087,63 @@ app.post('/api/admin/logout', (req, res) => {
 // ----------------------------------------------------
 app.get('/api/products', (_req, res) => {
   const db = loadDatabase();
-  return res.json(db.products);
+  const normalized = db.products.map((p: any) => {
+    const mrp = Math.max(0, Math.round(Number(p.mrp ?? p.price ?? 0)));
+    const discountPercentage = getEffectiveDiscountPercentage(mrp, Number(p.price ?? mrp), p.discountPercentage);
+    const price = calculateFinalPrice(mrp, discountPercentage);
+    return {
+      ...p,
+      mrp,
+      discountPercentage,
+      price,
+    };
+  });
+  return res.json(normalized);
 });
 
 app.post('/api/admin/products', requireAdminAuth, (req, res) => {
   const productData = req.body;
-  if (!productData.name || !productData.price) {
-    return res.status(400).json({ error: 'Product name and price are required' });
+  const rawMrp = productData.mrp !== undefined ? Number(productData.mrp) : Number(productData.price);
+  if (!productData.name || !String(productData.name).trim() || !Number.isFinite(rawMrp) || rawMrp <= 0) {
+    return res.status(400).json({ error: 'Product name and valid original price are required' });
   }
 
   const db = loadDatabase();
-  const slug = productData.slug || productData.name.toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)+/g, '');
+  const baseSlug = (
+    productData.slug ||
+    String(productData.name).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/(^-|-$)+/g, '')
+  ) || `product-${Date.now()}`;
+
+  let slug = baseSlug;
+  let suffix = 2;
+  while (db.products.some((p: any) => p.slug === slug)) {
+    slug = `${baseSlug}-${suffix++}`;
+  }
+
+  const requestedId = productData.id && !db.products.some((p: any) => p.id === productData.id)
+    ? productData.id
+    : `kv-prod-${Date.now()}`;
+
+  const mrp = Math.max(1, Math.round(rawMrp));
+  const discountPercentage =
+    productData.discountPercentage !== undefined && Number.isFinite(Number(productData.discountPercentage))
+      ? Math.max(0, Math.min(100, Number(productData.discountPercentage)))
+      : productData.price !== undefined && Number(productData.price) > 0 && Number(productData.price) < mrp
+        ? getEffectiveDiscountPercentage(mrp, Number(productData.price))
+        : 15;
+  const price = calculateFinalPrice(mrp, discountPercentage);
+  const stockCount = Math.max(0, Math.round(Number(productData.stockCount ?? 50)));
+
   const newProduct = {
     ...productData,
-    id: productData.id || `kv-prod-${Date.now()}`,
+    name: String(productData.name).trim(),
+    id: requestedId,
     slug,
-    stockCount: Number(productData.stockCount) || 50,
-    inStock: productData.inStock !== false && (Number(productData.stockCount) ?? 50) > 0,
+    mrp,
+    discountPercentage,
+    price,
+    stockCount,
+    inStock: productData.inStock !== false && stockCount > 0,
     createdAt: new Date().toISOString(),
   };
 
@@ -1073,7 +1179,7 @@ app.put('/api/admin/products/:id', requireAdminAuth, (req, res) => {
 
   const oldProduct = db.products[index];
   const oldStock = oldProduct.stockCount ?? 0;
-  const newStock = updates.stockCount !== undefined ? Number(updates.stockCount) : oldStock;
+  const newStock = updates.stockCount !== undefined ? Math.max(0, Math.round(Number(updates.stockCount))) : oldStock;
 
   // If stock changed, record log
   if (newStock !== oldStock) {
@@ -1091,10 +1197,31 @@ app.put('/api/admin/products/:id', requireAdminAuth, (req, res) => {
     });
   }
 
+  const nextMrp =
+    updates.mrp !== undefined && Number.isFinite(Number(updates.mrp))
+      ? Math.max(1, Math.round(Number(updates.mrp)))
+      : Math.max(1, Math.round(Number(oldProduct.mrp ?? oldProduct.price ?? 0)));
+
+  const existingDiscount = getEffectiveDiscountPercentage(
+    oldProduct.mrp ?? oldProduct.price,
+    oldProduct.price,
+    oldProduct.discountPercentage
+  );
+
+  const nextDiscountPercentage =
+    updates.discountPercentage !== undefined && Number.isFinite(Number(updates.discountPercentage))
+      ? Math.max(0, Math.min(100, Number(updates.discountPercentage)))
+      : existingDiscount;
+
+  const nextPrice = calculateFinalPrice(nextMrp, nextDiscountPercentage);
+
   const updatedProduct = {
     ...oldProduct,
     ...updates,
     id: oldProduct.id,
+    mrp: nextMrp,
+    discountPercentage: nextDiscountPercentage,
+    price: nextPrice,
     stockCount: newStock,
     inStock: updates.inStock !== undefined ? updates.inStock : newStock > 0,
     updatedAt: new Date().toISOString(),
@@ -1138,7 +1265,13 @@ app.delete('/api/admin/products/:id', requireAdminAuth, (req, res) => {
 // ----------------------------------------------------
 app.get('/api/categories', (_req, res) => {
   const db = loadDatabase();
-  return res.json(db.categories);
+  const categoriesWithCounts = db.categories.map((cat: any) => ({
+    ...cat,
+    productCount: db.products.filter(
+      (p: any) => p.categorySlug === cat.slug || p.category === cat.name
+    ).length,
+  }));
+  return res.json(categoriesWithCounts);
 });
 
 app.post('/api/admin/categories', requireAdminAuth, (req, res) => {

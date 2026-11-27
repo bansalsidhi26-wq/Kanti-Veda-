@@ -1,21 +1,27 @@
 <!doctype html>
-<html lang="en">
+<html lang="en" data-theme="light">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-    <title>Kanti Veda | Ayurved Ka Anmol Khazana — Authentic Ayurvedic Wellness</title>
+    <meta name="color-scheme" content="light" />
+    <meta name="theme-color" content="#F7FEF0" />
+    <style>
+      html, body { background-color: #F7FEF0; color: #1F1F1F; color-scheme: light; }
+      html.dark, html.dark body { background-color: #121212; color: #F5F5F5; color-scheme: dark; }
+    </style>
+    <title>Kanti Veda | Ayurveda ka anmol khazana — Authentic Ayurvedic Wellness</title>
     <meta name="description" content="Discover Kanti Veda (Kantiveda Ayurved). Traditional Ayurvedic medicines, herbal wellness, and personal care formulations. Taking Ayurveda to Every Home." />
     <link rel="icon" type="image/jpeg" href="/Images/KANTI%20VEDA%20LOGO.jpeg" />
     
     <!-- Open Graph / Facebook -->
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Kanti Veda" />
-    <meta property="og:title" content="Kanti Veda — Ayurved Ka Anmol Khazana" />
+    <meta property="og:title" content="Kanti Veda — Ayurveda ka anmol khazana" />
     <meta property="og:description" content="Taking Ayurveda to Every Home with authentic herbal formulations guided by experienced Ayurveda Acharyas and B.A.M.S. doctors." />
     
     <!-- Twitter -->
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Kanti Veda — Ayurved Ka Anmol Khazana" />
+    <meta name="twitter:title" content="Kanti Veda — Ayurveda ka anmol khazana" />
     <meta name="twitter:description" content="Authentic Ayurvedic medicines, herbal wellness, and personal care formulations." />
     
     <!-- Canonical link placeholder -->
@@ -33,7 +39,7 @@
       "@type": "Organization",
       "name": "Kanti Veda",
       "legalName": "Kantiveda Ayurved",
-      "slogan": "Ayurved Ka Anmol Khazana",
+      "slogan": "Ayurveda ka anmol khazana",
       "description": "Ayurvedic healthcare, herbal wellness, and natural personal care formulations.",
       "telephone": "+9198965656400",
       "email": "kantiveda02@gmail.com",
@@ -49,22 +55,39 @@
     }
     </script>
 
-    <!-- Theme Initializer (Anti-Flicker Script) -->
+    <!-- Theme Initializer (Anti-Flicker Script: Always defaults to Light Mode) -->
     <script>
       (function() {
+        var root = document.documentElement;
+        var metaTheme = document.querySelector('meta[name="theme-color"]');
+        var metaScheme = document.querySelector('meta[name="color-scheme"]');
         try {
-          var savedTheme = localStorage.getItem('kanti-veda-theme');
-          var prefersDark = window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches;
-          if (savedTheme === 'dark' || (!savedTheme && prefersDark)) {
-            document.documentElement.classList.add('dark');
-            document.documentElement.setAttribute('data-theme', 'dark');
-            document.documentElement.style.colorScheme = 'dark';
-          } else {
-            document.documentElement.classList.remove('dark');
-            document.documentElement.setAttribute('data-theme', 'light');
-            document.documentElement.style.colorScheme = 'light';
+          // Clear any legacy auto-detected theme key
+          if (localStorage.getItem('kanti-veda-theme') !== null) {
+            localStorage.removeItem('kanti-veda-theme');
           }
-        } catch (e) {}
+          var savedTheme = localStorage.getItem('kanti-veda-theme-preference');
+          if (savedTheme === 'dark') {
+            root.classList.add('dark');
+            root.setAttribute('data-theme', 'dark');
+            root.style.colorScheme = 'dark';
+            root.style.backgroundColor = '#121212';
+            if (metaTheme) metaTheme.setAttribute('content', '#121212');
+            if (metaScheme) metaScheme.setAttribute('content', 'dark');
+          } else {
+            root.classList.remove('dark');
+            root.setAttribute('data-theme', 'light');
+            root.style.colorScheme = 'light';
+            root.style.backgroundColor = '#F7FEF0';
+            if (metaTheme) metaTheme.setAttribute('content', '#F7FEF0');
+            if (metaScheme) metaScheme.setAttribute('content', 'light');
+          }
+        } catch (e) {
+          root.classList.remove('dark');
+          root.setAttribute('data-theme', 'light');
+          root.style.colorScheme = 'light';
+          root.style.backgroundColor = '#F7FEF0';
+        }
       })();
     </script>
   </head>

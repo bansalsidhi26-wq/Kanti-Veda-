@@ -1,5 +1,6 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigation } from '../context/NavigationContext';
+import { useLanguage } from '../context/LanguageContext';
 import { 
   getAdminToken, 
   setAdminToken, 
@@ -25,6 +26,7 @@ import {
 
 export const AdminLoginPage: React.FC = () => {
   const { navigate } = useNavigation();
+  const { isHindi } = useLanguage();
 
   // Form Inputs
   const [email, setEmail] = useState('');
@@ -306,7 +308,7 @@ export const AdminLoginPage: React.FC = () => {
                 Kanti Veda Admin Portal
               </h1>
               <p className="text-xs text-[#5C6E5A] dark:text-[#A0AFA0] mt-1 font-medium">
-                Ayurved Ka Anmol Khazana · Authorized Operations
+                {isHindi ? 'Ayurveda ka anmol khazana · अधिकृत संचालन' : 'Ayurveda ka anmol khazana · Authorized Operations'}
               </p>
             </div>
 

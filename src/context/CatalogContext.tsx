@@ -1,8 +1,7 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useContext, useState, useEffect, useMemo } from 'react';
 import { Product, Category, SiteContent } from '../data/types';
 import { 
   getStoredProducts, 
-  saveStoredProducts, 
   getStoredCategories, 
   fetchProductsFromApi, 
   fetchCategoriesFromApi,
@@ -22,7 +21,7 @@ const CatalogContext = createContext<CatalogContextType | undefined>(undefined);
 
 export const CatalogProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const [products, setProducts] = useState<Product[]>(getStoredProducts());
-  const [categories, setCategories] = useState<Category[]>(getStoredCategories());
+  const [rawCategories, setRawCategories] = useState<Category[]>(getStoredCategories());
   const [siteContent, setSiteContent] = useState<SiteContent | null>(null);
 
   const refreshCatalog = async () => {
@@ -33,11 +32,11 @@ export const CatalogProvider: React.FC<{ children: React.ReactNode }> = ({ child
         fetchSiteContent(),
       ]);
       setProducts(fetchedProducts);
-      setCategories(fetchedCats);
+      setRawCategories(fetchedCats);
       setSiteContent(fetchedContent);
     } catch {
       setProducts(getStoredProducts());
-      setCategories(getStoredCategories());
+      setRawCategories(getStoredCategories());
     }
   };
 
@@ -49,7 +48,7 @@ export const CatalogProvider: React.FC<{ children: React.ReactNode }> = ({ child
     };
 
     const handleCategoriesUpdated = () => {
-      setCategories(getStoredCategories());
+      setRawCategories(getStoredCategories());
     };
 
     const handleContentUpdated = () => {
@@ -66,6 +65,15 @@ export const CatalogProvider: React.FC<{ children: React.ReactNode }> = ({ child
       window.removeEventListener('kanti_veda_content_updated', handleContentUpdated);
     };
   }, []);
+
+  const categories = useMemo(() => {
+    return rawCategories.map((cat) => ({
+      ...cat,
+      productCount: products.filter(
+        (p) => p.categorySlug === cat.slug || p.category === cat.name
+      ).length,
+    }));
+  }, [rawCategories, products]);
 
   const getProductBySlug = (slug: string): Product | undefined => {
     return products.find((p) => p.slug === slug || p.id === slug);

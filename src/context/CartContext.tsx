@@ -1,7 +1,7 @@
 import React, { createContext, useContext, useState, useEffect } from 'react';
 import { Product, CartItem } from '../data/types';
-import { BRAND_INFO } from '../data/catalog';
 import { safeStorage } from '../utils/safeStorage';
+import { useCatalog } from './CatalogContext';
 
 interface CartContextType {
   items: CartItem[];
@@ -45,6 +45,8 @@ function sanitizeCartItems(raw: unknown): CartItem[] {
 }
 
 export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const { products } = useCatalog();
+
   const [items, setItems] = useState<CartItem[]>(() => {
     return safeStorage.getJSON<CartItem[]>(STORAGE_KEY, [], 'local', (val) => Array.isArray(val)).filter((item) => {
       return item && item.product && typeof item.product.price === 'number';
@@ -58,6 +60,36 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const [couponError, setCouponError] = useState<string | null>(null);
   const [isCartDrawerOpen, setIsCartDrawerOpen] = useState(false);
+
+  // Sync cart items with live catalog prices, names, and remove deleted products
+  useEffect(() => {
+    if (!products || products.length === 0) return;
+    const productMap = new Map(products.map((p) => [p.id, p]));
+    setItems((prev) => {
+      let changed = false;
+      const next: CartItem[] = [];
+      for (const item of prev) {
+        const live = productMap.get(item.product.id);
+        if (!live) {
+          changed = true;
+          continue;
+        }
+        if (
+          live.price !== item.product.price ||
+          live.mrp !== item.product.mrp ||
+          live.name !== item.product.name ||
+          live.packSize !== item.product.packSize ||
+          live.imageUrl !== item.product.imageUrl
+        ) {
+          changed = true;
+          next.push({ ...item, product: live });
+        } else {
+          next.push(item);
+        }
+      }
+      return changed ? next : prev;
+    });
+  }, [products]);
 
   useEffect(() => {
     safeStorage.setJSON(STORAGE_KEY, sanitizeCartItems(items), 'local');
@@ -109,9 +141,11 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const totalItemsCount = items.reduce((sum, item) => sum + item.quantity, 0);
 
-  const subtotal = items.reduce(
-    (sum, item) => sum + item.product.price * item.quantity,
-    0
+  const subtotal = Math.round(
+    items.reduce(
+      (sum, item) => sum + Math.round(item.product.price) * item.quantity,
+      0
+    )
   );
 
   let discount = 0;
@@ -119,9 +153,10 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
     discount = Math.round(subtotal * 0.1); // 10% genuine welcome coupon
   }
 
-  // Shipping rule: subtotal > 1000 is Free Shipping; <= 1000 shipping charges are confirmed on WhatsApp by team
-  const shippingFee = 0;
-  const total = Math.max(0, subtotal - discount);
+  // Shipping rule: subtotal >= 999 is Free Shipping; < 999 is standard ₹60
+  const isFreeShipping = (subtotal - discount) >= 999;
+  const shippingFee = items.length > 0 ? (isFreeShipping ? 0 : 60) : 0;
+  const total = Math.max(0, Math.round(subtotal - discount + shippingFee));
 
   const applyCoupon = (code: string): boolean => {
     const trimmed = code.trim().toUpperCase();

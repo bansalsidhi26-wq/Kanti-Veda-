@@ -109,7 +109,7 @@ export const SearchModal: React.FC = () => {
           <span className="font-semibold uppercase tracking-wider text-[#293B27] dark:text-[#87E64C] whitespace-nowrap">
             Popular:
           </span>
-          {['Madhumeh', 'Joint Oil', 'Respiratory', 'Triphala', 'Ashwagandha', 'Kidney'].map((term) => (
+          {['Madhumeh', 'Chandraprabha', 'Churna', 'Triphala', 'Safed Musli', 'Ortho'].map((term) => (
             <button
               key={term}
               onClick={() => setSearchTerm(term)}
@@ -156,19 +156,20 @@ export const SearchModal: React.FC = () => {
                         type={p.illustrationType}
                         productName={p.name}
                         category={p.form}
+                        imageUrl={p.imageUrl}
                         size="sm"
                         className="w-full h-full"
                       />
                     </div>
                     <div className="flex-1 min-w-0 flex flex-col justify-center">
                       <p className="text-[10px] text-[#5C6E5A] dark:text-[#A3A3A3] uppercase font-medium truncate">
-                        {p.category}
+                        {p.category} · {p.packSize}
                       </p>
                       <h4 className="text-xs font-semibold text-[#1F1F1F] dark:text-white group-hover:text-[#293B27] dark:group-hover:text-[#87E64C] truncate">
                         {p.name}
                       </h4>
                       <p className="text-xs font-bold text-[#293B27] dark:text-[#87E64C] tabular-nums mt-0.5">
-                        ₹{p.price}
+                        ₹{Math.round(p.price)}
                       </p>
                     </div>
                   </div>

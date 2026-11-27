@@ -1,5 +1,6 @@
 import React, { useEffect, useState, useRef } from 'react';
 import { useWebsiteTour } from '../../context/WebsiteTourContext';
+import { useLanguage } from '../../context/LanguageContext';
 import { 
   Compass, 
   ArrowRight, 
@@ -29,6 +30,7 @@ export const WebsiteTourModal: React.FC = () => {
     prevStep, 
     skipTour 
   } = useWebsiteTour();
+  const { isHindi } = useLanguage();
 
   const [targetRect, setTargetRect] = useState<ElementRect | null>(null);
   const [tooltipStyle, setTooltipStyle] = useState<React.CSSProperties>({});
@@ -145,7 +147,7 @@ export const WebsiteTourModal: React.FC = () => {
         >
           {/* Pulsing indicator tag */}
           <div className="absolute -top-3 -right-3 px-2 py-0.5 rounded-full bg-[#87E64C] text-[#1F1F1F] text-[10px] font-bold shadow-md flex items-center gap-1 animate-pulse">
-            <span>Focus</span>
+            <span>{isHindi ? 'ध्यान दें' : 'Focus'}</span>
           </div>
         </div>
       )}
@@ -167,19 +169,19 @@ export const WebsiteTourModal: React.FC = () => {
             </div>
             <div>
               <span className="text-[10px] font-bold uppercase tracking-wider text-[#5C6E5A] dark:text-[#A3A3A3] block">
-                Kanti Veda Website Tour
+                {isHindi ? 'कांतिवेदा वेबसाइट टूर' : 'Kanti Veda Website Tour'}
               </span>
               <span className="text-xs font-semibold text-[#293B27] dark:text-[#87E64C]">
-                Step {currentStep.stepNumber} of {totalSteps}
+                {isHindi ? `चरण ${currentStep.stepNumber} / ${totalSteps}` : `Step ${currentStep.stepNumber} of ${totalSteps}`}
               </span>
             </div>
           </div>
 
           <button
             onClick={skipTour}
-            className="p-1.5 rounded-xl text-[#5C6E5A] dark:text-[#A3A3A3] hover:text-[#1F1F1F] dark:hover:text-white hover:bg-[#F2F9EC] dark:hover:bg-[#2A2A2A] transition-colors"
-            aria-label="Skip website tour"
-            title="Skip tour (Esc)"
+            className="p-1.5 rounded-xl text-[#5C6E5A] dark:text-[#A3A3A3] hover:text-[#1F1F1F] dark:hover:text-white hover:bg-[#F2F9EC] dark:hover:bg-[#2A2A2A] transition-colors cursor-pointer"
+            aria-label={isHindi ? 'वेबसाइट टूर छोड़ें' : 'Skip website tour'}
+            title={isHindi ? 'टूर छोड़ें (Esc)' : 'Skip tour (Esc)'}
           >
             <X className="w-5 h-5" />
           </button>
@@ -196,24 +198,24 @@ export const WebsiteTourModal: React.FC = () => {
         {/* Step Body */}
         <div className="space-y-2 py-1">
           <div className="inline-block px-2 py-0.5 rounded-md bg-[#F7FEF0] dark:bg-[#1E2E1B] border border-[#E2EBDC] dark:border-[#3A3A3A] text-[10px] font-semibold text-[#293B27] dark:text-[#87E64C] uppercase tracking-wide">
-            {currentStep.highlightName}
+            {isHindi && currentStep.highlightNameHi ? currentStep.highlightNameHi : currentStep.highlightName}
           </div>
 
           <h3 
             id="tour-step-title"
             className="text-lg sm:text-xl font-serif font-bold text-[#1F1F1F] dark:text-white leading-snug"
           >
-            {currentStep.title}
+            {isHindi && currentStep.titleHi ? currentStep.titleHi : currentStep.title}
           </h3>
 
           <p className="text-xs sm:text-sm text-[#3A4D38] dark:text-[#D4E4CF] leading-relaxed">
-            {currentStep.description}
+            {isHindi && currentStep.descriptionHi ? currentStep.descriptionHi : currentStep.description}
           </p>
 
-          {currentStep.actionHint && (
+          {(currentStep.actionHint || (isHindi && currentStep.actionHintHi)) && (
             <div className="flex items-start gap-2 p-2.5 rounded-xl bg-[#F7FEF0] dark:bg-[#1E1E1E] border border-[#E2EBDC]/80 dark:border-[#3A3A3A] text-[11px] text-[#5C6E5A] dark:text-[#A3A3A3] mt-2">
               <Info className="w-3.5 h-3.5 text-[#293B27] dark:text-[#87E64C] shrink-0 mt-0.5" />
-              <span>{currentStep.actionHint}</span>
+              <span>{isHindi && currentStep.actionHintHi ? currentStep.actionHintHi : currentStep.actionHint}</span>
             </div>
           )}
         </div>
@@ -223,9 +225,9 @@ export const WebsiteTourModal: React.FC = () => {
           {/* Skip button */}
           <button
             onClick={skipTour}
-            className="text-xs font-medium text-[#5C6E5A] dark:text-[#A3A3A3] hover:text-[#293B27] dark:hover:text-white hover:underline px-1 py-1"
+            className="text-xs font-medium text-[#5C6E5A] dark:text-[#A3A3A3] hover:text-[#293B27] dark:hover:text-white hover:underline px-1 py-1 cursor-pointer"
           >
-            Skip Tour
+            {isHindi ? 'टूर छोड़ें' : 'Skip Tour'}
           </button>
 
           {/* Prev & Next controls */}
@@ -236,7 +238,7 @@ export const WebsiteTourModal: React.FC = () => {
                 className="px-3.5 py-2 rounded-xl border border-[#293B27] dark:border-[#87E64C] text-[#293B27] dark:text-[#87E64C] text-xs font-semibold hover:bg-[#F2F9EC] dark:hover:bg-[#1E2E1B] hover:shadow-xs hover:-translate-y-0.5 active:translate-y-0 transition-all duration-200 ease-in-out flex items-center gap-1 cursor-pointer"
               >
                 <ArrowLeft className="w-3.5 h-3.5" />
-                <span>Previous</span>
+                <span>{isHindi ? 'पिछला' : 'Previous'}</span>
               </button>
             )}
 
@@ -244,7 +246,7 @@ export const WebsiteTourModal: React.FC = () => {
               onClick={nextStep}
               className="px-4 py-2 rounded-xl bg-[#87E64C] text-[#1F1F1F] text-xs font-bold hover:bg-[#78d73d] hover:shadow-md hover:-translate-y-0.5 active:translate-y-0 transition-all duration-200 ease-in-out flex items-center gap-1.5 shadow-xs cursor-pointer group"
             >
-              <span>{isLastStep ? 'Finish Tour' : 'Next'}</span>
+              <span>{isLastStep ? (isHindi ? 'टूर समाप्त' : 'Finish Tour') : (isHindi ? 'अगला' : 'Next')}</span>
               {isLastStep ? (
                 <CheckCircle2 className="w-4 h-4 text-[#1F1F1F]" />
               ) : (

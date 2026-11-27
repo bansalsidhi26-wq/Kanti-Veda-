@@ -19,6 +19,7 @@ export interface Product {
   subtitle: string;
   price: number;
   mrp: number;
+  discountPercentage?: number;
   inStock: boolean;
   stockCount: number;
   packSize: string;

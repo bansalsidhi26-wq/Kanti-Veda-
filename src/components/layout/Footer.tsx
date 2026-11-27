@@ -1,10 +1,14 @@
 import React from 'react';
 import { useNavigation } from '../../context/NavigationContext';
-import { BRAND_INFO, CATEGORIES } from '../../data/catalog';
+import { BRAND_INFO } from '../../data/catalog';
+import { useCatalog } from '../../context/CatalogContext';
+import { useLanguage } from '../../context/LanguageContext';
 import { Phone, Mail, Instagram, MessageCircle, ShieldCheck, HeartHandshake, Compass } from 'lucide-react';
 
 export const Footer: React.FC = () => {
   const { navigate } = useNavigation();
+  const { categories } = useCatalog();
+  const { isHindi, t, getCategoryName } = useLanguage();
 
   return (
     <footer className="bg-[#293B27] dark:bg-[#121811] text-[#F7FEF0] dark:text-[#F5F5F5] border-t border-[#374E34] dark:border-[#2A3628] transition-colors">
@@ -16,8 +20,12 @@ export const Footer: React.FC = () => {
               <ShieldCheck className="w-6 h-6" />
             </div>
             <div>
-              <h4 className="text-sm font-semibold text-white">Quality-Conscious Formulation</h4>
-              <p className="text-xs text-[#C2D4BA]">Guidance of Ayurveda Acharyas & B.A.M.S. doctors</p>
+              <h4 className="text-sm font-semibold text-white">
+                {isHindi ? 'वैद्य व डॉक्टर द्वारा निर्देशित' : 'Quality-Conscious Formulation'}
+              </h4>
+              <p className="text-xs text-[#C2D4BA]">
+                {isHindi ? 'अनुभवी वैद्यों व बी.ए.एम.एस. डॉक्टरों का मार्गदर्शन' : 'Guidance of Ayurveda Acharyas & B.A.M.S. doctors'}
+              </p>
             </div>
           </div>
 
@@ -26,8 +34,12 @@ export const Footer: React.FC = () => {
               <Compass className="w-6 h-6" />
             </div>
             <div>
-              <h4 className="text-sm font-semibold text-white">Carefully Selected Botanicals</h4>
-              <p className="text-xs text-[#C2D4BA]">Traditional knowledge for modern daily wellness</p>
+              <h4 className="text-sm font-semibold text-white">
+                {isHindi ? 'शुद्ध प्राकृतिक वनौषधियां' : 'Carefully Selected Botanicals'}
+              </h4>
+              <p className="text-xs text-[#C2D4BA]">
+                {isHindi ? 'पारंपरिक ज्ञान एवं आधुनिक दैनिक स्वास्थ्य का समन्वय' : 'Traditional knowledge for modern daily wellness'}
+              </p>
             </div>
           </div>
 
@@ -36,8 +48,12 @@ export const Footer: React.FC = () => {
               <HeartHandshake className="w-6 h-6" />
             </div>
             <div>
-              <h4 className="text-sm font-semibold text-white">Dedicated Customer Support</h4>
-              <p className="text-xs text-[#C2D4BA]">Direct phone & WhatsApp guidance for real customers</p>
+              <h4 className="text-sm font-semibold text-white">
+                {isHindi ? 'समर्पित ग्राहक सेवा सहायता' : 'Dedicated Customer Support'}
+              </h4>
+              <p className="text-xs text-[#C2D4BA]">
+                {isHindi ? 'व्हाट्सएप एवं फोन द्वारा व्यक्तिगत मार्गदर्शन' : 'Direct phone & WhatsApp guidance for real customers'}
+              </p>
             </div>
           </div>
         </div>
@@ -59,7 +75,7 @@ export const Footer: React.FC = () => {
               />
             </div>
             <p className="text-xs font-semibold text-[#87E64C] uppercase tracking-wider">
-              {BRAND_INFO.tagline}
+              Ayurveda ka anmol khazana
             </p>
             <p className="text-sm text-[#D4E4CF] font-light leading-relaxed max-w-sm">
               Official brand identity: <strong className="font-semibold text-white">Kantiveda Ayurved</strong>. Bringing traditional Ayurvedic knowledge into everyday life through authentic healthcare, herbal wellness, and personal care formulations.
@@ -105,16 +121,16 @@ export const Footer: React.FC = () => {
           {/* Shop Categories Column */}
           <div className="space-y-3">
             <h5 className="text-xs font-bold tracking-wider uppercase text-[#87E64C]">
-              Shop Categories
+              {isHindi ? 'औषधीय श्रेणियाँ' : 'Shop Categories'}
             </h5>
             <ul className="space-y-2 text-xs text-[#D4E4CF]">
-              {CATEGORIES.map((cat) => (
+              {categories.map((cat) => (
                 <li key={cat.id}>
                   <button
                     onClick={() => navigate(`/categories/${cat.slug}`)}
                     className="hover:text-[#87E64C] hover:underline transition-colors duration-200 text-left cursor-pointer"
                   >
-                    {cat.name}
+                    {getCategoryName(cat)}
                   </button>
                 </li>
               ))}
@@ -123,7 +139,7 @@ export const Footer: React.FC = () => {
                   onClick={() => navigate('/shop')}
                   className="text-[#87E64C] hover:underline font-semibold cursor-pointer"
                 >
-                  View All Products →
+                  {isHindi ? 'सभी उत्पाद देखें →' : 'View All Products →'}
                 </button>
               </li>
             </ul>
@@ -132,7 +148,7 @@ export const Footer: React.FC = () => {
           {/* Knowledge & About Column */}
           <div className="space-y-3">
             <h5 className="text-xs font-bold tracking-wider uppercase text-[#87E64C]">
-              Ayurvedic Trust
+              {isHindi ? 'आयुर्वेदिक प्रामाणिकता' : 'Ayurvedic Trust'}
             </h5>
             <ul className="space-y-2 text-xs text-[#D4E4CF]">
               <li>
@@ -140,7 +156,7 @@ export const Footer: React.FC = () => {
                   onClick={() => navigate('/about-us')}
                   className="hover:text-[#87E64C] hover:underline transition-colors duration-200 cursor-pointer"
                 >
-                  About Kanti Veda
+                  {isHindi ? 'हमारे बारे में' : 'About Kanti Veda'}
                 </button>
               </li>
               <li>
@@ -148,7 +164,7 @@ export const Footer: React.FC = () => {
                   onClick={() => navigate('/quality-control')}
                   className="hover:text-[#87E64C] hover:underline transition-colors duration-200 cursor-pointer"
                 >
-                  Quality Standards & Lab
+                  {isHindi ? 'गुणवत्ता मानक व परीक्षण' : 'Quality Standards & Lab'}
                 </button>
               </li>
               <li>
@@ -156,7 +172,7 @@ export const Footer: React.FC = () => {
                   onClick={() => navigate('/blog')}
                   className="hover:text-[#87E64C] hover:underline transition-colors duration-200 cursor-pointer"
                 >
-                  Wellness Articles & Blog
+                  {isHindi ? 'आयुर्वेदिक ब्लॉग एवं ज्ञान' : 'Wellness Articles & Blog'}
                 </button>
               </li>
               <li>
@@ -164,7 +180,7 @@ export const Footer: React.FC = () => {
                   onClick={() => navigate('/faq')}
                   className="hover:text-[#87E64C] hover:underline transition-colors duration-200 cursor-pointer"
                 >
-                  Frequently Asked Questions
+                  {isHindi ? 'अक्सर पूछे जाने वाले प्रश्न' : 'Frequently Asked Questions'}
                 </button>
               </li>
               <li>
@@ -172,7 +188,7 @@ export const Footer: React.FC = () => {
                   onClick={() => navigate('/contact')}
                   className="hover:text-[#87E64C] hover:underline transition-colors duration-200 cursor-pointer"
                 >
-                  Contact Us
+                  {isHindi ? 'संपर्क करें' : 'Contact Us'}
                 </button>
               </li>
               <li>
@@ -180,7 +196,7 @@ export const Footer: React.FC = () => {
                   onClick={() => navigate('/account')}
                   className="hover:text-[#87E64C] hover:underline transition-colors duration-200 cursor-pointer"
                 >
-                  Order Status & Account
+                  {isHindi ? 'ऑर्डर स्थिति व खाता' : 'Order Status & Account'}
                 </button>
               </li>
             </ul>
@@ -189,11 +205,13 @@ export const Footer: React.FC = () => {
           {/* Official Contact Column */}
           <div className="space-y-3">
             <h5 className="text-xs font-bold tracking-wider uppercase text-[#87E64C]">
-              Official Contact
+              {isHindi ? 'आधिकारिक संपर्क' : 'Official Contact'}
             </h5>
             <div className="space-y-2.5 text-xs text-[#D4E4CF]">
               <div>
-                <p className="text-[11px] text-[#A6C09F] uppercase font-semibold">Customer Care</p>
+                <p className="text-[11px] text-[#A6C09F] uppercase font-semibold">
+                  {isHindi ? 'ग्राहक सेवा सहायता' : 'Customer Care'}
+                </p>
                 <a
                   href={`tel:${BRAND_INFO.customerCareTel}`}
                   className="text-white font-medium hover:text-[#87E64C] flex items-center gap-1.5 mt-0.5"
@@ -204,7 +222,9 @@ export const Footer: React.FC = () => {
               </div>
 
               <div>
-                <p className="text-[11px] text-[#A6C09F] uppercase font-semibold">WhatsApp Support</p>
+                <p className="text-[11px] text-[#A6C09F] uppercase font-semibold">
+                  {isHindi ? 'व्हाट्सएप सहायता' : 'WhatsApp Support'}
+                </p>
                 <a
                   href={BRAND_INFO.whatsappLink}
                   target="_blank"
@@ -217,7 +237,9 @@ export const Footer: React.FC = () => {
               </div>
 
               <div>
-                <p className="text-[11px] text-[#A6C09F] uppercase font-semibold">Email Us</p>
+                <p className="text-[11px] text-[#A6C09F] uppercase font-semibold">
+                  {isHindi ? 'ईमेल भेजें' : 'Email Us'}
+                </p>
                 <a
                   href={`mailto:${BRAND_INFO.email}`}
                   className="text-white font-medium hover:text-[#87E64C] flex items-center gap-1.5 mt-0.5"
@@ -250,35 +272,35 @@ export const Footer: React.FC = () => {
               onClick={() => navigate('/medical-disclaimer')}
               className="text-[#87E64C] hover:underline font-medium"
             >
-              Medical Disclaimer
+              {isHindi ? 'चिकित्सीय अस्वीकरण' : 'Medical Disclaimer'}
             </button>
             <span aria-hidden="true">·</span>
             <button
               onClick={() => navigate('/privacy-policy')}
               className="hover:text-white transition-colors"
             >
-              Privacy Policy
+              {isHindi ? 'गोपनीयता नीति' : 'Privacy Policy'}
             </button>
             <span aria-hidden="true">·</span>
             <button
               onClick={() => navigate('/terms-and-conditions')}
               className="hover:text-white transition-colors"
             >
-              Terms & Conditions
+              {isHindi ? 'नियम एवं शर्तें' : 'Terms & Conditions'}
             </button>
             <span aria-hidden="true">·</span>
             <button
               onClick={() => navigate('/shipping-policy')}
               className="hover:text-white transition-colors"
             >
-              Shipping Policy
+              {isHindi ? 'शिपिंग एवं डिलीवरी नीति' : 'Shipping Policy'}
             </button>
             <span aria-hidden="true">·</span>
             <button
               onClick={() => navigate('/return-refund-policy')}
               className="hover:text-white transition-colors"
             >
-              Return & Refund Policy
+              {isHindi ? 'वापसी एवं रिफंड नीति' : 'Return & Refund Policy'}
             </button>
             <span aria-hidden="true">·</span>
             <button
@@ -286,12 +308,15 @@ export const Footer: React.FC = () => {
               className="text-[#C2D4BA] hover:text-[#87E64C] transition-colors inline-flex items-center gap-1"
               title="Kanti Veda Store Admin Management Portal"
             >
-              <span>Admin Portal</span>
+              <span>{isHindi ? 'व्यवस्थापक पोर्टल' : 'Admin Portal'}</span>
             </button>
           </div>
 
           <div className="text-center md:text-right text-[11px] text-[#A6C09F]">
-            © 2026 Kantiveda Ayurved. All rights reserved. “Ayurved Ka Anmol Khazana”.
+            {isHindi 
+              ? '© 2026 कांतिवेदा आयुर्वेद। सर्वाधिकार सुरक्षित। “Ayurveda ka anmol khazana”।'
+              : '© 2026 Kantiveda Ayurved. All rights reserved. “Ayurveda ka anmol khazana”.'
+            }
           </div>
         </div>
       </div>

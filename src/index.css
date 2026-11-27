@@ -52,8 +52,15 @@ html.dark {
   html {
     scroll-behavior: smooth;
     font-family: var(--font-sans);
+    background-color: #F7FEF0;
+    color-scheme: light;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;
+  }
+
+  html.dark {
+    background-color: #121212;
+    color-scheme: dark;
   }
 
   /* Smooth 250ms Theme Transition */

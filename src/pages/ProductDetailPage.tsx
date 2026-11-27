@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { useNavigation } from '../context/NavigationContext';
 import { useCart } from '../context/CartContext';
+import { useLanguage } from '../context/LanguageContext';
 import { BRAND_INFO } from '../data/catalog';
 import { useCatalog } from '../context/CatalogContext';
 import { ProductVisual } from '../components/common/ProductVisual';
@@ -23,6 +24,7 @@ import {
 } from 'lucide-react';
 import { WhatsAppIcon } from '../components/common/WhatsAppIcon';
 import { buildSingleProductWhatsAppMessage, openWhatsAppOrder } from '../utils/whatsapp';
+import { getEffectiveDiscountPercentage } from '../utils/pricing';
 
 interface ProductDetailPageProps {
   productSlug: string;
@@ -32,6 +34,7 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({ productSlu
   const { navigate } = useNavigation();
   const { addToCart } = useCart();
   const { getProductBySlug, products } = useCatalog();
+  const { t, isHindi, getProductName, getProductDesc, getCategoryName, language } = useLanguage();
 
   const product = getProductBySlug(productSlug);
 
@@ -43,13 +46,17 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({ productSlu
   if (!product) {
     return (
       <div className="container mx-auto px-4 py-16 text-center space-y-4">
-        <h2 className="text-2xl font-serif font-bold text-[#1F1F1F]">Product Not Found</h2>
-        <p className="text-xs text-[#5C6E5A]">The requested Ayurvedic formulation could not be found.</p>
+        <h2 className="text-2xl font-serif font-bold text-[#1F1F1F] dark:text-white">
+          {isHindi ? 'उत्पाद नहीं मिला' : 'Product Not Found'}
+        </h2>
+        <p className="text-xs text-[#5C6E5A] dark:text-[#A0AFA0]">
+          {isHindi ? 'अनुरोधित आयुर्वेदिक योग नहीं मिला।' : 'The requested Ayurvedic formulation could not be found.'}
+        </p>
         <button
           onClick={() => navigate('/shop')}
-          className="px-5 py-2.5 rounded-lg bg-[#293B27] text-white text-xs font-semibold"
+          className="px-5 py-2.5 rounded-lg bg-[#293B27] dark:bg-[#87E64C] text-white dark:text-[#1F1F1F] text-xs font-semibold"
         >
-          Return to Shop
+          {t('cta.returnToShop', 'Return to Shop')}
         </button>
       </div>
     );
@@ -65,7 +72,7 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({ productSlu
 
   const handleOrderOnWhatsApp = () => {
     if (!product || !product.inStock) return;
-    const message = buildSingleProductWhatsAppMessage(product, quantity);
+    const message = buildSingleProductWhatsAppMessage(product, quantity, { lang: language });
     openWhatsAppOrder(message);
   };
 
@@ -77,23 +84,30 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({ productSlu
     }
   };
 
+  const localizedName = getProductName(product);
+  const localizedDesc = getProductDesc(product);
+  const localizedCategory = getCategoryName(product.category);
+  const roundedPrice = Math.round(product.price);
+  const roundedMrp = Math.round(product.mrp);
+  const discountPercent = getEffectiveDiscountPercentage(roundedMrp, roundedPrice, product.discountPercentage);
+
   return (
     <div className="container mx-auto px-4 sm:px-6 py-8 pb-16 space-y-12">
       {/* Breadcrumbs & Back to Home */}
       <div className="flex items-center justify-between gap-4 flex-wrap">
         <nav className="flex items-center gap-1.5 text-xs text-[#5C6E5A] dark:text-[#A0AFA0] flex-wrap" aria-label="Breadcrumb">
-          <button onClick={() => navigate('/')} className="hover:text-[#293B27] dark:hover:text-[#87E64C]">Home</button>
+          <button onClick={() => navigate('/')} className="hover:text-[#293B27] dark:hover:text-[#87E64C]">{t('nav.home', 'Home')}</button>
           <ChevronRight className="w-3.5 h-3.5 text-[#C2D4BA] dark:text-[#5C6E5A]" />
-          <button onClick={() => navigate('/shop')} className="hover:text-[#293B27] dark:hover:text-[#87E64C]">Shop</button>
+          <button onClick={() => navigate('/shop')} className="hover:text-[#293B27] dark:hover:text-[#87E64C]">{t('nav.shop', 'Shop')}</button>
           <ChevronRight className="w-3.5 h-3.5 text-[#C2D4BA] dark:text-[#5C6E5A]" />
           <button
             onClick={() => navigate(`/categories/${product.categorySlug}`)}
             className="hover:text-[#293B27] dark:hover:text-[#87E64C]"
           >
-            {product.category}
+            {localizedCategory}
           </button>
           <ChevronRight className="w-3.5 h-3.5 text-[#C2D4BA] dark:text-[#5C6E5A]" />
-          <span className="text-[#1F1F1F] dark:text-[#F5F5F5] font-semibold truncate max-w-xs">{product.name}</span>
+          <span className="text-[#1F1F1F] dark:text-[#F5F5F5] font-semibold truncate max-w-xs">{localizedName}</span>
         </nav>
         <BackToHome variant="button" />
       </div>
@@ -116,16 +130,16 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({ productSlu
           {/* Quick Specifications Strip */}
           <div className="grid grid-cols-3 gap-2 text-center text-xs">
             <div className="p-2.5 rounded-xl bg-white dark:bg-[#242424] border border-[#E2EBDC] dark:border-[#3A3A3A]">
-              <span className="text-[10px] text-[#5C6E5A] dark:text-[#A0AFA0] uppercase block">Pack Size</span>
+              <span className="text-[10px] text-[#5C6E5A] dark:text-[#A0AFA0] uppercase block">{t('cta.packSize', 'Pack Size')}</span>
               <strong className="text-[#1F1F1F] dark:text-[#F5F5F5] text-xs font-semibold">{product.packSize}</strong>
             </div>
             <div className="p-2.5 rounded-xl bg-white dark:bg-[#242424] border border-[#E2EBDC] dark:border-[#3A3A3A]">
-              <span className="text-[10px] text-[#5C6E5A] dark:text-[#A0AFA0] uppercase block">Dosage Form</span>
+              <span className="text-[10px] text-[#5C6E5A] dark:text-[#A0AFA0] uppercase block">{isHindi ? 'औषध रूप' : 'Dosage Form'}</span>
               <strong className="text-[#1F1F1F] dark:text-[#F5F5F5] text-xs font-semibold">{product.form}</strong>
             </div>
             <div className="p-2.5 rounded-xl bg-white dark:bg-[#242424] border border-[#E2EBDC] dark:border-[#3A3A3A]">
-              <span className="text-[10px] text-[#5C6E5A] dark:text-[#A0AFA0] uppercase block">Purity</span>
-              <strong className="text-[#293B27] dark:text-[#87E64C] text-xs font-semibold">100% Botanical</strong>
+              <span className="text-[10px] text-[#5C6E5A] dark:text-[#A0AFA0] uppercase block">{isHindi ? 'शुद्धता' : 'Purity'}</span>
+              <strong className="text-[#293B27] dark:text-[#87E64C] text-xs font-semibold">{isHindi ? '100% वानस्पतिक' : '100% Botanical'}</strong>
             </div>
           </div>
         </div>
@@ -135,20 +149,20 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({ productSlu
           <div>
             <div className="flex items-center justify-between text-xs text-[#5C6E5A] dark:text-[#A0AFA0] mb-1.5">
               <span className="font-semibold text-[#293B27] dark:text-[#87E64C] uppercase tracking-wider">
-                {product.category}
+                {localizedCategory}
               </span>
               <button
                 onClick={handleShare}
                 className="flex items-center gap-1 text-[11px] hover:text-[#293B27] dark:hover:text-[#87E64C] transition-colors"
-                title="Share product link"
+                title={isHindi ? 'उत्पाद लिंक साझा करें' : 'Share product link'}
               >
                 <Share2 className="w-3.5 h-3.5" />
-                <span>{copiedLink ? 'Link Copied!' : 'Share'}</span>
+                <span>{copiedLink ? (isHindi ? 'लिंक कॉपी हो गया!' : 'Link Copied!') : (isHindi ? 'शेयर करें' : 'Share')}</span>
               </button>
             </div>
 
             <h1 className="text-2xl sm:text-3xl lg:text-4xl font-serif font-bold text-[#1F1F1F] dark:text-[#FFFFFF] leading-tight product-title">
-              {product.name}
+              {localizedName}
             </h1>
             {product.sanskritName && (
               <p className="text-sm font-serif text-[#293B27] dark:text-[#87E64C] italic mt-0.5">
@@ -156,24 +170,29 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({ productSlu
               </p>
             )}
             <p className="text-xs sm:text-sm text-[#5C6E5A] dark:text-[#A0AFA0] mt-2 leading-relaxed">
-              {product.subtitle}
+              {localizedDesc}
             </p>
           </div>
 
           {/* Pricing Box & Shipping Advisory */}
           <div className="p-4 rounded-2xl bg-white dark:bg-[#242424] border border-[#E2EBDC] dark:border-[#3A3A3A] space-y-3">
-            <div className="flex items-baseline gap-3">
+            <div className="flex items-baseline flex-wrap gap-3">
               <span className="text-2xl sm:text-3xl font-bold text-[#293B27] dark:text-[#87E64C] tabular-nums">
-                ₹{product.price}
+                ₹{roundedPrice}
               </span>
-              {product.mrp > product.price && (
+              {roundedMrp > roundedPrice && (
                 <span className="text-sm text-[#5C6E5A] dark:text-[#A0AFA0] line-through tabular-nums">
-                  MRP ₹{product.mrp}
+                  {isHindi ? 'एमआरपी' : 'MRP'} ₹{roundedMrp}
                 </span>
               )}
-              {product.mrp > product.price && (
+              {discountPercent > 0 && (
+                <span className="text-xs font-black text-[#1F1F1F] bg-[#87E64C] px-2 py-0.5 rounded-md">
+                  {discountPercent}% OFF
+                </span>
+              )}
+              {roundedMrp > roundedPrice && (
                 <span className="text-xs font-semibold text-[#293B27] dark:text-[#87E64C] bg-[#F2F9EC] dark:bg-[#1E1E1E] px-2 py-0.5 rounded-md">
-                  Save ₹{product.mrp - product.price}
+                  {isHindi ? `बचत ₹${roundedMrp - roundedPrice}` : `Save ₹${roundedMrp - roundedPrice}`}
                 </span>
               )}
             </div>
@@ -183,28 +202,40 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({ productSlu
               <div className="flex items-center gap-2 font-medium text-[#293B27] dark:text-[#87E64C]">
                 <Truck className="w-4 h-4 text-[#87E64C] shrink-0" />
                 <span>
-                  {product.price * quantity > 1000 ? (
-                    <strong className="text-[#293B27] dark:text-[#87E64C]">Free Shipping Unlocked! (Order above ₹1,000)</strong>
+                  {roundedPrice * quantity >= 999 ? (
+                    <strong className="text-[#293B27] dark:text-[#87E64C]">
+                      {isHindi ? "बधाई हो! आपने मुफ़्त डिलीवरी अनलॉक कर ली है!" : "Congratulations! You've unlocked FREE SHIPPING!"}
+                    </strong>
                   ) : (
                     <span>
-                      Shipping: <strong className="text-[#1F1F1F] dark:text-[#F5F5F5]">Shipping charges will be confirmed by our team on WhatsApp</strong>
+                      {isHindi ? (
+                        <>मुफ़्त डिलीवरी अनलॉक करने के लिए <strong className="text-[#293B27] dark:text-[#87E64C]">₹{Math.max(0, 999 - (roundedPrice * quantity))}</strong> और जोड़ें!</>
+                      ) : (
+                        <>Add <strong className="text-[#293B27] dark:text-[#87E64C]">₹{Math.max(0, 999 - (roundedPrice * quantity))}</strong> more to unlock FREE SHIPPING!</>
+                      )}
                     </span>
                   )}
                 </span>
               </div>
               <div className="flex items-center gap-1.5 text-[11px] text-[#5C6E5A] dark:text-[#A0AFA0]">
                 <span className="w-1.5 h-1.5 rounded-full bg-[#293B27] dark:bg-[#87E64C]" />
-                <span>Free shipping applies on orders with product subtotal above ₹1,000.</span>
+                <span>
+                  {isHindi
+                    ? '₹999 या अधिक के ऑर्डर पर पूरे भारत में मुफ़्त डिलीवरी उपलब्ध है।'
+                    : 'Free shipping applies on orders of ₹999 or more across India.'}
+                </span>
               </div>
             </div>
 
             {/* Explicit No Cash on Delivery Notice */}
             <div className="flex items-center gap-2 px-3 py-2 rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-200 dark:border-amber-900/60 text-xs text-amber-900 dark:text-amber-200">
               <span className="font-bold text-[11px] uppercase tracking-wide bg-amber-200/80 dark:bg-amber-900/80 px-1.5 py-0.5 rounded text-amber-950 dark:text-amber-100 shrink-0">
-                No COD
+                {isHindi ? 'सीओडी उपलब्ध नहीं' : 'No COD'}
               </span>
               <span className="text-[11px] leading-snug">
-                No Cash on Delivery. All orders and payment arrangements are confirmed directly with our team on WhatsApp.
+                {isHindi
+                  ? 'कैश ऑन डिलीवरी (सीओडी) उपलब्ध नहीं है। सभी ऑर्डर और भुगतान व्हाट्सएप पर हमारी टीम द्वारा सीधे सुरक्षित रूप से कन्फर्म किए जाते हैं।'
+                  : 'No Cash on Delivery. All orders and payment arrangements are confirmed directly with our team on WhatsApp.'}
               </span>
             </div>
           </div>
@@ -212,10 +243,10 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({ productSlu
           {/* Quantity Selection & Stock Status */}
           <div className="space-y-4">
             <div className="flex items-center justify-between text-xs">
-              <span className="font-semibold text-[#1F1F1F] dark:text-[#F5F5F5]">Quantity:</span>
+              <span className="font-semibold text-[#1F1F1F] dark:text-[#F5F5F5]">{isHindi ? 'मात्रा:' : 'Quantity:'}</span>
               {!product.inStock && (
                 <span className="text-red-700 dark:text-red-400 font-semibold bg-red-50 dark:bg-red-950/40 border border-red-200 dark:border-red-900/60 px-2.5 py-0.5 rounded-md">
-                  Currently Out of Stock
+                  {t('shop.outOfStock', 'Currently Out of Stock')}
                 </span>
               )}
             </div>
@@ -244,7 +275,8 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({ productSlu
               </div>
 
               <span className="text-xs text-[#5C6E5A] dark:text-[#A0AFA0]">
-                Product Total: <strong className="text-[#1F1F1F] dark:text-[#F5F5F5] text-sm">₹{product.price * quantity}</strong>
+                {isHindi ? 'कुल मूल्य: ' : 'Product Total: '}
+                <strong className="text-[#1F1F1F] dark:text-[#F5F5F5] text-sm">₹{product.price * quantity}</strong>
               </span>
             </div>
 
@@ -262,7 +294,7 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({ productSlu
                 title="Order on WhatsApp (+91 98965656400)"
               >
                 <WhatsAppIcon className="w-4 h-4 text-[#87E64C] shrink-0" />
-                <span>{product.inStock ? 'Order on WhatsApp' : 'Currently Out of Stock'}</span>
+                <span>{product.inStock ? t('cta.orderWhatsApp', 'Order on WhatsApp') : t('shop.outOfStock', 'Currently Out of Stock')}</span>
               </button>
 
               <button
@@ -274,10 +306,10 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({ productSlu
                     ? 'bg-[#87E64C] text-[#1F1F1F] hover:bg-[#7ad541] hover:shadow-md hover:-translate-y-0.5 active:translate-y-0 cursor-pointer'
                     : 'bg-gray-200 text-gray-500 cursor-not-allowed'
                 }`}
-                title="Add to shopping bag to bundle multiple items before ordering via WhatsApp"
+                title={isHindi ? 'व्हाट्सएप ऑर्डर से पहले कई उत्पाद जोड़ने के लिए बैग में डालें' : 'Add to shopping bag to bundle multiple items before ordering via WhatsApp'}
               >
                 <ShoppingBag className="w-4 h-4 shrink-0" />
-                <span>Add to Bag</span>
+                <span>{t('cta.addToBag', 'Add to Bag')}</span>
               </button>
             </div>
           </div>
@@ -286,11 +318,11 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({ productSlu
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
             <div className="p-3 rounded-xl bg-[#F7FEF0] dark:bg-[#1E1E1E] border border-[#E2EBDC] dark:border-[#3A3A3A] flex items-center gap-2.5 text-xs text-[#1F1F1F] dark:text-[#F5F5F5]">
               <Truck className="w-4 h-4 text-[#293B27] dark:text-[#87E64C] flex-shrink-0" />
-              <span>Pan-India Delivery in 3–7 business days</span>
+              <span>{t('trust.panIndia', 'Pan-India Delivery in 3–7 business days')}</span>
             </div>
             <div className="p-3 rounded-xl bg-[#F7FEF0] dark:bg-[#1E1E1E] border border-[#E2EBDC] dark:border-[#3A3A3A] flex items-center gap-2.5 text-xs text-[#1F1F1F] dark:text-[#F5F5F5]">
               <ShieldCheck className="w-4 h-4 text-[#293B27] dark:text-[#87E64C] flex-shrink-0" />
-              <span>Formulation guided by B.A.M.S. doctors</span>
+              <span>{t('trust.ayurvedicExperts', 'Formulation guided by B.A.M.S. doctors')}</span>
             </div>
           </div>
 
@@ -305,7 +337,7 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({ productSlu
                     : 'border-transparent hover:text-[#1F1F1F] dark:hover:text-[#F5F5F5]'
                 }`}
               >
-                Benefits & Description
+                {isHindi ? 'लाभ एवं विवरण' : 'Benefits & Description'}
               </button>
               <button
                 onClick={() => setActiveTab('ingredients')}
@@ -315,7 +347,7 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({ productSlu
                     : 'border-transparent hover:text-[#1F1F1F] dark:hover:text-[#F5F5F5]'
                 }`}
               >
-                Verified Ingredients ({product.ingredients.length})
+                {isHindi ? `सत्यापित घटक (${product.ingredients.length})` : `Verified Ingredients (${product.ingredients.length})`}
               </button>
               <button
                 onClick={() => setActiveTab('dosage')}
@@ -325,7 +357,7 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({ productSlu
                     : 'border-transparent hover:text-[#1F1F1F] dark:hover:text-[#F5F5F5]'
                 }`}
               >
-                Usage & Storage
+                {isHindi ? 'सेवन विधि व भंडारण' : 'Usage & Storage'}
               </button>
               <button
                 onClick={() => setActiveTab('precautions')}
@@ -335,7 +367,7 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({ productSlu
                     : 'border-transparent hover:text-[#1F1F1F] dark:hover:text-[#F5F5F5]'
                 }`}
               >
-                Precautions
+                {isHindi ? 'सावधानियां' : 'Precautions'}
               </button>
             </div>
 
@@ -345,7 +377,7 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({ productSlu
                 <div className="space-y-4">
                   <p className="text-[#5C6E5A] dark:text-[#A0AFA0]">{product.fullDesc}</p>
                   <div className="space-y-2">
-                    <h4 className="font-bold text-[#1F1F1F] dark:text-[#FFFFFF]">Key Ayurvedic Highlights:</h4>
+                    <h4 className="font-bold text-[#1F1F1F] dark:text-[#FFFFFF]">{isHindi ? 'मुख्य आयुर्वेदिक विशेषताएं:' : 'Key Ayurvedic Highlights:'}</h4>
                     <ul className="space-y-1.5 text-[#5C6E5A] dark:text-[#A0AFA0]">
                       {product.keyBenefits.map((b, i) => (
                         <li key={i} className="flex items-start gap-2">
@@ -361,7 +393,9 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({ productSlu
               {activeTab === 'ingredients' && (
                 <div className="space-y-3">
                   <p className="text-[11px] text-[#5C6E5A] dark:text-[#A0AFA0]">
-                    Every batch is verified for botanical identity and safety. No synthetic adulterants.
+                    {isHindi
+                      ? 'प्रत्येक बैच वानस्पतिक पहचान एवं सुरक्षा के लिए परीक्षित है। कोई कृत्रिम मिलावट नहीं।'
+                      : 'Every batch is verified for botanical identity and safety. No synthetic adulterants.'}
                   </p>
                   <div className="space-y-2">
                     {product.ingredients.map((ing, i) => (
@@ -387,11 +421,11 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({ productSlu
               {activeTab === 'dosage' && (
                 <div className="space-y-4 bg-white dark:bg-[#242424] p-4 rounded-xl border border-[#E2EBDC] dark:border-[#3A3A3A]">
                   <div>
-                    <h4 className="font-bold text-[#1F1F1F] dark:text-[#FFFFFF] mb-1">Suggested Direction for Use:</h4>
+                    <h4 className="font-bold text-[#1F1F1F] dark:text-[#FFFFFF] mb-1">{isHindi ? 'सुझाई गई सेवन विधि:' : 'Suggested Direction for Use:'}</h4>
                     <p className="text-[#5C6E5A] dark:text-[#A0AFA0]">{product.dosageGuideline}</p>
                   </div>
                   <div className="pt-3 border-t border-[#E2EBDC] dark:border-[#3A3A3A]">
-                    <h4 className="font-bold text-[#1F1F1F] dark:text-[#FFFFFF] mb-1">Storage Instructions:</h4>
+                    <h4 className="font-bold text-[#1F1F1F] dark:text-[#FFFFFF] mb-1">{isHindi ? 'भंडारण निर्देश:' : 'Storage Instructions:'}</h4>
                     <p className="text-[#5C6E5A] dark:text-[#A0AFA0]">{product.storage}</p>
                   </div>
                 </div>
@@ -401,7 +435,7 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({ productSlu
                 <div className="space-y-3 bg-[#FAFDF7] dark:bg-[#1E1E1E] p-4 rounded-xl border border-[#E2EBDC] dark:border-[#3A3A3A]">
                   <div className="flex items-center gap-2 text-xs font-bold text-[#293B27] dark:text-[#87E64C]">
                     <AlertTriangle className="w-4 h-4 text-amber-500" />
-                    <span>Important Healthcare Precautions</span>
+                    <span>{isHindi ? 'महत्वपूर्ण स्वास्थ्य सावधानियां' : 'Important Healthcare Precautions'}</span>
                   </div>
                   <ul className="space-y-2 text-[#5C6E5A] dark:text-[#A0AFA0]">
                     {product.precautions.map((p, i) => (
@@ -423,7 +457,7 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({ productSlu
         <ScrollReveal>
           <section className="pt-10 border-t border-[#E2EBDC] dark:border-[#3A3A3A] max-w-3xl">
             <h3 className="text-xl font-serif font-bold text-[#1F1F1F] dark:text-[#FFFFFF] mb-4">
-              Frequently Asked Questions for {product.name}
+              {isHindi ? `${localizedName} के लिए अक्सर पूछे जाने वाले प्रश्न` : `Frequently Asked Questions for ${product.name}`}
             </h3>
             <div className="space-y-2.5">
               {product.faqs.map((faq, i) => {
@@ -462,7 +496,7 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({ productSlu
         <ScrollReveal>
           <section className="pt-10 border-t border-[#E2EBDC] dark:border-[#3A3A3A]">
             <h3 className="text-xl font-serif font-bold text-[#1F1F1F] dark:text-[#FFFFFF] mb-6">
-              Complementary Formulations in {product.category}
+              {isHindi ? `${localizedCategory} में अन्य पूरक उत्पाद` : `Complementary Formulations in ${product.category}`}
             </h3>
             <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
               {relatedProducts.map((p) => (

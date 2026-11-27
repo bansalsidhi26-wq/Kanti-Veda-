@@ -1,7 +1,7 @@
-import React, { createContext, useContext, useState, useEffect } from 'react';
+import React, { createContext, useContext, useState, useEffect, useMemo } from 'react';
 import { Product } from '../data/types';
-import { PRODUCTS } from '../data/catalog';
 import { safeStorage } from '../utils/safeStorage';
+import { useCatalog } from './CatalogContext';
 
 interface WishlistContextType {
   wishlistIds: string[];
@@ -18,6 +18,8 @@ const WishlistContext = createContext<WishlistContextType | undefined>(undefined
 const WISHLIST_STORAGE_KEY = 'kanti_veda_wishlist_v1';
 
 export const WishlistProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
+  const { products } = useCatalog();
+
   const [wishlistIds, setWishlistIds] = useState<string[]>(() => {
     const loaded = safeStorage.getJSON<string[]>(
       WISHLIST_STORAGE_KEY,
@@ -28,9 +30,7 @@ export const WishlistProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     if (loaded && loaded.length > 0) {
       return loaded.filter((id) => typeof id === 'string');
     }
-    // Initial friendly sample: first 2 featured products
-    const sample = PRODUCTS.filter((p) => p.featured).slice(0, 2).map((p) => p.id);
-    return sample.length > 0 ? sample : [];
+    return [];
   });
 
   useEffect(() => {
@@ -59,14 +59,17 @@ export const WishlistProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     setWishlistIds([]);
   };
 
-  const wishlistProducts = PRODUCTS.filter((p) => wishlistIds.includes(p.id));
+  const wishlistProducts = useMemo(
+    () => products.filter((p) => wishlistIds.includes(p.id)),
+    [products, wishlistIds]
+  );
 
   return (
     <WishlistContext.Provider
       value={{
         wishlistIds,
         wishlistProducts,
-        wishlistCount: wishlistIds.length,
+        wishlistCount: wishlistProducts.length,
         toggleWishlist,
         removeFromWishlist,
         isInWishlist,

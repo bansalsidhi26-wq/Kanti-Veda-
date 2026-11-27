@@ -22,6 +22,8 @@ import {
   Heart
 } from 'lucide-react';
 import { ThemeSwitcher } from '../common/ThemeSwitcher';
+import { LanguageSwitcher } from '../common/LanguageSwitcher';
+import { useLanguage } from '../../context/LanguageContext';
 
 export const Header: React.FC = () => {
   const { currentPath, navigate } = useNavigation();
@@ -29,6 +31,7 @@ export const Header: React.FC = () => {
   const { wishlistCount } = useWishlist();
   const { user } = useAccount();
   const { categories, products } = useCatalog();
+  const { isHindi, t, getCategoryName } = useLanguage();
   
   // Navigation & Dropdown States
   const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
@@ -49,41 +52,41 @@ export const Header: React.FC = () => {
   // Image logo error fallback tracker
   const [logoImageError, setLogoImageError] = useState(false);
 
-  // Mutually-exclusive Navigation Item Key
-  type NavKey = 'home' | 'categories' | 'wellness' | 'immunity' | 'new-arrivals' | 'quality' | 'about' | 'contact' | 'none';
+  // Mutually-exclusive Navigation Item Key matching SDL India structure
+  type NavKey = 'home' | 'about' | 'shop' | 'categories' | 'wellness' | 'quality' | 'blogs' | 'contact' | 'none';
 
   // Strict mutually exclusive active navigation resolution:
   // ONLY ONE navigation item can ever receive the active state at any time.
   const activeNav = useMemo<NavKey>(() => {
-    // If Category dropdown is open, 'categories' is exclusively the active navigation item
+    // If Category dropdown is open, 'categories' is active
     if (categoryDropdownOpen) return 'categories';
 
-    // If Wellness dropdown is open, 'wellness' is exclusively the active navigation item
+    // If Wellness dropdown is open, 'wellness' is active
     if (wellnessDropdownOpen) return 'wellness';
 
     // 1. HOME: exact match '/' or ''
     if (currentPath === '/' || currentPath === '') return 'home';
 
-    // 2. WELLNESS: explicit match for /wellness
-    if (currentPath === '/wellness' || currentPath.startsWith('/wellness/') || currentPath.startsWith('/wellness?')) return 'wellness';
-
-    // 3. IMMUNITY: explicit match for /immunity
-    if (currentPath === '/immunity' || currentPath.startsWith('/immunity/') || currentPath.startsWith('/immunity?')) return 'immunity';
-
-    // 4. NEW ARRIVALS: explicit match for /new-arrivals
-    if (currentPath === '/new-arrivals' || currentPath.startsWith('/new-arrivals/') || currentPath.startsWith('/new-arrivals?')) return 'new-arrivals';
-
-    // 5. QUALITY: explicit match for /quality-control
-    if (currentPath === '/quality-control' || currentPath.startsWith('/quality-control/')) return 'quality';
-
-    // 6. ABOUT US: explicit match for /about-us
+    // 2. ABOUT US: /about-us
     if (currentPath === '/about-us' || currentPath.startsWith('/about-us/')) return 'about';
 
-    // 7. CONTACT: explicit match for /contact
-    if (currentPath === '/contact' || currentPath.startsWith('/contact/')) return 'contact';
+    // 3. SHOP ALL: /shop (without category slug)
+    if (currentPath === '/shop' || currentPath.startsWith('/shop?')) return 'shop';
 
-    // 8. SHOP BY CATEGORY: /shop or /categories/... (covers classical category grid & individual category archive)
-    if (currentPath === '/shop' || currentPath.startsWith('/shop?') || currentPath.startsWith('/categories/')) return 'categories';
+    // 4. SHOP BY CATEGORY: /categories/...
+    if (currentPath.startsWith('/categories/')) return 'categories';
+
+    // 5. WELLNESS: /wellness
+    if (currentPath === '/wellness' || currentPath.startsWith('/wellness/') || currentPath.startsWith('/wellness?')) return 'wellness';
+
+    // 6. OUR QUALITY: /quality-control
+    if (currentPath === '/quality-control' || currentPath.startsWith('/quality-control/')) return 'quality';
+
+    // 7. BLOGS: /blog or /blogs
+    if (currentPath === '/blog' || currentPath.startsWith('/blog/') || currentPath === '/blogs' || currentPath.startsWith('/blogs/')) return 'blogs';
+
+    // 8. CONTACT US: /contact
+    if (currentPath === '/contact' || currentPath.startsWith('/contact/')) return 'contact';
 
     return 'none';
   }, [currentPath, categoryDropdownOpen, wellnessDropdownOpen]);
@@ -187,7 +190,7 @@ export const Header: React.FC = () => {
           <div className="flex items-center gap-2 whitespace-nowrap shrink-0 text-[11px] sm:text-xs">
             <span className="w-1.5 h-1.5 rounded-full bg-[#87E64C] animate-pulse shrink-0" aria-hidden="true" />
             <span className="font-bold tracking-wider uppercase text-[#87E64C]">
-              NO CASH ON DELIVERY | FREE SHIPPING ON ORDERS ABOVE ₹1,000
+              {isHindi ? 'कैश ऑन डिलीवरी उपलब्ध नहीं | ₹999 या अधिक के ऑर्डर पर मुफ़्त डिलीवरी' : 'NO CASH ON DELIVERY | FREE SHIPPING ON ORDERS OF ₹999 OR MORE'}
             </span>
           </div>
 
@@ -273,7 +276,7 @@ export const Header: React.FC = () => {
             {mobileMenuOpen ? <X className="w-6 h-6" /> : <Menu className="w-6 h-6" />}
           </button>
 
-          {/* Logo Container: User's uploaded official Kanti Veda logo image */}
+          {/* Logo Container: User's official Kanti Veda logo image */}
           <button
             onClick={() => handleLinkClick('/')}
             className="text-left group flex items-center gap-2.5 sm:gap-3 focus:outline-none focus:ring-2 focus:ring-[#87E64C] rounded-lg p-0.5 transition-transform"
@@ -282,7 +285,7 @@ export const Header: React.FC = () => {
             {!logoImageError ? (
               <img
                 src="/Images/KANTI%20VEDA%20LOGO.jpeg"
-                alt="Kanti Veda - Ayurved Ka Anmol Khazana"
+                alt="Kanti Veda - Ayurveda ka anmol khazana"
                 onError={() => setLogoImageError(true)}
                 className="h-11 sm:h-12 md:h-14 w-auto max-w-[180px] sm:max-w-[220px] md:max-w-[250px] object-contain rounded-md transition-transform duration-200 group-hover:scale-102"
               />
@@ -300,7 +303,7 @@ export const Header: React.FC = () => {
                     <span className="w-2 h-2 rounded-full bg-[#87E64C] hidden sm:inline-block"></span>
                   </div>
                   <span className="text-[9px] sm:text-[10px] tracking-wider text-[#5C6E5A] dark:text-[#A3A3A3] uppercase font-semibold mt-0.5">
-                    {BRAND_INFO.tagline}
+                    Ayurveda ka anmol khazana
                   </span>
                 </div>
               </div>
@@ -423,6 +426,11 @@ export const Header: React.FC = () => {
             <ThemeSwitcher variant="icon-button" showLabel={true} />
           </div>
 
+          {/* Language Switcher Toggle (English / हिंदी) */}
+          <div id="header-language-toggle" className="shrink-0">
+            <LanguageSwitcher variant="icon-button" showLabel={true} />
+          </div>
+
           {/* 3. Account Login: User icon + "Login" label */}
           <button
             id="header-account-btn"
@@ -437,7 +445,7 @@ export const Header: React.FC = () => {
           >
             <User className="w-4 h-4 sm:w-4.5 sm:h-4.5 text-[#293B27] dark:text-[#87E64C] group-hover:scale-110 transition-transform duration-200 ease-in-out" />
             <span className="hidden sm:inline">
-              {user.isLoggedIn ? (user.fullName.split(' ')[0] || 'Account') : 'Login'}
+              {user.isLoggedIn ? (user.fullName.split(' ')[0] || (isHindi ? 'खाता' : 'Account')) : (isHindi ? 'लॉगिन' : 'Login')}
             </span>
           </button>
 
@@ -461,7 +469,7 @@ export const Header: React.FC = () => {
                 </span>
               )}
             </div>
-            <span className="hidden sm:inline">Wishlist</span>
+            <span className="hidden sm:inline">{isHindi ? 'इच्छा-सूची' : 'Wishlist'}</span>
             {wishlistCount > 0 && (
               <span className="hidden sm:inline-flex w-5 h-5 rounded-full bg-[#F2F9EC] dark:bg-[#1E2E1B] border border-[#E2EBDC] dark:border-[#3A3A3A] text-[#293B27] dark:text-[#87E64C] text-[10px] font-bold items-center justify-center group-hover:scale-105 transition-transform">
                 {wishlistCount}
@@ -478,7 +486,7 @@ export const Header: React.FC = () => {
             title="Open Shopping Cart"
           >
             <ShoppingBag className="w-4 h-4 text-[#87E64C] group-hover:scale-115 transition-transform duration-200 ease-in-out" />
-            <span className="hidden sm:inline text-xs sm:text-sm font-semibold">Cart</span>
+            <span className="hidden sm:inline text-xs sm:text-sm font-semibold">{isHindi ? 'शॉपिंग बैग' : 'Cart'}</span>
             {totalItemsCount > 0 && (
               <span className="w-5 h-5 rounded-full bg-[#87E64C] text-[#1F1F1F] text-[11px] font-bold flex items-center justify-center shadow-xs group-hover:scale-110 transition-transform duration-200">
                 {totalItemsCount}
@@ -542,15 +550,31 @@ export const Header: React.FC = () => {
             className="flex items-center justify-center gap-5 xl:gap-8 text-xs xl:text-sm font-bold font-[700] tracking-wider text-[#1F1F1F] dark:text-[#F5F5F5] uppercase py-2.5"
           >
             
-            {/* 1. HOME (No dropdown arrow) */}
+            {/* 1. HOME */}
             <button
               onClick={() => handleLinkClick('/')}
               className={getNavItemClass('home')}
             >
-              HOME
+              {isHindi ? 'मुख्य पृष्ठ' : 'HOME'}
             </button>
 
-            {/* 2. SHOP BY CATEGORY (WITH dropdown arrow) */}
+            {/* 2. ABOUT US */}
+            <button
+              onClick={() => handleLinkClick('/about-us')}
+              className={getNavItemClass('about')}
+            >
+              {isHindi ? 'हमारे बारे में' : 'ABOUT US'}
+            </button>
+
+            {/* 3. SHOP ALL */}
+            <button
+              onClick={() => handleLinkClick('/shop')}
+              className={getNavItemClass('shop')}
+            >
+              {isHindi ? 'सभी उत्पाद' : 'SHOP ALL'}
+            </button>
+
+            {/* 4. SHOP BY CATEGORY (WITH dropdown arrow) */}
             <div
               ref={categoryDropdownRef}
               className="relative"
@@ -571,7 +595,7 @@ export const Header: React.FC = () => {
                 aria-expanded={categoryDropdownOpen}
                 aria-haspopup="true"
               >
-                <span>SHOP BY CATEGORY</span>
+                <span>{isHindi ? 'श्रेणियाँ' : 'SHOP BY CATEGORY'}</span>
                 <ChevronDown className={`w-3.5 h-3.5 text-[#5C6E5A] dark:text-[#A3A3A3] transition-transform duration-200 ${categoryDropdownOpen ? 'rotate-180' : ''}`} />
               </button>
 
@@ -580,7 +604,7 @@ export const Header: React.FC = () => {
                   className="absolute left-1/2 -translate-x-1/2 top-full mt-1 w-72 rounded-2xl bg-white dark:bg-[#242424] shadow-xl border border-[#E2EBDC] dark:border-[#3A3A3A] py-2 z-50 animate-dropdown normal-case"
                 >
                   <div className="px-3.5 py-1.5 text-[11px] font-bold tracking-wider text-[#5C6E5A] dark:text-[#A3A3A3] uppercase border-b border-[#E2EBDC] dark:border-[#3A3A3A]">
-                    Classical Ayurvedic Categories
+                    {isHindi ? 'शास्त्रीय आयुर्वेदिक श्रेणियाँ' : 'Classical Ayurvedic Categories'}
                   </div>
                   <div className="max-h-80 overflow-y-auto py-1">
                     {categories.map((cat) => (
@@ -593,7 +617,7 @@ export const Header: React.FC = () => {
                         }}
                         className="w-full text-left px-3.5 py-2 text-xs text-[#1F1F1F] dark:text-[#F5F5F5] hover:bg-[#F2F9EC] dark:hover:bg-[#2C2C2C] hover:text-[#293B27] dark:hover:text-[#87E64C] transition-colors flex items-center justify-between"
                       >
-                        <span className="font-bold text-[#1F1F1F] dark:text-[#F5F5F5] hover:text-[#293B27] dark:hover:text-[#87E64C]">{cat.name}</span>
+                        <span className="font-bold text-[#1F1F1F] dark:text-[#F5F5F5] hover:text-[#293B27] dark:hover:text-[#87E64C]">{getCategoryName(cat)}</span>
                         <span className="text-[10px] text-[#5C6E5A] dark:text-[#A3A3A3] bg-[#F7FEF0] dark:bg-[#1E1E1E] px-1.5 py-0.5 rounded border border-[#E2EBDC] dark:border-[#3A3A3A] font-semibold">
                           {cat.productCount ?? 0} {cat.productCount === 1 ? 'item' : 'items'}
                         </span>
@@ -609,14 +633,14 @@ export const Header: React.FC = () => {
                       }}
                       className="w-full text-center text-xs font-bold text-[#293B27] dark:text-[#87E64C] hover:underline"
                     >
-                      View Complete Catalog →
+                      {isHindi ? 'संपूर्ण कैटलॉग देखें →' : 'View Complete Catalog →'}
                     </button>
                   </div>
                 </div>
               )}
             </div>
 
-            {/* 3. WELLNESS (WITH dropdown arrow) */}
+            {/* 5. WELLNESS (WITH dropdown arrow) */}
             <div
               ref={wellnessDropdownRef}
               className="relative"
@@ -637,7 +661,7 @@ export const Header: React.FC = () => {
                 aria-expanded={wellnessDropdownOpen}
                 aria-haspopup="true"
               >
-                <span>WELLNESS</span>
+                <span>{isHindi ? 'स्वास्थ्य एवं स्फूर्ति' : 'WELLNESS'}</span>
                 <ChevronDown className={`w-3.5 h-3.5 text-[#5C6E5A] dark:text-[#A3A3A3] transition-transform duration-200 ${wellnessDropdownOpen ? 'rotate-180' : ''}`} />
               </button>
 
@@ -704,44 +728,28 @@ export const Header: React.FC = () => {
               )}
             </div>
 
-            {/* 4. IMMUNITY (No dropdown arrow) */}
-            <button
-              onClick={() => handleLinkClick('/immunity')}
-              className={getNavItemClass('immunity')}
-            >
-              IMMUNITY
-            </button>
-
-            {/* 5. NEW ARRIVALS (No dropdown arrow) */}
-            <button
-              onClick={() => handleLinkClick('/new-arrivals')}
-              className={getNavItemClass('new-arrivals')}
-            >
-              NEW ARRIVALS
-            </button>
-
-            {/* 6. QUALITY (No dropdown arrow) */}
+            {/* 6. OUR QUALITY (No dropdown arrow) */}
             <button
               onClick={() => handleLinkClick('/quality-control')}
               className={getNavItemClass('quality')}
             >
-              QUALITY
+              {isHindi ? 'गुणवत्ता संकल्प' : 'OUR QUALITY'}
             </button>
 
-            {/* 7. ABOUT US (No dropdown arrow) */}
+            {/* 7. BLOGS (No dropdown arrow) */}
             <button
-              onClick={() => handleLinkClick('/about-us')}
-              className={getNavItemClass('about')}
+              onClick={() => handleLinkClick('/blog')}
+              className={getNavItemClass('blogs')}
             >
-              ABOUT US
+              {isHindi ? 'ब्लॉग' : 'BLOGS'}
             </button>
 
-            {/* 8. CONTACT (No dropdown arrow) */}
+            {/* 8. CONTACT US (No dropdown arrow) */}
             <button
               onClick={() => handleLinkClick('/contact')}
               className={getNavItemClass('contact')}
             >
-              CONTACT
+              {isHindi ? 'संपर्क करें' : 'CONTACT US'}
             </button>
           </nav>
         </div>
@@ -764,7 +772,7 @@ export const Header: React.FC = () => {
                     className="h-9 w-auto object-contain rounded-sm mb-1.5"
                   />
                   <p className="text-xs font-semibold text-[#5C6E5A] dark:text-[#A3A3A3] uppercase tracking-wider">
-                    {BRAND_INFO.tagline}
+                    Ayurveda ka anmol khazana
                   </p>
                 </div>
                 <button
@@ -780,10 +788,20 @@ export const Header: React.FC = () => {
               <div className="py-2.5 px-0.5 border-b border-[#E2EBDC] dark:border-[#3A3A3A]">
                 <div className="flex items-center justify-between mb-2">
                   <span className="text-[10px] font-bold uppercase tracking-wider text-[#5C6E5A] dark:text-[#A3A3A3]">
-                    Website Theme
+                    {isHindi ? 'वेबसाइट थीम' : 'Website Theme'}
                   </span>
                 </div>
                 <ThemeSwitcher variant="segmented" />
+              </div>
+
+              {/* Language Selector inside Mobile Drawer */}
+              <div className="py-2.5 px-0.5 border-b border-[#E2EBDC] dark:border-[#3A3A3A]">
+                <div className="flex items-center justify-between mb-2">
+                  <span className="text-[10px] font-bold uppercase tracking-wider text-[#5C6E5A] dark:text-[#A3A3A3]">
+                    {isHindi ? 'वेबसाइट भाषा' : 'Website Language'}
+                  </span>
+                </div>
+                <LanguageSwitcher variant="segmented" />
               </div>
 
               {/* Functional Search inside Drawer */}
@@ -792,7 +810,7 @@ export const Header: React.FC = () => {
                   type="text"
                   value={searchQuery}
                   onChange={(e) => setSearchQuery(e.target.value)}
-                  placeholder="Search for products..."
+                  placeholder={isHindi ? 'शास्त्रीय आयुर्वेदिक औषधियाँ खोजें...' : 'Search for products...'}
                   className="w-full pl-9 pr-4 py-2 text-xs bg-[#F7FEF0] dark:bg-[#141414] border border-[#E2EBDC] dark:border-[#3A3A3A] rounded-xl text-[#1F1F1F] dark:text-[#F5F5F5] placeholder-[#5C6E5A] dark:placeholder-[#8E8E8E] focus:outline-none focus:border-[#293B27] dark:focus:border-[#87E64C]"
                 />
                 <Search className="w-4 h-4 text-[#5C6E5A] dark:text-[#8E8E8E] absolute left-3 top-2.5" />
@@ -809,11 +827,37 @@ export const Header: React.FC = () => {
                       : 'hover:bg-[#F2F9EC] dark:hover:bg-[#2A2A2A] text-[#1F1F1F] dark:text-[#F5F5F5]'
                   }`}
                 >
-                  <span>HOME</span>
+                  <span>{isHindi ? 'मुख्य पृष्ठ' : 'HOME'}</span>
                   <ChevronRight className="w-3.5 h-3.5 opacity-60" />
                 </button>
 
-                {/* 2. SHOP BY CATEGORY (with expander) */}
+                {/* 2. ABOUT US */}
+                <button
+                  onClick={() => handleLinkClick('/about-us')}
+                  className={`text-left px-3 py-2.5 rounded-xl transition-colors flex items-center justify-between font-bold ${
+                    activeNav === 'about' 
+                      ? 'bg-[#293B27] text-white dark:bg-[#1E2E1B] dark:text-[#87E64C]' 
+                      : 'hover:bg-[#F2F9EC] dark:hover:bg-[#2A2A2A] text-[#1F1F1F] dark:text-[#F5F5F5]'
+                  }`}
+                >
+                  <span>{isHindi ? 'हमारे बारे में' : 'ABOUT US'}</span>
+                  <ChevronRight className="w-3.5 h-3.5 opacity-60" />
+                </button>
+
+                {/* 3. SHOP ALL */}
+                <button
+                  onClick={() => handleLinkClick('/shop')}
+                  className={`text-left px-3 py-2.5 rounded-xl transition-colors flex items-center justify-between font-bold ${
+                    activeNav === 'shop' 
+                      ? 'bg-[#293B27] text-white dark:bg-[#1E2E1B] dark:text-[#87E64C]' 
+                      : 'hover:bg-[#F2F9EC] dark:hover:bg-[#2A2A2A] text-[#1F1F1F] dark:text-[#F5F5F5]'
+                  }`}
+                >
+                  <span>{isHindi ? 'सभी उत्पाद' : 'SHOP ALL'}</span>
+                  <ChevronRight className="w-3.5 h-3.5 opacity-60" />
+                </button>
+
+                {/* 4. SHOP BY CATEGORY (with expander) */}
                 <div>
                   <div className="flex items-center justify-between">
                     <button
@@ -824,7 +868,7 @@ export const Header: React.FC = () => {
                           : 'hover:bg-[#F2F9EC] dark:hover:bg-[#2A2A2A] text-[#1F1F1F] dark:text-[#F5F5F5]'
                       }`}
                     >
-                      SHOP BY CATEGORY
+                      {isHindi ? 'श्रेणियाँ' : 'SHOP BY CATEGORY'}
                     </button>
                     <button
                       onClick={() => setMobileCategoryOpen(!mobileCategoryOpen)}
@@ -843,7 +887,7 @@ export const Header: React.FC = () => {
                           onClick={() => handleLinkClick(`/categories/${cat.slug}`)}
                           className="w-full text-left px-2.5 py-1.5 rounded text-[11px] normal-case text-[#3A4D38] dark:text-[#D4E4CF] hover:bg-[#F2F9EC] dark:hover:bg-[#242424] flex items-center justify-between font-medium"
                         >
-                          <span>{cat.name}</span>
+                          <span>{getCategoryName(cat)}</span>
                           <span className="text-[10px] text-[#5C6E5A] dark:text-[#A3A3A3]">{cat.productCount ?? 0}</span>
                         </button>
                       ))}
@@ -851,7 +895,7 @@ export const Header: React.FC = () => {
                   )}
                 </div>
 
-                {/* 3. WELLNESS */}
+                {/* 5. WELLNESS */}
                 <button
                   onClick={() => handleLinkClick('/wellness')}
                   className={`text-left px-3 py-2.5 rounded-xl transition-colors flex items-center justify-between font-bold ${
@@ -860,37 +904,11 @@ export const Header: React.FC = () => {
                       : 'hover:bg-[#F2F9EC] dark:hover:bg-[#2A2A2A] text-[#1F1F1F] dark:text-[#F5F5F5]'
                   }`}
                 >
-                  <span>WELLNESS</span>
+                  <span>{isHindi ? 'स्वास्थ्य एवं स्फूर्ति' : 'WELLNESS'}</span>
                   <ChevronRight className="w-3.5 h-3.5 opacity-60" />
                 </button>
 
-                {/* 4. IMMUNITY */}
-                <button
-                  onClick={() => handleLinkClick('/immunity')}
-                  className={`text-left px-3 py-2.5 rounded-xl transition-colors flex items-center justify-between font-bold ${
-                    activeNav === 'immunity' 
-                      ? 'bg-[#293B27] text-white dark:bg-[#1E2E1B] dark:text-[#87E64C]' 
-                      : 'hover:bg-[#F2F9EC] dark:hover:bg-[#2A2A2A] text-[#1F1F1F] dark:text-[#F5F5F5]'
-                  }`}
-                >
-                  <span>IMMUNITY</span>
-                  <ChevronRight className="w-3.5 h-3.5 opacity-60" />
-                </button>
-
-                {/* 5. NEW ARRIVALS */}
-                <button
-                  onClick={() => handleLinkClick('/new-arrivals')}
-                  className={`text-left px-3 py-2.5 rounded-xl transition-colors flex items-center justify-between font-bold ${
-                    activeNav === 'new-arrivals' 
-                      ? 'bg-[#293B27] text-white dark:bg-[#1E2E1B] dark:text-[#87E64C]' 
-                      : 'hover:bg-[#F2F9EC] dark:hover:bg-[#2A2A2A] text-[#1F1F1F] dark:text-[#F5F5F5]'
-                  }`}
-                >
-                  <span>NEW ARRIVALS</span>
-                  <ChevronRight className="w-3.5 h-3.5 opacity-60" />
-                </button>
-
-                {/* 6. QUALITY */}
+                {/* 6. OUR QUALITY */}
                 <button
                   onClick={() => handleLinkClick('/quality-control')}
                   className={`text-left px-3 py-2.5 rounded-xl transition-colors flex items-center justify-between font-bold ${
@@ -899,24 +917,24 @@ export const Header: React.FC = () => {
                       : 'hover:bg-[#F2F9EC] dark:hover:bg-[#2A2A2A] text-[#1F1F1F] dark:text-[#F5F5F5]'
                   }`}
                 >
-                  <span>QUALITY</span>
+                  <span>{isHindi ? 'गुणवत्ता संकल्प' : 'OUR QUALITY'}</span>
                   <ChevronRight className="w-3.5 h-3.5 opacity-60" />
                 </button>
 
-                {/* 7. ABOUT US */}
+                {/* 7. BLOGS */}
                 <button
-                  onClick={() => handleLinkClick('/about-us')}
+                  onClick={() => handleLinkClick('/blog')}
                   className={`text-left px-3 py-2.5 rounded-xl transition-colors flex items-center justify-between font-bold ${
-                    activeNav === 'about' 
+                    activeNav === 'blogs' 
                       ? 'bg-[#293B27] text-white dark:bg-[#1E2E1B] dark:text-[#87E64C]' 
                       : 'hover:bg-[#F2F9EC] dark:hover:bg-[#2A2A2A] text-[#1F1F1F] dark:text-[#F5F5F5]'
                   }`}
                 >
-                  <span>ABOUT US</span>
+                  <span>{isHindi ? 'ब्लॉग' : 'BLOGS'}</span>
                   <ChevronRight className="w-3.5 h-3.5 opacity-60" />
                 </button>
 
-                {/* 8. CONTACT */}
+                {/* 8. CONTACT US */}
                 <button
                   onClick={() => handleLinkClick('/contact')}
                   className={`text-left px-3 py-2.5 rounded-xl transition-colors flex items-center justify-between font-bold ${
@@ -925,7 +943,7 @@ export const Header: React.FC = () => {
                       : 'hover:bg-[#F2F9EC] dark:hover:bg-[#2A2A2A] text-[#1F1F1F] dark:text-[#F5F5F5]'
                   }`}
                 >
-                  <span>CONTACT</span>
+                  <span>{isHindi ? 'संपर्क करें' : 'CONTACT US'}</span>
                   <ChevronRight className="w-3.5 h-3.5 opacity-60" />
                 </button>
 
@@ -937,7 +955,7 @@ export const Header: React.FC = () => {
                   >
                     <span className="flex items-center gap-2">
                       <Heart className="w-4 h-4 text-red-500" />
-                      <span>MY WISHLIST ({wishlistCount})</span>
+                      <span>{isHindi ? `इच्छा-सूची (${wishlistCount})` : `MY WISHLIST (${wishlistCount})`}</span>
                     </span>
                     <ChevronRight className="w-3.5 h-3.5 opacity-60" />
                   </button>
@@ -948,7 +966,7 @@ export const Header: React.FC = () => {
                   >
                     <span className="flex items-center gap-2">
                       <User className="w-4 h-4 text-[#293B27] dark:text-[#87E64C]" />
-                      <span>{user.isLoggedIn ? 'MY ACCOUNT' : 'LOGIN / SIGN IN'}</span>
+                      <span>{user.isLoggedIn ? (isHindi ? 'मेरा खाता' : 'MY ACCOUNT') : (isHindi ? 'लॉगिन / साइन इन' : 'LOGIN / SIGN IN')}</span>
                     </span>
                     <ChevronRight className="w-3.5 h-3.5 opacity-60" />
                   </button>
@@ -963,7 +981,7 @@ export const Header: React.FC = () => {
                 className="w-full py-2.5 px-4 rounded-xl bg-[#293B27] dark:bg-[#1E2E1B] text-white hover:bg-[#374E34] dark:hover:bg-[#293B27] text-xs font-semibold flex items-center justify-center gap-2"
               >
                 <ShoppingBag className="w-4 h-4 text-[#87E64C]" />
-                <span>Open Cart ({totalItemsCount} items)</span>
+                <span>{isHindi ? `शॉपिंग बैग खोलें (${totalItemsCount} वस्तुएं)` : `Open Cart (${totalItemsCount} items)`}</span>
               </button>
               <a
                 href={BRAND_INFO.whatsappLink}

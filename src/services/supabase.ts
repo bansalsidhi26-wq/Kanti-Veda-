@@ -1,20 +1,85 @@
 import { createClient } from '@supabase/supabase-js';
 import { Order } from '../data/types';
 
+const DEFAULT_SUPABASE_URL = 'https://aiwblifvtsnuormgvfda.supabase.co';
+const DEFAULT_SUPABASE_ANON_KEY = 'sb_publishable_DYb-ygIbLb_leEKFfdLLMA_V8xr7I0K';
+
+export function sanitizeSupabaseUrl(rawUrl?: string | null): string {
+  if (!rawUrl || typeof rawUrl !== 'string') return DEFAULT_SUPABASE_URL;
+  let trimmed = rawUrl.trim().replace(/^["']|["']$/g, '').trim();
+  if (
+    !trimmed || 
+    trimmed === 'undefined' || 
+    trimmed === 'null' || 
+    trimmed.includes('your-project') ||
+    trimmed === 'MY_SUPABASE_URL'
+  ) {
+    return DEFAULT_SUPABASE_URL;
+  }
+  if (!/^https?:\/\//i.test(trimmed)) {
+    trimmed = `https://${trimmed}`;
+  }
+  try {
+    const parsed = new URL(trimmed);
+    if (parsed.protocol === 'http:' || parsed.protocol === 'https:') {
+      return trimmed;
+    }
+  } catch {
+    // Malformed URL, fall back safely
+  }
+  return DEFAULT_SUPABASE_URL;
+}
+
+export function sanitizeSupabaseKey(rawKey?: string | null): string {
+  if (!rawKey || typeof rawKey !== 'string') return DEFAULT_SUPABASE_ANON_KEY;
+  const trimmed = rawKey.trim().replace(/^["']|["']$/g, '').trim();
+  if (
+    !trimmed || 
+    trimmed === 'undefined' || 
+    trimmed === 'null' || 
+    trimmed.includes('your-anon-key') ||
+    trimmed === 'MY_SUPABASE_KEY'
+  ) {
+    return DEFAULT_SUPABASE_ANON_KEY;
+  }
+  return trimmed;
+}
+
 // Supabase configuration provided by the user
 export const SUPABASE_PROJECT_ID = 'aiwblifvtsnuormgvfda';
-export const SUPABASE_URL = 
-  import.meta.env.VITE_SUPABASE_URL || 'https://aiwblifvtsnuormgvfda.supabase.co';
-export const SUPABASE_ANON_KEY = 
-  import.meta.env.VITE_SUPABASE_ANON_KEY || 'sb_publishable_DYb-ygIbLb_leEKFfdLLMA_V8xr7I0K';
+export const SUPABASE_URL = sanitizeSupabaseUrl(import.meta.env.VITE_SUPABASE_URL);
+export const SUPABASE_ANON_KEY = sanitizeSupabaseKey(import.meta.env.VITE_SUPABASE_ANON_KEY);
+
+function createSafeSupabaseClient() {
+  try {
+    return createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
+      auth: {
+        persistSession: false,
+        autoRefreshToken: false,
+      },
+    });
+  } catch (err: any) {
+    console.warn('[Supabase Client] Fallback client used:', err?.message);
+    try {
+      return createClient(DEFAULT_SUPABASE_URL, DEFAULT_SUPABASE_ANON_KEY, {
+        auth: {
+          persistSession: false,
+          autoRefreshToken: false,
+        },
+      });
+    } catch {
+      return {
+        from: () => ({
+          insert: () => ({ select: async () => ({ data: null, error: { message: 'Supabase client unavailable' } }) }),
+          select: () => ({ limit: async () => ({ data: null, error: { message: 'Supabase client unavailable' } }) }),
+        }),
+      } as any;
+    }
+  }
+}
 
 // Initialize Supabase Client
-export const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY, {
-  auth: {
-    persistSession: false,
-    autoRefreshToken: false,
-  },
-});
+export const supabase = createSafeSupabaseClient();
 
 export interface SupabaseSaveResult {
   success: boolean;

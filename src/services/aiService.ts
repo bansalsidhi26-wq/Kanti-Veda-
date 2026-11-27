@@ -29,65 +29,67 @@ function generateLocalGroundedResponse(userQuery: string): { text: string; links
   // 2. Diabetes / Metabolic Wellness / Sugar
   if (query.includes('diabetes') || query.includes('sugar') || query.includes('madhumeh') || query.includes('glucose') || query.includes('metabolic')) {
     return {
-      text: `For metabolic and glycemic support, Kanti Veda offers **Madhumeh Veda Tablet** (₹599 for 60 tablets). It is formulated under Ayurvedic doctor guidance using traditional bitter (Tikta) botanicals including Gudmar (Gymnema sylvestre), Jamun seed, Karela, Methi, and Vijaysar.\n\n*Important Health Advisory:* Madhumeh Veda is a supportive Ayurvedic supplement and not a cure for diabetes. If you are taking allopathic anti-diabetic medication, please monitor blood glucose closely and consult your qualified B.A.M.S. doctor before altering any prescribed dosage.`,
+      text: `For metabolic and glycemic support, Kanti Veda offers **Madhumeh Veda** (₹424 for 60 Tab., 15% OFF MRP ₹499). It is formulated under Ayurvedic doctor guidance using traditional bitter (Tikta) botanicals including Gudmar (Gymnema sylvestre), Jamun seed, Karela, Methi, and Vijaysar.\n\n*Important Health Advisory:* Madhumeh Veda is a supportive Ayurvedic supplement and not a cure for diabetes. If you are taking allopathic anti-diabetic medication, please monitor blood glucose closely and consult your qualified B.A.M.S. doctor before altering any prescribed dosage.`,
       links: [
-        { label: 'View Madhumeh Veda Tablet', path: '/products/madhumeh-veda-tablet' },
-        { label: 'Metabolic Care Category', path: '/categories/diabetes-metabolic' },
+        { label: 'View Madhumeh Veda', path: '/products/madhumeh-veda' },
+        { label: 'View Chandraprabha Bati No. 1', path: '/products/chandraprabha-bati-no-1' },
       ],
     };
   }
 
   // 3. Joint Pain / Arthritis / Mobility
-  if (query.includes('joint') || query.includes('pain') || query.includes('knee') || query.includes('arthritis') || query.includes('sandhi') || query.includes('stiffness')) {
+  if (query.includes('joint') || query.includes('pain') || query.includes('knee') || query.includes('arthritis') || query.includes('ortho') || query.includes('stiffness')) {
     return {
-      text: `For joint mobility and ease of movement, we recommend our dual Ayurvedic regimen:\n• **Sandhi Veda Joint Care Taila** (₹489 / 100ml) — Medicated oil infused with Shallaki, Nirgundi, and Rasna in pure sesame oil for soothing external massage.\n• **Sandhi Veda Tablet** (₹549 / 60 tablets) — Internal bone nourishment with Shuddha Guggulu and Hadjod.\n\nBoth are classical Vata-pacifying formulations crafted to support flexibility and comfort.`,
+      text: `For joint mobility and ease of movement, we offer **Dev Ortho Tablet** (₹339 for 60 Tab., 15% OFF MRP ₹399) — a classical Vata-pacifying formulation infused with Shallaki, Rasna, Hadjod, and Nirgundi to support flexibility and joint comfort.`,
       links: [
-        { label: 'View Sandhi Veda Oil', path: '/products/sandhi-veda-taila' },
-        { label: 'View Sandhi Veda Tablet', path: '/products/sandhi-veda-vati' },
-        { label: 'Joint & Mobility Care', path: '/categories/joint-mobility' },
+        { label: 'View Dev Ortho Tablet', path: '/products/dev-ortho-tablet' },
+        { label: 'Browse Bati Formulations', path: '/categories/bati' },
       ],
     };
   }
 
   // 4. Digestion / Constipation / Acidity / Gas / Gut
-  if (query.includes('digest') || query.includes('gas') || query.includes('constipat') || query.includes('bloat') || query.includes('paachan') || query.includes('triphala') || query.includes('acidity')) {
+  if (query.includes('digest') || query.includes('gas') || query.includes('constipat') || query.includes('bloat') || query.includes('dadim') || query.includes('triphala') || query.includes('acidity') || query.includes('shankh')) {
     return {
-      text: `For digestive harmony, we offer **Paachan Veda Digestive Churna** (₹329 for 100g). It combines classical Triphala (Amalaki, Haritaki, Bibhitaki) with roasted Ajwain, Saunf, and Shuddha Hing to gently kindle digestive fire (Jatharagni) without causing habituation or harsh cramping.`,
+      text: `For digestive harmony and gastric comfort, we offer:\n• **Dadimashtak Churna** (₹111 / 50 gm) — Classical pomegranate-infused herbal powder for smooth digestion.\n• **Agnitundi Bati** (₹125 / 80 Tab.) — Rekindles sluggish digestive fire (Jatharagni).\n• **Shankh Bati** (₹211 / 80 Tab.) — Neutralizes excess stomach acidity and bloating.`,
       links: [
-        { label: 'View Paachan Veda Churna', path: '/products/paachan-veda-churna' },
-        { label: 'Digestive Wellness', path: '/categories/digestive' },
+        { label: 'View Dadimashtak Churna', path: '/products/dadimashtak-churna' },
+        { label: 'View Agnitundi Bati', path: '/products/agnitundi-bati' },
+        { label: 'View Shankh Bati', path: '/products/shankh-bati' },
       ],
     };
   }
 
   // 5. Immunity / Energy / Stamina / Shilajit / Ashwagandha
-  if (query.includes('vitality') || query.includes('energy') || query.includes('immunity') || query.includes('shilajit') || query.includes('ashwagandha') || query.includes('urja') || query.includes('stamina')) {
+  if (query.includes('vitality') || query.includes('energy') || query.includes('immunity') || query.includes('musli') || query.includes('kaunch') || query.includes('dhatu') || query.includes('stamina')) {
     return {
-      text: `For daily energy and immune resilience, we offer **Urja Veda Vitality Rasayan** (₹749 for 60 veg capsules). It blends standardized Shuddha Shilajit with organic Ashwagandha and Amalaki to support cellular rejuvenation (Rasayana) and physical stamina. For male reproductive vitality, we also offer **Vajra Veda Rasayan** (₹799).`,
+      text: `For daily vitality, stamina, and tissue nourishment, we offer:\n• **Dhatupaushtik Churna** (₹158 / 50 gm) — Classical 7-Dhatu restorative with Ashwagandha, Shatavari, and Safed Musli.\n• **Safed Musli Powder** (₹527 / 80 gm) — 100% pure root powder for endurance and physical vitality.\n• **Shuddh Kaunch Beej Powder** (₹143 / 80 gm) — Purified velvet bean powder for neuromuscular vigor.`,
       links: [
-        { label: 'View Urja Veda Rasayan', path: '/products/urja-veda-rasayan' },
-        { label: 'View Vajra Veda Rasayan', path: '/products/vajra-veda-rasayan' },
+        { label: 'View Dhatupaushtik Churna', path: '/products/dhatupaushtik-churna' },
+        { label: 'View Safed Musli Powder', path: '/products/safed-musli-powder' },
+        { label: 'View Shuddh Kaunch Beej Powder', path: '/products/shuddh-kaunch-beej-powder' },
       ],
     };
   }
 
   // 6. Cough / Cold / Breathing / Respiratory
-  if (query.includes('cough') || query.includes('cold') || query.includes('breath') || query.includes('lung') || query.includes('shwas') || query.includes('respiratory') || query.includes('asthma')) {
+  if (query.includes('cough') || query.includes('cold') || query.includes('breath') || query.includes('lung') || query.includes('najla') || query.includes('respiratory') || query.includes('throat')) {
     return {
-      text: `For airway soothing and bronchial ease, we offer **Shwas Veda Herbal Kashaya** (₹449 for 200ml). It features wild-crafted Vasaka, Holy Tulsi, Kantakari, and Pippali. It is 100% botanical and completely non-drowsy. If you have chronic asthma or breathing distress, please also consult your healthcare physician.`,
+      text: `For respiratory comfort and seasonal defense, we offer:\n• **Najlantak Rasayana** (₹424 / 100 gm) — Classical herbo-mineral Rasayana for persistent seasonal rhinitis and respiratory immunity.\n• **Lavangadi Churna** (₹162 / 50 gm) — Aromatic clove and botanical powder for clear throat passages.\n• **Tribhuvan Mishran** (₹238 / 40 Tab.) — Classical warming formulation for seasonal balance.`,
       links: [
-        { label: 'View Shwas Veda Kashaya', path: '/products/shwas-veda-kashaya' },
-        { label: 'Respiratory Category', path: '/categories/respiratory' },
+        { label: 'View Najlantak Rasayana', path: '/products/najlantak-rasayana' },
+        { label: 'View Lavangadi Churna', path: '/products/lavangadi-churna' },
       ],
     };
   }
 
-  // 7. Skin Care / Ubtan
-  if (query.includes('skin') || query.includes('face') || query.includes('glow') || query.includes('ubtan') || query.includes('lepa') || query.includes('kanti snan')) {
+  // 7. Skin Care / Blood Purification
+  if (query.includes('skin') || query.includes('face') || query.includes('glow') || query.includes('manjisth') || query.includes('neem') || query.includes('blood')) {
     return {
-      text: `For natural skin radiance and gentle pore cleansing, explore **Kanti Snan & Ubtan Lepa** (₹429 for 100g). It is an authentic soap-free powder blending cooling Chandan (sandalwood), blood-purifying Manjistha, and organic turmeric to buff away dead cells without synthetic sulfates or artificial fragrances.`,
+      text: `For blood purification and natural skin clarity, explore:\n• **Manjishthdai Churna** (₹111 / 50 gm) — Classical Manjistha and Sariva compound for clear, radiant skin.\n• **Nimbadi Churna** (₹111 / 50 gm) — Neem, Guduchi, and Triphala detoxifying churna.`,
       links: [
-        { label: 'View Kanti Snan & Lepa', path: '/products/kanti-snan-lepa' },
+        { label: 'View Manjishthdai Churna', path: '/products/manjishthdai-churna' },
+        { label: 'View Nimbadi Churna', path: '/products/nimbadi-churna' },
       ],
     };
   }
@@ -95,7 +97,7 @@ function generateLocalGroundedResponse(userQuery: string): { text: string; links
   // 8. Shipping / Delivery / Payment / COD
   if (query.includes('ship') || query.includes('deliver') || query.includes('charge') || query.includes('cost') || query.includes('cod') || query.includes('pay') || query.includes('free delivery')) {
     return {
-      text: `Here are Kanti Veda's verified shipping and order terms:\n• **WhatsApp-Only Ordering:** Orders are placed exclusively through WhatsApp at +91 98965656400.\n• **No Cash on Delivery (No COD):** Cash on delivery is not accepted; payment details are confirmed directly with our team on WhatsApp.\n• **Free Shipping:** Orders with an eligible product subtotal greater than ₹1,000 qualify for Free Shipping.\n• For orders of ₹1,000 or less, shipping charges will be confirmed by our team on WhatsApp.`,
+      text: `Here are Kanti Veda's verified shipping and order terms:\n• **WhatsApp-Only Ordering:** Orders are placed exclusively through WhatsApp at +91 98965656400.\n• **No Cash on Delivery (No COD):** Cash on delivery is not accepted; payment details are confirmed directly with our team on WhatsApp.\n• **Free Shipping:** Orders of ₹999 or more qualify for Free Shipping.\n• For orders below ₹999, standard delivery charge is ₹60.`,
       links: [
         { label: 'Shipping Policy', path: '/shipping-policy' },
         { label: 'View Cart', path: '/cart' },
@@ -143,7 +145,7 @@ function generateLocalGroundedResponse(userQuery: string): { text: string; links
 
   if (matchingProduct) {
     return {
-      text: `I found **${matchingProduct.name}** (${matchingProduct.packSize} · ₹${matchingProduct.price}).\n\n${matchingProduct.shortDesc}\n\nKey Ingredients: ${matchingProduct.ingredients.slice(0, 3).map((i) => i.name).join(', ')}.`,
+      text: `I found **${matchingProduct.name}** (${matchingProduct.packSize} · ₹${Math.round(matchingProduct.price)}).\n\n${matchingProduct.shortDesc}\n\nKey Ingredients: ${matchingProduct.ingredients.slice(0, 3).map((i) => i.name).join(', ')}.`,
       links: [
         { label: `View ${matchingProduct.name}`, path: `/products/${matchingProduct.slug}` },
         { label: 'Explore All Products', path: '/shop' },
@@ -153,7 +155,7 @@ function generateLocalGroundedResponse(userQuery: string): { text: string; links
 
   // Default helpful response
   return {
-    text: `Namaste! Kanti Veda offers authentic Ayurvedic formulations guided by experienced Ayurveda Acharyas and B.A.M.S. doctors. You can ask me about:\n• Formulations for metabolic balance, joint care, digestion, or immunity.\n• Ordering exclusively via WhatsApp (+91 98965656400) and Free Shipping on orders above ₹1,000 (No COD).\n• Ingredients and traditional preparation methods.\n\nHow may I assist your Ayurvedic journey today?`,
+    text: `Namaste! Kanti Veda offers authentic Ayurvedic formulations guided by experienced Ayurveda Acharyas and B.A.M.S. doctors. You can ask me about:\n• Formulations for metabolic balance, joint care, digestion, or immunity.\n• Ordering exclusively via WhatsApp (+91 98965656400) and Free Shipping on orders of ₹999 or more (No COD).\n• Ingredients and traditional preparation methods.\n\nHow may I assist your Ayurvedic journey today?`,
     links: [
       { label: 'Browse Product Catalog', path: '/shop' },
       { label: 'Frequently Asked Questions', path: '/faq' },
@@ -182,17 +184,17 @@ export async function sendChatMessage(
       if (data.reply) {
         // Extract any product links mentioned in reply
         const links: { label: string; path: string }[] = [];
-        if (data.reply.includes('Madhumeh') || data.reply.includes('madhumeh')) {
-          links.push({ label: 'Madhumeh Veda Tablet', path: '/products/madhumeh-veda-tablet' });
+        if (data.reply.toLowerCase().includes('madhumeh')) {
+          links.push({ label: 'Madhumeh Veda', path: '/products/madhumeh-veda' });
         }
-        if (data.reply.includes('Sandhi') || data.reply.includes('sandhi')) {
-          links.push({ label: 'Sandhi Veda Joint Oil', path: '/products/sandhi-veda-taila' });
+        if (data.reply.toLowerCase().includes('dev ortho')) {
+          links.push({ label: 'Dev Ortho Tablet', path: '/products/dev-ortho-tablet' });
         }
-        if (data.reply.includes('Paachan') || data.reply.includes('paachan')) {
-          links.push({ label: 'Paachan Veda Churna', path: '/products/paachan-veda-churna' });
+        if (data.reply.toLowerCase().includes('dadimashtak')) {
+          links.push({ label: 'Dadimashtak Churna', path: '/products/dadimashtak-churna' });
         }
-        if (data.reply.includes('Urja') || data.reply.includes('urja')) {
-          links.push({ label: 'Urja Veda Rasayan', path: '/products/urja-veda-rasayan' });
+        if (data.reply.toLowerCase().includes('chandraprabha')) {
+          links.push({ label: 'Chandraprabha Bati No. 1', path: '/products/chandraprabha-bati-no-1' });
         }
         return { reply: data.reply, links: links.length > 0 ? links : undefined };
       }

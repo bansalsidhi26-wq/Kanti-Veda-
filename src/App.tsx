@@ -4,8 +4,9 @@ import { CartProvider } from './context/CartContext';
 import { AccountProvider } from './context/AccountContext';
 import { WishlistProvider } from './context/WishlistContext';
 import { WebsiteTourProvider } from './context/WebsiteTourContext';
-import { CatalogProvider } from './context/CatalogContext';
+import { CatalogProvider, useCatalog } from './context/CatalogContext';
 import { ThemeProvider } from './context/ThemeContext';
+import { LanguageProvider } from './context/LanguageContext';
 import { ErrorBoundary } from './components/common/ErrorBoundary';
 import { Header } from './components/layout/Header';
 import { Footer } from './components/layout/Footer';
@@ -35,10 +36,11 @@ import { AdminPage } from './pages/AdminPage';
 import { AdminLoginPage } from './pages/AdminLoginPage';
 
 // Data for SEO titles
-import { PRODUCTS, CATEGORIES, BLOG_ARTICLES, BRAND_INFO } from './data/catalog';
+import { BLOG_ARTICLES, BRAND_INFO } from './data/catalog';
 
 const AppContent: React.FC = () => {
   const { currentPath, navigate } = useNavigation();
+  const { products, categories } = useCatalog();
 
   // Dynamic SEO Page Title & Canonical Management
   useEffect(() => {
@@ -62,16 +64,16 @@ const AppContent: React.FC = () => {
       desc = 'Explore the newest classical Ayurvedic additions to Kanti Veda.';
     } else if (currentPath.startsWith('/categories/')) {
       const slug = currentPath.replace('/categories/', '').split('/')[0];
-      const cat = CATEGORIES.find((c) => c.slug === slug);
+      const cat = categories.find((c) => c.slug === slug);
       if (cat) {
         title = `${cat.name} — Ayurvedic Care | ${BRAND_INFO.name}`;
         desc = cat.description;
       }
     } else if (currentPath.startsWith('/products/')) {
       const slug = currentPath.replace('/products/', '').split('/')[0];
-      const prod = PRODUCTS.find((p) => p.slug === slug);
+      const prod = products.find((p) => p.slug === slug);
       if (prod) {
-        title = `${prod.name} (₹${prod.price}) | ${BRAND_INFO.name}`;
+        title = `${prod.name} (₹${Math.round(prod.price)}) | ${BRAND_INFO.name}`;
         desc = `${prod.name}: ${prod.subtitle}. 100% botanical ingredients under Ayurveda doctor guidance.`;
       }
     } else if (currentPath === '/cart') {
@@ -127,7 +129,7 @@ const AppContent: React.FC = () => {
     if (metaDesc) {
       metaDesc.setAttribute('content', desc);
     }
-  }, [currentPath]);
+  }, [currentPath, products, categories]);
 
   // Route Resolution
   const renderRoute = () => {
@@ -221,7 +223,7 @@ const AppContent: React.FC = () => {
     }
 
     // 11. Blog & Article Detail
-    if (currentPath === '/blog') {
+    if (currentPath === '/blog' || currentPath === '/blogs') {
       return <BlogListPage />;
     }
     if (currentPath.startsWith('/blog/')) {
@@ -324,19 +326,21 @@ const AppContent: React.FC = () => {
 export default function App() {
   return (
     <ThemeProvider>
-      <NavigationProvider>
-        <AccountProvider>
-          <CartProvider>
-            <WishlistProvider>
-              <WebsiteTourProvider>
-                <CatalogProvider>
-                  <AppContent />
-                </CatalogProvider>
-              </WebsiteTourProvider>
-            </WishlistProvider>
-          </CartProvider>
-        </AccountProvider>
-      </NavigationProvider>
+      <LanguageProvider>
+        <NavigationProvider>
+          <AccountProvider>
+            <CatalogProvider>
+              <CartProvider>
+                <WishlistProvider>
+                  <WebsiteTourProvider>
+                    <AppContent />
+                  </WebsiteTourProvider>
+                </WishlistProvider>
+              </CartProvider>
+            </CatalogProvider>
+          </AccountProvider>
+        </NavigationProvider>
+      </LanguageProvider>
     </ThemeProvider>
   );
 }
