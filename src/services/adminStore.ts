@@ -1,6 +1,17 @@
 import { PRODUCTS, CATEGORIES, BLOG_ARTICLES, BRAND_INFO } from '../data/catalog';
 import { Product, Category, BlogArticle, Order, InventoryLog, SiteContent, AdminUser } from '../data/types';
 import { calculateFinalPrice, getEffectiveDiscountPercentage } from '../utils/pricing';
+import {
+  fetchProductsFromFirestore,
+  saveProductToFirestore,
+  deleteProductFromFirestore,
+  fetchCategoriesFromFirestore,
+  saveCategoryToFirestore,
+  deleteCategoryFromFirestore,
+  fetchSiteContentFromFirestore,
+  saveSiteContentToFirestore,
+  isCurrentUserFirebaseAdmin,
+} from './firebaseService';
 
 const PRODUCTS_STORAGE_KEY = 'kanti_veda_admin_products_v5';
 const CATEGORIES_STORAGE_KEY = 'kanti_veda_admin_categories_v5';
@@ -107,15 +118,30 @@ export async function fetchProductsFromApi(): Promise<Product[]> {
   try {
     const res = await fetch('/api/products');
     if (res.ok) {
-      const data = await res.json();
-      if (Array.isArray(data)) {
-        saveStoredProducts(data);
-        return data;
+      const contentType = res.headers.get('content-type') || '';
+      if (contentType.includes('application/json')) {
+        const data = await res.json();
+        if (Array.isArray(data)) {
+          saveStoredProducts(data);
+          return data;
+        }
       }
     }
   } catch (err) {
-    console.warn('Using local products store:', err);
+    console.warn('Express API unavailable, checking Firestore:', err);
   }
+
+  // Fallback to Cloud Firestore (supports static Firebase Hosting)
+  try {
+    const firestoreProducts = await fetchProductsFromFirestore();
+    if (Array.isArray(firestoreProducts) && firestoreProducts.length > 0) {
+      saveStoredProducts(firestoreProducts);
+      return firestoreProducts;
+    }
+  } catch (err) {
+    console.warn('Firestore products read fallback to local store:', err);
+  }
+
   return getStoredProducts();
 }
 
@@ -158,13 +184,16 @@ export async function apiSaveProduct(productData: Partial<Product>, isNew = fals
         updated = current.map((p) => (p.id === saved.id ? saved : p));
       }
       saveStoredProducts(updated);
+      if (isCurrentUserFirebaseAdmin()) {
+        saveProductToFirestore(saved, isNew).catch(() => {});
+      }
       return saved;
     }
   } catch (err) {
-    console.warn('API save product failed, using fallback:', err);
+    console.warn('API save product failed, using Firestore/local fallback:', err);
   }
 
-  // Fallback local save
+  // Fallback local + Firestore save
   const current = getStoredProducts();
   const stockCount = Math.max(0, Math.round(Number(payload.stockCount ?? 25)));
   const saved: Product = {
@@ -194,6 +223,12 @@ export async function apiSaveProduct(productData: Partial<Product>, isNew = fals
     illustrationType: payload.illustrationType || 'tablet-bottle',
   };
 
+  if (isCurrentUserFirebaseAdmin()) {
+    try {
+      await saveProductToFirestore(saved, isNew);
+    } catch {}
+  }
+
   const updated = isNew
     ? [saved, ...current.filter((p) => p.id !== saved.id)]
     : current.map((p) => (p.id === saved.id ? saved : p));
@@ -211,12 +246,21 @@ export async function apiDeleteProduct(id: string): Promise<boolean> {
       },
     });
     if (res.ok) {
+      if (isCurrentUserFirebaseAdmin()) {
+        deleteProductFromFirestore(id).catch(() => {});
+      }
       const current = getStoredProducts().filter((p) => p.id !== id);
       saveStoredProducts(current);
       return true;
     }
   } catch (err) {
     console.warn('API delete product fallback:', err);
+  }
+
+  if (isCurrentUserFirebaseAdmin()) {
+    try {
+      await deleteProductFromFirestore(id);
+    } catch {}
   }
 
   const current = getStoredProducts().filter((p) => p.id !== id);
@@ -249,15 +293,27 @@ export async function fetchCategoriesFromApi(): Promise<Category[]> {
   try {
     const res = await fetch('/api/categories');
     if (res.ok) {
-      const data = await res.json();
-      if (Array.isArray(data) && data.length > 0) {
-        saveStoredCategories(data);
-        return data;
+      const contentType = res.headers.get('content-type') || '';
+      if (contentType.includes('application/json')) {
+        const data = await res.json();
+        if (Array.isArray(data) && data.length > 0) {
+          saveStoredCategories(data);
+          return data;
+        }
       }
     }
   } catch (err) {
-    console.warn('Using local categories store:', err);
+    console.warn('Express categories API unavailable, checking Firestore:', err);
   }
+
+  try {
+    const firestoreCats = await fetchCategoriesFromFirestore();
+    if (Array.isArray(firestoreCats) && firestoreCats.length > 0) {
+      saveStoredCategories(firestoreCats);
+      return firestoreCats;
+    }
+  } catch {}
+
   return getStoredCategories();
 }
 
@@ -281,6 +337,9 @@ export async function apiSaveCategory(catData: Partial<Category>, isNew = false)
       const current = getStoredCategories();
       const updated = isNew ? [...current, saved] : current.map((c) => (c.id === saved.id ? saved : c));
       saveStoredCategories(updated);
+      if (isCurrentUserFirebaseAdmin()) {
+        saveCategoryToFirestore(saved).catch(() => {});
+      }
       return saved;
     }
   } catch (err) {
@@ -299,6 +358,12 @@ export async function apiSaveCategory(catData: Partial<Category>, isNew = false)
     productCount: catData.productCount || 0,
   };
 
+  if (isCurrentUserFirebaseAdmin()) {
+    try {
+      await saveCategoryToFirestore(saved);
+    } catch {}
+  }
+
   const updated = isNew ? [...current, saved] : current.map((c) => (c.id === saved.id ? saved : c));
   saveStoredCategories(updated);
   return saved;
@@ -312,6 +377,10 @@ export async function apiDeleteCategory(id: string): Promise<boolean> {
       headers: { Authorization: `Bearer ${token}` },
     });
   } catch {}
+
+  if (isCurrentUserFirebaseAdmin()) {
+    deleteCategoryFromFirestore(id).catch(() => {});
+  }
 
   const current = getStoredCategories().filter((c) => c.id !== id);
   saveStoredCategories(current);
@@ -516,9 +585,20 @@ export async function fetchSiteContent(): Promise<SiteContent> {
   try {
     const res = await fetch('/api/content');
     if (res.ok) {
-      const data = await res.json();
-      localStorage.setItem(CONTENT_STORAGE_KEY, JSON.stringify(data));
-      return data;
+      const contentType = res.headers.get('content-type') || '';
+      if (contentType.includes('application/json')) {
+        const data = await res.json();
+        localStorage.setItem(CONTENT_STORAGE_KEY, JSON.stringify(data));
+        return data;
+      }
+    }
+  } catch {}
+
+  try {
+    const firestoreContent = await fetchSiteContentFromFirestore();
+    if (firestoreContent) {
+      localStorage.setItem(CONTENT_STORAGE_KEY, JSON.stringify(firestoreContent));
+      return firestoreContent;
     }
   } catch {}
 
@@ -565,9 +645,21 @@ export async function apiSaveSiteContent(content: Partial<SiteContent>): Promise
       const data = await res.json();
       localStorage.setItem(CONTENT_STORAGE_KEY, JSON.stringify(data));
       window.dispatchEvent(new Event('kanti_veda_content_updated'));
+      if (isCurrentUserFirebaseAdmin()) {
+        saveSiteContentToFirestore(data).catch(() => {});
+      }
       return true;
     }
   } catch {}
+
+  if (isCurrentUserFirebaseAdmin()) {
+    try {
+      await saveSiteContentToFirestore(content);
+      localStorage.setItem(CONTENT_STORAGE_KEY, JSON.stringify(content));
+      window.dispatchEvent(new Event('kanti_veda_content_updated'));
+      return true;
+    } catch {}
+  }
   return false;
 }
 

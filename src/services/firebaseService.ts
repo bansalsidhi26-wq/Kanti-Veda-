@@ -1,0 +1,332 @@
+import {
+  collection,
+  doc,
+  getDoc,
+  getDocs,
+  setDoc,
+  deleteDoc,
+  serverTimestamp,
+  query,
+  where,
+  writeBatch,
+} from 'firebase/firestore';
+import { db, auth, OperationType, handleFirestoreError, BOOTSTRAPPED_ADMIN_EMAIL } from '../firebase';
+import { Product, Category, SiteContent } from '../data/types';
+import { PRODUCTS, CATEGORIES } from '../data/catalog';
+import { calculateFinalPrice, getEffectiveDiscountPercentage } from '../utils/pricing';
+
+const ID_PATTERN = /^[a-zA-Z0-9_-]+$/;
+const SLUG_PATTERN = /^[a-z0-9-]+$/;
+
+function clampString(value: unknown, maxLength: number, fallback = ''): string {
+  const raw = typeof value === 'string' ? value.trim() : fallback;
+  return raw.slice(0, maxLength);
+}
+
+function sanitizeId(raw: unknown, prefix: string): string {
+  const candidate = typeof raw === 'string' ? raw.trim().replace(/[^a-zA-Z0-9_-]/g, '-') : '';
+  const cleaned = candidate.slice(0, 128);
+  if (cleaned && ID_PATTERN.test(cleaned)) {
+    return cleaned;
+  }
+  return `${prefix}-${Date.now()}`;
+}
+
+function sanitizeSlug(raw: unknown, fallbackName: string): string {
+  const base = (typeof raw === 'string' && raw.trim() ? raw : fallbackName)
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/(^-|-$)+/g, '')
+    .slice(0, 128);
+  return base && SLUG_PATTERN.test(base) ? base : `item-${Date.now()}`;
+}
+
+export function isCurrentUserFirebaseAdmin(): boolean {
+  const user = auth.currentUser;
+  if (!user || !user.emailVerified) return false;
+  return user.email === BOOTSTRAPPED_ADMIN_EMAIL;
+}
+
+/**
+ * Sanitizes a Product payload so it strictly conforms to firebase-blueprint.json & firestore.rules.
+ */
+function buildProductFirestorePayload(product: Partial<Product>, isCreate: boolean) {
+  const id = sanitizeId(product.id, 'kv-prod');
+  const name = clampString(product.name, 160, 'Ayurvedic Formulation') || 'Ayurvedic Formulation';
+  const slug = sanitizeSlug(product.slug, name);
+  const category = clampString(product.category, 80, 'Bati') || 'Bati';
+  const categorySlug = sanitizeSlug(product.categorySlug, category).slice(0, 80);
+  const mrp = Math.max(0, Math.min(1000000, Math.round(Number(product.mrp ?? product.price ?? 0))));
+  const discountPercentage = Math.max(
+    0,
+    Math.min(
+      100,
+      getEffectiveDiscountPercentage(mrp, Number(product.price ?? mrp), product.discountPercentage)
+    )
+  );
+  const price = calculateFinalPrice(mrp, discountPercentage);
+  const stockCount = Math.max(0, Math.min(1000000, Math.round(Number(product.stockCount ?? 50))));
+  const inStock = product.inStock !== false && stockCount > 0;
+  const packSize = clampString(product.packSize, 60, '60 Tab.') || '60 Tab.';
+  const form = clampString(product.form, 60, 'Tablet') || 'Tablet';
+
+  const payload: Record<string, unknown> = {
+    id,
+    slug,
+    name,
+    category,
+    categorySlug,
+    price,
+    mrp,
+    discountPercentage,
+    inStock,
+    stockCount,
+    packSize,
+    form,
+    updatedAt: serverTimestamp(),
+  };
+
+  if (isCreate) {
+    payload.createdAt = serverTimestamp();
+  }
+  if (product.sanskritName) payload.sanskritName = clampString(product.sanskritName, 160);
+  if (product.subtitle) payload.subtitle = clampString(product.subtitle, 240);
+  if (product.shortDesc) payload.shortDesc = clampString(product.shortDesc, 600);
+  if (product.fullDesc) payload.fullDesc = clampString(product.fullDesc, 3000);
+  if (Array.isArray(product.keyBenefits)) {
+    payload.keyBenefits = product.keyBenefits
+      .filter((b): b is string => typeof b === 'string')
+      .slice(0, 12)
+      .map((b) => b.slice(0, 200));
+  }
+  if (Array.isArray(product.ingredients)) {
+    payload.ingredients = product.ingredients
+      .filter((ing) => ing && typeof ing === 'object')
+      .slice(0, 20);
+  }
+  if (product.dosageGuideline) payload.dosageGuideline = clampString(product.dosageGuideline, 500);
+  if (product.storage) payload.storage = clampString(product.storage, 300);
+  if (Array.isArray(product.precautions)) {
+    payload.precautions = product.precautions
+      .filter((p): p is string => typeof p === 'string')
+      .slice(0, 10)
+      .map((p) => p.slice(0, 240));
+  }
+  if (Array.isArray(product.faqs)) {
+    payload.faqs = product.faqs.filter((f) => f && typeof f === 'object').slice(0, 10);
+  }
+  if (typeof product.featured === 'boolean') payload.featured = product.featured;
+  if (typeof product.bestseller === 'boolean') payload.bestseller = product.bestseller;
+  if (product.accentColor) payload.accentColor = clampString(product.accentColor, 32);
+  if (product.illustrationType) payload.illustrationType = clampString(product.illustrationType, 40);
+  if (product.imageUrl) payload.imageUrl = clampString(product.imageUrl, 2048);
+
+  return { id, payload };
+}
+
+function buildCategoryFirestorePayload(category: Partial<Category>) {
+  const id = sanitizeId(category.id, 'cat');
+  const name = clampString(category.name, 80, 'Bati') || 'Bati';
+  const slug = sanitizeSlug(category.slug, name).slice(0, 80);
+
+  const payload: Record<string, unknown> = {
+    id,
+    name,
+    slug,
+    updatedAt: serverTimestamp(),
+  };
+
+  if (category.tagline) payload.tagline = clampString(category.tagline, 200);
+  if (category.description) payload.description = clampString(category.description, 800);
+  if (category.icon) payload.icon = clampString(category.icon, 40);
+  if (typeof category.productCount === 'number' && Number.isFinite(category.productCount)) {
+    payload.productCount = Math.max(0, Math.min(10000, Math.round(category.productCount)));
+  }
+
+  return { id, payload };
+}
+
+export async function fetchProductsFromFirestore(): Promise<Product[]> {
+  const path = 'products';
+  try {
+    const snap = await getDocs(collection(db, path));
+    const list: Product[] = [];
+    snap.forEach((docSnap) => {
+      const data = docSnap.data() as Record<string, any>;
+      const mrp = Math.max(0, Math.round(Number(data.mrp ?? data.price ?? 0)));
+      const discountPercentage = getEffectiveDiscountPercentage(
+        mrp,
+        Number(data.price ?? mrp),
+        data.discountPercentage
+      );
+      list.push({
+        ...(data as Product),
+        id: data.id || docSnap.id,
+        mrp,
+        discountPercentage,
+        price: calculateFinalPrice(mrp, discountPercentage),
+        keyBenefits: Array.isArray(data.keyBenefits) ? data.keyBenefits : [],
+        ingredients: Array.isArray(data.ingredients) ? data.ingredients : [],
+        precautions: Array.isArray(data.precautions) ? data.precautions : [],
+        faqs: Array.isArray(data.faqs) ? data.faqs : [],
+        illustrationType: data.illustrationType || 'tablet-bottle',
+        accentColor: data.accentColor || '#87E64C',
+      });
+    });
+    return list;
+  } catch (error) {
+    handleFirestoreError(error, OperationType.LIST, path);
+  }
+}
+
+export async function saveProductToFirestore(
+  product: Partial<Product>,
+  isNew = false
+): Promise<boolean> {
+  const { id, payload } = buildProductFirestorePayload(product, isNew);
+  const path = `products/${id}`;
+  try {
+    const ref = doc(db, 'products', id);
+    if (isNew) {
+      await setDoc(ref, payload);
+    } else {
+      const existingSnap = await getDoc(ref);
+      if (existingSnap.exists()) {
+        const existingData = existingSnap.data();
+        const updatePayload = { ...payload };
+        if (existingData.createdAt) {
+          updatePayload.createdAt = existingData.createdAt;
+        }
+        await setDoc(ref, updatePayload);
+      } else {
+        await setDoc(ref, { ...payload, createdAt: serverTimestamp() });
+      }
+    }
+    return true;
+  } catch (error) {
+    handleFirestoreError(error, isNew ? OperationType.CREATE : OperationType.UPDATE, path);
+  }
+}
+
+export async function deleteProductFromFirestore(id: string): Promise<boolean> {
+  const cleanId = sanitizeId(id, 'kv-prod');
+  const path = `products/${cleanId}`;
+  try {
+    await deleteDoc(doc(db, 'products', cleanId));
+    return true;
+  } catch (error) {
+    handleFirestoreError(error, OperationType.DELETE, path);
+  }
+}
+
+export async function fetchCategoriesFromFirestore(): Promise<Category[]> {
+  const path = 'categories';
+  try {
+    const snap = await getDocs(collection(db, path));
+    const list: Category[] = [];
+    snap.forEach((docSnap) => {
+      const data = docSnap.data() as Category;
+      list.push({ ...data, id: data.id || docSnap.id });
+    });
+    return list;
+  } catch (error) {
+    handleFirestoreError(error, OperationType.LIST, path);
+  }
+}
+
+export async function saveCategoryToFirestore(category: Partial<Category>): Promise<boolean> {
+  const { id, payload } = buildCategoryFirestorePayload(category);
+  const path = `categories/${id}`;
+  try {
+    await setDoc(doc(db, 'categories', id), payload);
+    return true;
+  } catch (error) {
+    handleFirestoreError(error, OperationType.WRITE, path);
+  }
+}
+
+export async function deleteCategoryFromFirestore(id: string): Promise<boolean> {
+  const cleanId = sanitizeId(id, 'cat');
+  const path = `categories/${cleanId}`;
+  try {
+    await deleteDoc(doc(db, 'categories', cleanId));
+    return true;
+  } catch (error) {
+    handleFirestoreError(error, OperationType.DELETE, path);
+  }
+}
+
+export async function fetchSiteContentFromFirestore(): Promise<SiteContent | null> {
+  const path = 'siteContent/main';
+  try {
+    const snap = await getDoc(doc(db, 'siteContent', 'main'));
+    if (!snap.exists()) return null;
+    return snap.data() as SiteContent;
+  } catch (error) {
+    handleFirestoreError(error, OperationType.GET, path);
+  }
+}
+
+export async function saveSiteContentToFirestore(content: Partial<SiteContent>): Promise<boolean> {
+  const path = 'siteContent/main';
+  const payload: Record<string, unknown> = {
+    heroTitle: clampString(content.heroTitle, 160, 'Ayurved Ka Anmol Khazana') || 'Ayurved Ka Anmol Khazana',
+    customerCarePhone: clampString(content.customerCarePhone, 40, '+91 98965656400') || '+91 98965656400',
+    customerCareEmail: clampString(content.customerCareEmail, 160, 'kantiveda02@gmail.com') || 'kantiveda02@gmail.com',
+    updatedAt: serverTimestamp(),
+  };
+  if (content.heroSubtitle !== undefined) payload.heroSubtitle = clampString(content.heroSubtitle, 240);
+  if (content.heroTagline !== undefined) payload.heroTagline = clampString(content.heroTagline, 600);
+  if (content.heroBadge !== undefined) payload.heroBadge = clampString(content.heroBadge, 160);
+  if (content.announcementText !== undefined) payload.announcementText = clampString(content.announcementText, 400);
+  if (typeof content.announcementActive === 'boolean') payload.announcementActive = content.announcementActive;
+  if (content.announcementLink !== undefined) payload.announcementLink = clampString(content.announcementLink, 200);
+  if (content.customerCareWhatsapp !== undefined) payload.customerCareWhatsapp = clampString(content.customerCareWhatsapp, 40);
+  if (content.aboutUsSnippet !== undefined) payload.aboutUsSnippet = clampString(content.aboutUsSnippet, 1500);
+  if (Array.isArray(content.faqs)) payload.faqs = content.faqs.slice(0, 30);
+
+  try {
+    await setDoc(doc(db, 'siteContent', 'main'), payload);
+    return true;
+  } catch (error) {
+    handleFirestoreError(error, OperationType.WRITE, path);
+  }
+}
+
+/**
+ * Seeds the 20 official Kanti Veda products & categories into Firestore if empty.
+ * Runs strictly when an authenticated verified Firebase admin is signed in.
+ */
+export async function seedCatalogToFirestoreIfEmpty(): Promise<void> {
+  if (!isCurrentUserFirebaseAdmin()) return;
+
+  const path = 'products';
+  try {
+    const existingProducts = await getDocs(collection(db, path));
+    if (existingProducts.empty) {
+      const batch = writeBatch(db);
+      for (const product of PRODUCTS) {
+        const { id, payload } = buildProductFirestorePayload(product, true);
+        batch.set(doc(db, 'products', id), payload);
+      }
+      for (const cat of CATEGORIES) {
+        const { id, payload } = buildCategoryFirestorePayload(cat);
+        batch.set(doc(db, 'categories', id), payload);
+      }
+      await batch.commit();
+    }
+  } catch (error) {
+    handleFirestoreError(error, OperationType.WRITE, path);
+  }
+}
+
+export async function fetchUserOrdersFromFirestore(userId: string) {
+  const path = 'orders';
+  try {
+    const q = query(collection(db, path), where('userId', '==', userId));
+    const snap = await getDocs(q);
+    return snap.docs.map((d) => ({ id: d.id, ...d.data() }));
+  } catch (error) {
+    handleFirestoreError(error, OperationType.LIST, path);
+  }
+}

@@ -1,0 +1,503 @@
+{
+  "entities": {
+    "Product": {
+      "title": "Product",
+      "description": "An Ayurvedic formulation in the Kanti Veda store catalogue.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$",
+          "description": "Unique identifier for the product."
+        },
+        "slug": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-z0-9\\-]+$",
+          "description": "URL-friendly slug for the product."
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160,
+          "description": "Display name of the product."
+        },
+        "sanskritName": {
+          "type": "string",
+          "maxLength": 160,
+          "description": "Classical Sanskrit / Hindi name."
+        },
+        "category": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "description": "Human-readable Ayurvedic category name."
+        },
+        "categorySlug": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "pattern": "^[a-z0-9\\-]+$",
+          "description": "Category slug reference."
+        },
+        "subtitle": {
+          "type": "string",
+          "maxLength": 240,
+          "description": "Short subtitle."
+        },
+        "price": {
+          "type": "number",
+          "description": "Whole-rupee final selling price after discount."
+        },
+        "mrp": {
+          "type": "number",
+          "description": "Whole-rupee original price (MRP)."
+        },
+        "discountPercentage": {
+          "type": "number",
+          "description": "Discount percentage applied (0 to 100)."
+        },
+        "inStock": {
+          "type": "boolean",
+          "description": "Whether the product is available for order."
+        },
+        "stockCount": {
+          "type": "number",
+          "description": "Available inventory units."
+        },
+        "packSize": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60,
+          "description": "Quantity / pack size label (e.g. 80 Tab., 50 gm)."
+        },
+        "form": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60,
+          "description": "Dosage form / Kalpana."
+        },
+        "shortDesc": {
+          "type": "string",
+          "maxLength": 600,
+          "description": "Concise product summary."
+        },
+        "fullDesc": {
+          "type": "string",
+          "maxLength": 3000,
+          "description": "Detailed classical description."
+        },
+        "keyBenefits": {
+          "type": "array",
+          "description": "Bounded list of up to 12 product benefits."
+        },
+        "ingredients": {
+          "type": "array",
+          "description": "Bounded list of up to 20 herbal ingredients."
+        },
+        "dosageGuideline": {
+          "type": "string",
+          "maxLength": 500,
+          "description": "Recommended dosage guidance."
+        },
+        "storage": {
+          "type": "string",
+          "maxLength": 300,
+          "description": "Storage instructions."
+        },
+        "precautions": {
+          "type": "array",
+          "description": "Bounded list of up to 10 safety precautions."
+        },
+        "faqs": {
+          "type": "array",
+          "description": "Bounded list of up to 10 product FAQs."
+        },
+        "featured": {
+          "type": "boolean",
+          "description": "Featured on homepage."
+        },
+        "bestseller": {
+          "type": "boolean",
+          "description": "Marked as bestseller."
+        },
+        "accentColor": {
+          "type": "string",
+          "maxLength": 32,
+          "description": "Theme accent color hex."
+        },
+        "illustrationType": {
+          "type": "string",
+          "maxLength": 40,
+          "description": "Fallback illustration type."
+        },
+        "imageUrl": {
+          "type": "string",
+          "maxLength": 2048,
+          "description": "Product image path or URL."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of creation."
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp of last update."
+        }
+      },
+      "required": [
+        "id",
+        "slug",
+        "name",
+        "category",
+        "categorySlug",
+        "price",
+        "mrp",
+        "discountPercentage",
+        "inStock",
+        "stockCount",
+        "packSize",
+        "form",
+        "updatedAt"
+      ]
+    },
+    "Category": {
+      "title": "Category",
+      "description": "Classical Ayurvedic product category.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "slug": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80,
+          "pattern": "^[a-z0-9\\-]+$"
+        },
+        "tagline": {
+          "type": "string",
+          "maxLength": 200
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 800
+        },
+        "icon": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "productCount": {
+          "type": "number"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "id",
+        "name",
+        "slug",
+        "updatedAt"
+      ]
+    },
+    "SiteContent": {
+      "title": "SiteContent",
+      "description": "Editable storefront banners, contact details, and FAQs.",
+      "type": "object",
+      "properties": {
+        "heroTitle": { "type": "string", "maxLength": 160 },
+        "heroSubtitle": { "type": "string", "maxLength": 240 },
+        "heroTagline": { "type": "string", "maxLength": 600 },
+        "heroBadge": { "type": "string", "maxLength": 160 },
+        "announcementText": { "type": "string", "maxLength": 400 },
+        "announcementActive": { "type": "boolean" },
+        "announcementLink": { "type": "string", "maxLength": 200 },
+        "customerCarePhone": { "type": "string", "maxLength": 40 },
+        "customerCareWhatsapp": { "type": "string", "maxLength": 40 },
+        "customerCareEmail": { "type": "string", "maxLength": 160 },
+        "aboutUsSnippet": { "type": "string", "maxLength": 1500 },
+        "faqs": { "type": "array" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["heroTitle", "customerCarePhone", "customerCareEmail", "updatedAt"]
+    },
+    "AdminRecord": {
+      "title": "AdminRecord",
+      "description": "Trusted admin RBAC registry keyed by Firebase Auth UID.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "email": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 160
+        },
+        "role": {
+          "type": "string",
+          "enum": ["super_admin", "admin"]
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "email", "role", "createdAt"]
+    },
+    "UserProfile": {
+      "title": "UserProfile",
+      "description": "Private customer profile containing PII, strictly restricted to owner or admin.",
+      "type": "object",
+      "properties": {
+        "uid": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "fullName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "email": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 160
+        },
+        "phone": {
+          "type": "string",
+          "maxLength": 24
+        },
+        "address": {
+          "type": "string",
+          "maxLength": 400
+        },
+        "city": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "state": {
+          "type": "string",
+          "maxLength": 80
+        },
+        "pincode": {
+          "type": "string",
+          "maxLength": 12
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["uid", "fullName", "email", "createdAt", "updatedAt"]
+    },
+    "Order": {
+      "title": "Order",
+      "description": "WhatsApp-initiated customer order record containing delivery PII.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "customerName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "customerPhone": {
+          "type": "string",
+          "minLength": 6,
+          "maxLength": 24
+        },
+        "deliveryAddress": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 400
+        },
+        "city": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "state": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 80
+        },
+        "pincode": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 12
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 500
+        },
+        "items": {
+          "type": "array",
+          "description": "Bounded list of up to 30 ordered items."
+        },
+        "subtotal": { "type": "number" },
+        "discount": { "type": "number" },
+        "shippingFee": { "type": "number" },
+        "total": { "type": "number" },
+        "status": {
+          "type": "string",
+          "enum": ["pending", "confirmed", "packed", "shipped", "delivered", "cancelled"]
+        },
+        "channel": {
+          "type": "string",
+          "enum": ["whatsapp"]
+        },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id",
+        "userId",
+        "customerName",
+        "customerPhone",
+        "deliveryAddress",
+        "city",
+        "state",
+        "pincode",
+        "items",
+        "subtotal",
+        "discount",
+        "shippingFee",
+        "total",
+        "status",
+        "channel",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Inquiry": {
+      "title": "Inquiry",
+      "description": "Customer care inquiry containing PII.",
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "userId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "fullName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "email": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 160
+        },
+        "phone": {
+          "type": "string",
+          "maxLength": 24
+        },
+        "subject": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 160
+        },
+        "message": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 2000
+        },
+        "status": {
+          "type": "string",
+          "enum": ["unread", "read", "replied"]
+        },
+        "replyNote": {
+          "type": "string",
+          "maxLength": 2000
+        },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "id",
+        "userId",
+        "fullName",
+        "email",
+        "subject",
+        "message",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/products/{productId}": {
+      "schema": { "$ref": "#/entities/Product" },
+      "description": "Publicly browsable Ayurvedic product catalogue; writable only by verified admins."
+    },
+    "/categories/{categoryId}": {
+      "schema": { "$ref": "#/entities/Category" },
+      "description": "Publicly browsable classical Ayurvedic categories; writable only by verified admins."
+    },
+    "/siteContent/{docId}": {
+      "schema": { "$ref": "#/entities/SiteContent" },
+      "description": "Publicly readable storefront banners, contact details, and FAQs; writable only by verified admins."
+    },
+    "/admins/{uid}": {
+      "schema": { "$ref": "#/entities/AdminRecord" },
+      "description": "Trusted RBAC administrator registry; strictly admin-only."
+    },
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserProfile" },
+      "description": "Private customer profile PII; strictly readable and writable only by owner or admin."
+    },
+    "/orders/{orderId}": {
+      "schema": { "$ref": "#/entities/Order" },
+      "description": "Customer order records containing delivery PII; owner-scoped or admin-managed."
+    },
+    "/inquiries/{inquiryId}": {
+      "schema": { "$ref": "#/entities/Inquiry" },
+      "description": "Customer care inquiries containing PII; owner-scoped or admin-managed."
+    }
+  }
+}

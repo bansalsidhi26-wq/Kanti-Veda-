@@ -5,6 +5,7 @@ import { AccountProvider } from './context/AccountContext';
 import { WishlistProvider } from './context/WishlistContext';
 import { WebsiteTourProvider } from './context/WebsiteTourContext';
 import { CatalogProvider, useCatalog } from './context/CatalogContext';
+import { FirebaseProvider } from './context/FirebaseContext';
 import { ThemeProvider } from './context/ThemeContext';
 import { LanguageProvider } from './context/LanguageContext';
 import { ErrorBoundary } from './components/common/ErrorBoundary';
@@ -325,22 +326,24 @@ const AppContent: React.FC = () => {
 
 export default function App() {
   return (
-    <ThemeProvider>
-      <LanguageProvider>
-        <NavigationProvider>
-          <AccountProvider>
-            <CatalogProvider>
-              <CartProvider>
-                <WishlistProvider>
-                  <WebsiteTourProvider>
-                    <AppContent />
-                  </WebsiteTourProvider>
-                </WishlistProvider>
-              </CartProvider>
-            </CatalogProvider>
-          </AccountProvider>
-        </NavigationProvider>
-      </LanguageProvider>
-    </ThemeProvider>
+    <FirebaseProvider>
+      <ThemeProvider>
+        <LanguageProvider>
+          <NavigationProvider>
+            <AccountProvider>
+              <CatalogProvider>
+                <CartProvider>
+                  <WishlistProvider>
+                    <WebsiteTourProvider>
+                      <AppContent />
+                    </WebsiteTourProvider>
+                  </WishlistProvider>
+                </CartProvider>
+              </CatalogProvider>
+            </AccountProvider>
+          </NavigationProvider>
+        </LanguageProvider>
+      </ThemeProvider>
+    </FirebaseProvider>
   );
 }
