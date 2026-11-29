@@ -50,6 +50,11 @@ service cloud.firestore {
       return isVerifiedUser() && request.auth.uid == userId;
     }
 
+    // Allows newly registered Email/Password customers to manage their own users/{uid} doc immediately upon sign-up
+    function isSignedInOwner(userId) {
+      return isSignedIn() && request.auth.uid == userId;
+    }
+
     function isNonEmptyString(val, maxLen) {
       return val is string && val.size() >= 1 && val.size() <= maxLen;
     }
@@ -176,7 +181,7 @@ service cloud.firestore {
     }
 
     function isValidUserProfile(data, userId) {
-      return data.keys().hasAll(['uid', 'fullName', 'email', 'createdAt', 'updatedAt']) &&
+      return data.keys().hasAll(['uid', 'fullName', 'email', 'phone', 'createdAt', 'updatedAt']) &&
         data.keys().hasOnly([
           'uid', 'fullName', 'email', 'phone', 'address', 'city', 'state', 'pincode', 'createdAt', 'updatedAt'
         ]) &&
@@ -184,7 +189,7 @@ service cloud.firestore {
         data.uid == userId &&
         isNonEmptyString(data.fullName, 120) &&
         data.email is string && data.email.size() >= 3 && data.email.size() <= 160 &&
-        isOptionalString(data, 'phone', 24) &&
+        data.phone is string && data.phone.size() >= 6 && data.phone.size() <= 24 &&
         isOptionalString(data, 'address', 400) &&
         isOptionalString(data, 'city', 80) &&
         isOptionalString(data, 'state', 80) &&
@@ -358,25 +363,25 @@ service cloud.firestore {
     }
 
     // ------------------------------------------------------------------
-    // 5. USERS (Private PII profile; Owner or Admin only, zero role field)
+    // 5. USERS (Private PII profile; Owner or Admin only, zero role/password field)
     // ------------------------------------------------------------------
     match /users/{userId} {
-      allow get: if isVerifiedUser() && isValidId(userId) && (isOwner(userId) || isAdmin());
-      allow create: if isVerifiedUser() &&
+      allow get: if isSignedIn() && isValidId(userId) && (isSignedInOwner(userId) || isAdmin());
+      allow create: if isSignedIn() &&
         isValidId(userId) &&
         isValidUserProfile(incoming(), userId) &&
         incoming().uid == request.auth.uid &&
         incoming().createdAt == request.time &&
         incoming().updatedAt == request.time &&
-        isOwner(userId);
-      allow update: if isVerifiedUser() &&
+        isSignedInOwner(userId);
+      allow update: if isSignedIn() &&
         isValidId(userId) &&
         isValidUserProfile(incoming(), userId) &&
         incoming().uid == existing().uid &&
         incoming().createdAt == existing().createdAt &&
         incoming().updatedAt == request.time && (
           isAdmin() || (
-            isOwner(userId) &&
+            isSignedInOwner(userId) &&
             incoming().diff(existing()).affectedKeys().hasOnly([
               'fullName', 'phone', 'address', 'city', 'state', 'pincode', 'updatedAt'
             ])

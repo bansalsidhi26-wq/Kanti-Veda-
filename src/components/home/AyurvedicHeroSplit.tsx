@@ -1,23 +1,23 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { useNavigation } from '../../context/NavigationContext';
 import { useWebsiteTour } from '../../context/WebsiteTourContext';
 import { useLanguage } from '../../context/LanguageContext';
+import heroBotanicalImage from '../../assets/images/hero_ayurvedic_botanical_composition_1795931294813.jpg';
 import { 
   ArrowRight, 
   MessageSquare, 
-  Sparkles, 
   ShieldCheck, 
   Leaf, 
   Compass, 
   Truck, 
-  Award, 
-  CheckCircle2 
+  Award 
 } from 'lucide-react';
 
 export const AyurvedicHeroSplit: React.FC = () => {
   const { navigate } = useNavigation();
   const { startTour } = useWebsiteTour();
   const { isHindi } = useLanguage();
+  const [imageError, setImageError] = useState(false);
 
   return (
     <section className="relative w-full bg-gradient-to-b from-[#F7FEF0] via-[#FAFDF7] to-[#FFFFFF] dark:from-[#121212] dark:via-[#161616] dark:to-[#121212] border-b border-[#E2EBDC] dark:border-[#3A3A3A] overflow-hidden">
@@ -116,51 +116,95 @@ export const AyurvedicHeroSplit: React.FC = () => {
           </div>
 
           {/* ========================================================= */}
-          {/* 2. RIGHT SIDE – LIFESTYLE PHOTOGRAPHY & SHOWCASE          */}
+          {/* 2. RIGHT SIDE – ART-DIRECTED AYURVEDIC BOTANICAL VISUAL   */}
           {/* ========================================================= */}
-          <div className="lg:col-span-7 relative flex items-center justify-center z-10 w-full">
-            <div className="relative w-full rounded-3xl overflow-hidden border border-[#E2EBDC] dark:border-[#3A3A3A] shadow-2xl bg-white dark:bg-[#1E1E1E] group">
-              {/* Authentic High-Quality Ayurvedic Lifestyle Photography */}
-              <div className="relative aspect-[16/10] sm:aspect-[16/9] w-full overflow-hidden">
-                <img
-                  src="/src/assets/images/hero_ayurvedic_lifestyle_1793990321398.jpg"
-                  alt="Authentic Classical Ayurvedic Medicine Preparation - Kanti Veda"
-                  className="w-full h-full object-cover object-center transform group-hover:scale-102 transition-transform duration-700 ease-out"
-                />
-                
-                {/* Soft gradient overlay for contrast */}
-                <div className="absolute inset-0 bg-gradient-to-t from-[#1F2D1E]/80 via-black/20 to-transparent pointer-events-none" />
+          <div className="lg:col-span-7 relative flex items-center justify-center z-10 w-full lg:pl-2">
+            <div className="relative w-full max-w-2xl lg:max-w-none mx-auto">
+              {/* Subtle botanical aura harmonized with #87E64C */}
+              <div
+                className="absolute -top-6 -right-6 w-48 h-48 sm:w-64 sm:h-64 rounded-full bg-[#87E64C]/18 dark:bg-[#87E64C]/10 blur-3xl pointer-events-none"
+                aria-hidden="true"
+              />
 
-                {/* Floating Top Trust Badge */}
-                <div className="absolute top-4 left-4 bg-white/95 dark:bg-[#1E1E1E]/95 backdrop-blur-md px-3.5 py-1.5 rounded-full border border-[#E2EBDC] dark:border-[#3A3A3A] shadow-lg flex items-center gap-2">
-                  <span className="w-2.5 h-2.5 rounded-full bg-[#87E64C] animate-pulse" />
-                  <span className="text-xs font-bold text-[#1F1F1F] dark:text-white">
-                    {isHindi ? 'शुद्ध शास्त्रीय निर्माण' : 'Classical Shastra Preparation'}
-                  </span>
-                </div>
+              {/* Architectural offset matte backing plate (#F7FEF0 & #87E64C hairline) */}
+              <div
+                className="hidden sm:block absolute inset-0 translate-x-2.5 translate-y-2.5 lg:translate-x-3 lg:translate-y-3 rounded-[28px] bg-[#F7FEF0] dark:bg-[#192018] border border-[#87E64C]/45 dark:border-[#87E64C]/25 pointer-events-none"
+                aria-hidden="true"
+              />
 
-                {/* Floating Product Teasers over image */}
-                <div className="absolute bottom-4 inset-x-4 flex flex-col sm:flex-row items-center justify-between gap-3 bg-white/95 dark:bg-[#1C1C1C]/95 backdrop-blur-md p-3 sm:p-4 rounded-2xl border border-white/40 dark:border-[#3A3A3A] shadow-xl">
-                  <div className="flex items-center gap-3">
-                    <div className="w-10 h-10 rounded-xl bg-[#F2F9EC] dark:bg-[#242424] border border-[#E2EBDC] dark:border-[#3A3A3A] flex items-center justify-center text-[#293B27] dark:text-[#87E64C] shrink-0 font-bold">
-                      <Sparkles className="w-5 h-5 text-[#87E64C]" />
+              {/* Main Gallery Frame (outer r=28px, padding=8px/10px, inner r=20px/18px) */}
+              <div className="relative w-full p-2 sm:p-2.5 rounded-[28px] bg-[#F7FEF0] dark:bg-[#1B201A] border border-[#DCE8D4] dark:border-[#2F3B2D] shadow-[0_24px_60px_-22px_rgba(41,59,39,0.24)] dark:shadow-[0_24px_60px_-22px_rgba(0,0,0,0.65)] group">
+                <div className="relative aspect-[4/3] w-full rounded-[20px] sm:rounded-[18px] overflow-hidden bg-[#EEF6E7] dark:bg-[#161B15]">
+                  {!imageError ? (
+                    <img
+                      src={heroBotanicalImage}
+                      alt={
+                        isHindi
+                          ? 'ताज़ी तुलसी, आंवला, नीम, हल्दी, अश्वगंधा और पारंपरिक पीतल के खलबत्ते के साथ प्रामाणिक भारतीय आयुर्वेदिक जड़ी-बूटियाँ'
+                          : 'Authentic Indian Ayurvedic botanical composition with fresh tulsi, amla, neem leaves, turmeric, ashwagandha roots, and a hammered antique brass mortar and pestle'
+                      }
+                      referrerPolicy="no-referrer"
+                      loading="eager"
+                      decoding="async"
+                      onError={() => setImageError(true)}
+                      className="w-full h-full object-cover object-center transform group-hover:scale-[1.02] transition-transform duration-700 ease-out"
+                    />
+                  ) : (
+                    <div className="w-full h-full flex flex-col items-center justify-center gap-3 p-8 text-center bg-gradient-to-br from-[#F7FEF0] via-[#E8F6DC] to-[#D6ECC4] dark:from-[#1B241A] dark:to-[#131A12]">
+                      <Leaf className="w-10 h-10 text-[#293B27] dark:text-[#87E64C]" />
+                      <p className="font-serif text-lg font-semibold text-[#293B27] dark:text-[#F7FEF0]">
+                        {isHindi ? 'शुद्ध भारतीय आयुर्वेदिक वनौषधियाँ' : 'Pure Indian Ayurvedic Botanicals'}
+                      </p>
+                      <p className="text-xs text-[#4A5E48] dark:text-[#B9CCB5] max-w-xs">
+                        {isHindi
+                          ? 'तुलसी · आंवला · नीम · हल्दी · अश्वगंधा'
+                          : 'Tulsi · Amla · Neem · Turmeric · Ashwagandha'}
+                      </p>
                     </div>
-                    <div>
-                      <div className="text-xs sm:text-sm font-bold text-[#1F1F1F] dark:text-white">
-                        {isHindi ? 'शास्त्रीय भस्म एवं रस रसायन' : 'Bhasma, Rasayan & Pure Herbs'}
+                  )}
+
+                  {/* Measured bottom editorial scrim preserving 85%+ sunlit photography */}
+                  <div
+                    className="absolute inset-x-0 bottom-0 h-28 sm:h-32 bg-gradient-to-t from-[#192618]/80 via-[#192618]/32 to-transparent pointer-events-none"
+                    aria-hidden="true"
+                  />
+
+                  {/* Subtle top-right botanical hairline accent */}
+                  <div
+                    className="absolute top-4 right-4 w-10 h-10 border-t border-r border-[#F7FEF0]/65 rounded-tr-lg pointer-events-none"
+                    aria-hidden="true"
+                  />
+
+                  {/* Quiet Unboxed Editorial Caption & Direct Catalog Link */}
+                  <div className="absolute inset-x-0 bottom-0 px-4 sm:px-6 pb-3.5 sm:pb-5 pt-6 flex flex-wrap sm:flex-nowrap items-end justify-between gap-x-4 gap-y-2">
+                    <div className="min-w-0 space-y-0.5 sm:space-y-1">
+                      <div className="flex items-center gap-2">
+                        <span
+                          className="w-4 sm:w-5 h-[2px] rounded-full bg-[#87E64C] shrink-0"
+                          aria-hidden="true"
+                        />
+                        <p className="text-[11px] sm:text-xs font-medium tracking-wide text-[#F7FEF0]">
+                          {isHindi
+                            ? 'तुलसी · आंवला · नीम · हल्दी · अश्वगंधा'
+                            : 'Tulsi · Amla · Neem · Haldi · Ashwagandha'}
+                        </p>
                       </div>
-                      <div className="text-[11px] text-[#5C6E5A] dark:text-[#A3A3A3]">
-                        {isHindi ? 'पारंपरिक संहिताओं के प्रमाणिक सूत्र' : 'Crafted strictly to classical Charaka & Sharangadhara Samhitas'}
-                      </div>
+                      <p className="text-[11px] sm:text-xs text-[#E7F3DF]/90 font-serif italic pl-6 sm:pl-7">
+                        {isHindi
+                          ? 'पारंपरिक भारतीय आयुर्वेदिक संहिताओं से प्रेरित शुद्ध वनौषधियाँ'
+                          : 'Rooted in classical Indian Ayurvedic botanicals & preparation'}
+                      </p>
                     </div>
+
+                    <button
+                      type="button"
+                      onClick={() => navigate('/shop')}
+                      className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#F7FEF0] hover:text-[#87E64C] transition-colors duration-200 whitespace-nowrap shrink-0 pb-0.5 border-b border-[#87E64C]/75 hover:border-[#87E64C] cursor-pointer focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[#87E64C] focus-visible:ring-offset-2 focus-visible:ring-offset-[#192618]"
+                    >
+                      <span>{isHindi ? 'संग्रह देखें' : 'Explore Collection'}</span>
+                      <ArrowRight className="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-0.5" />
+                    </button>
                   </div>
-
-                  <button
-                    onClick={() => navigate('/shop')}
-                    className="w-full sm:w-auto px-4 py-2 rounded-xl bg-[#293B27] dark:bg-[#87E64C] text-white dark:text-[#1F1F1F] text-xs font-bold hover:bg-[#374E34] dark:hover:bg-[#78d73d] transition-colors whitespace-nowrap cursor-pointer"
-                  >
-                    {isHindi ? 'उत्पाद देखें' : 'View Catalog'} →
-                  </button>
                 </div>
               </div>
             </div>

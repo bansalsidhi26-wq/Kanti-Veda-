@@ -286,6 +286,7 @@
         },
         "phone": {
           "type": "string",
+          "minLength": 6,
           "maxLength": 24
         },
         "address": {
@@ -313,7 +314,7 @@
           "format": "date-time"
         }
       },
-      "required": ["uid", "fullName", "email", "createdAt", "updatedAt"]
+      "required": ["uid", "fullName", "email", "phone", "createdAt", "updatedAt"]
     },
     "Order": {
       "title": "Order",

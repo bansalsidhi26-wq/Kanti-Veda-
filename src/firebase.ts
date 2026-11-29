@@ -1,6 +1,15 @@
 import { initializeApp } from 'firebase/app';
 import { getAnalytics, isSupported, type Analytics } from 'firebase/analytics';
-import { getAuth, GoogleAuthProvider, signInWithPopup, signOut } from 'firebase/auth';
+import {
+  getAuth,
+  GoogleAuthProvider,
+  signInWithPopup,
+  signOut,
+  createUserWithEmailAndPassword,
+  signInWithEmailAndPassword,
+  sendPasswordResetEmail,
+  updateProfile,
+} from 'firebase/auth';
 import { initializeFirestore, getFirestore, doc, getDocFromServer } from 'firebase/firestore';
 
 // Kanti Veda Web App Firebase configuration (Project: kanti-veda-3295)
@@ -103,6 +112,26 @@ export async function signInWithGoogle() {
 
 export async function signOutFirebase() {
   return signOut(auth);
+}
+
+export async function registerUserWithEmail(
+  email: string,
+  password: string,
+  fullName: string
+) {
+  const credential = await createUserWithEmailAndPassword(auth, email.trim(), password);
+  if (fullName.trim()) {
+    await updateProfile(credential.user, { displayName: fullName.trim() });
+  }
+  return credential;
+}
+
+export async function loginUserWithEmail(email: string, password: string) {
+  return signInWithEmailAndPassword(auth, email.trim(), password);
+}
+
+export async function sendFirebasePasswordReset(email: string) {
+  return sendPasswordResetEmail(auth, email.trim());
 }
 
 async function testConnection() {

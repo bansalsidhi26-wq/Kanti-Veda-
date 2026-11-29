@@ -330,3 +330,77 @@ export async function fetchUserOrdersFromFirestore(userId: string) {
     handleFirestoreError(error, OperationType.LIST, path);
   }
 }
+
+export interface FirestoreUserProfile {
+  uid: string;
+  fullName: string;
+  email: string;
+  phone: string;
+  address?: string;
+  city?: string;
+  state?: string;
+  pincode?: string;
+}
+
+/**
+ * Creates or updates a customer's profile document in `users/{uid}`.
+ * Strictly excludes passwords and conforms to firebase-blueprint.json maxLength limits.
+ */
+export async function saveUserProfileToFirestore(
+  profile: FirestoreUserProfile
+): Promise<boolean> {
+  const uid = sanitizeId(profile.uid, 'user');
+  const path = `users/${uid}`;
+  const fullName = clampString(profile.fullName, 120, 'Customer') || 'Customer';
+  const email = clampString(profile.email, 160).toLowerCase();
+  const phone = clampString(profile.phone, 24);
+
+  const payload: Record<string, unknown> = {
+    uid,
+    fullName,
+    email,
+    phone,
+    createdAt: serverTimestamp(),
+    updatedAt: serverTimestamp(),
+  };
+
+  if (profile.address) payload.address = clampString(profile.address, 400);
+  if (profile.city) payload.city = clampString(profile.city, 80);
+  if (profile.state) payload.state = clampString(profile.state, 80);
+  if (profile.pincode) payload.pincode = clampString(profile.pincode, 12);
+
+  try {
+    await setDoc(doc(db, 'users', uid), payload);
+    return true;
+  } catch (error) {
+    handleFirestoreError(error, OperationType.CREATE, path);
+  }
+}
+
+/**
+ * Retrieves a customer's profile document from `users/{uid}`.
+ */
+export async function getUserProfileFromFirestore(
+  uid: string
+): Promise<FirestoreUserProfile | null> {
+  const cleanUid = sanitizeId(uid, 'user');
+  const path = `users/${cleanUid}`;
+  try {
+    const snap = await getDoc(doc(db, 'users', cleanUid));
+    if (!snap.exists()) return null;
+    const data = snap.data() as Record<string, any>;
+    return {
+      uid: data.uid || cleanUid,
+      fullName: typeof data.fullName === 'string' ? data.fullName : '',
+      email: typeof data.email === 'string' ? data.email : '',
+      phone: typeof data.phone === 'string' ? data.phone : '',
+      address: typeof data.address === 'string' ? data.address : undefined,
+      city: typeof data.city === 'string' ? data.city : undefined,
+      state: typeof data.state === 'string' ? data.state : undefined,
+      pincode: typeof data.pincode === 'string' ? data.pincode : undefined,
+    };
+  } catch (error) {
+    handleFirestoreError(error, OperationType.GET, path);
+  }
+}
+
