@@ -2,8 +2,27 @@
   "adminUsers": [
     {
       "id": "admin-super-bansal",
+      "email": "bansalsidhi26",
+      "passwordHash": "",
+      "fullName": "Sidhi Bansal",
+      "role": "Super Administrator",
+      "status": "active",
+      "permissions": [
+        "all",
+        "products",
+        "categories",
+        "orders",
+        "inventory",
+        "inquiries",
+        "content",
+        "security",
+        "supabase"
+      ]
+    },
+    {
+      "id": "admin-super-bansal",
       "email": "bansalsidhi26@gmail.com",
-      "passwordHash": "d3c9ec162d890019430d83a418e5133d040695cdfc2d8fb0bc1b754fa0c79799",
+      "passwordHash": "scrypt:908ece5322716d49712ff19d5826d65a:5d671a642e08b52162b0f26ca28dc4781486d3bf10238afaaa1c93d9825caa38eb0167c404ec1d4d8a15933d597fd3bbdf4dca240cebdc5fd955d60c452ec804",
       "fullName": "Sidhi Bansal",
       "role": "Super Administrator",
       "status": "active",
@@ -18,89 +37,11 @@
         "security",
         "supabase"
       ],
-      "lastLogin": "2026-11-03T10:29:53.795Z",
-      "lastPasswordReset": "2026-11-02T11:41:22.401Z"
-    },
-    {
-      "id": "admin-super-1",
-      "email": "admin@kantiveda.com",
-      "passwordHash": "d3c9ec162d890019430d83a418e5133d040695cdfc2d8fb0bc1b754fa0c79799",
-      "fullName": "Dr. V. Sharma (Acharya)",
-      "role": "Super Administrator",
-      "status": "active",
-      "permissions": [
-        "all",
-        "products",
-        "categories",
-        "orders",
-        "inventory",
-        "inquiries",
-        "content",
-        "security",
-        "supabase"
-      ],
-      "lastPasswordReset": "2026-11-02T11:41:22.401Z"
-    },
-    {
-      "id": "admin-catalog-1",
-      "email": "catalog@kantiveda.com",
-      "passwordHash": "f6c23a67272f6ee6fa8ab0e1ecfff324bf7a09707950bf0d195bb7e9d7db6c6c",
-      "fullName": "A. Shastri (Rasashastra Lead)",
-      "role": "Catalog Manager",
-      "status": "active",
-      "permissions": [
-        "products",
-        "categories",
-        "inventory"
-      ]
-    },
-    {
-      "id": "admin-orders-1",
-      "email": "orders@kantiveda.com",
-      "passwordHash": "911ff954e6f3782083eb5c52592f1473253a7237e2be9af479b67a3f13617bfa",
-      "fullName": "R. Verma (Dispatch Coordinator)",
-      "role": "Orders Specialist",
-      "status": "active",
-      "permissions": [
-        "orders",
-        "inventory",
-        "inquiries"
-      ]
+      "lastPasswordReset": "2026-11-29T06:18:31.304Z",
+      "lastLogin": "2026-11-29T06:19:28.404Z"
     }
   ],
-  "passwordResetRequests": [
-    {
-      "id": "reset-1793616363765",
-      "email": "admin@kantiveda.com",
-      "token": "f992e0d58793efdacc278060c6d1ce33",
-      "createdAt": "2026-11-02T10:46:03.765Z",
-      "status": "pending"
-    },
-    {
-      "id": "reset-1793619066463",
-      "email": "bansalsidhi26@gmail.com",
-      "token": "KV-66462845",
-      "createdAt": "2026-11-02T11:31:06.463Z",
-      "expiresAt": 1793622666463,
-      "status": "resolved"
-    },
-    {
-      "id": "reset-1793619682357",
-      "email": "bansalsidhi26@gmail.com",
-      "token": "KV-D92E4DCC",
-      "createdAt": "2026-11-02T11:41:22.357Z",
-      "expiresAt": 1793623282357,
-      "status": "resolved"
-    },
-    {
-      "id": "reset-1793619682396",
-      "email": "bansalsidhi26@gmail.com",
-      "token": "KV-4515B880",
-      "createdAt": "2026-11-02T11:41:22.396Z",
-      "expiresAt": 1793623282396,
-      "status": "resolved"
-    }
-  ],
+  "passwordResetRequests": [],
   "products": [
     {
       "id": "kv-prod-chandraprabha-bati",
@@ -1816,44 +1757,5 @@
       }
     ]
   },
-  "activeSessions": [
-    {
-      "token": "625175d2b401e474e29473461d8b5a6053f999710d6ac134f81fb9964a954b13",
-      "email": "bansalsidhi26@gmail.com",
-      "role": "Super Administrator",
-      "fullName": "Sidhi Bansal",
-      "permissions": [
-        "all",
-        "products",
-        "categories",
-        "orders",
-        "inventory",
-        "inquiries",
-        "content",
-        "security",
-        "supabase"
-      ],
-      "expiresAt": 1794224482401,
-      "createdAt": "2026-11-02T11:41:22.401Z"
-    },
-    {
-      "token": "4d258054186201e020179e45056d65759ea603459cb417a6b1ed86fc2a54fc98",
-      "email": "bansalsidhi26@gmail.com",
-      "role": "Super Administrator",
-      "fullName": "Sidhi Bansal",
-      "permissions": [
-        "all",
-        "products",
-        "categories",
-        "orders",
-        "inventory",
-        "inquiries",
-        "content",
-        "security",
-        "supabase"
-      ],
-      "expiresAt": 1794306593795,
-      "createdAt": "2026-11-03T10:29:53.795Z"
-    }
-  ]
+  "activeSessions": []
 }

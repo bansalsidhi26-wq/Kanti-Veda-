@@ -35,57 +35,48 @@ export interface CustomerInquiry {
 }
 
 // ----------------------------------------------------------------
-// AUTH TOKEN & SESSION MANAGEMENT
+// AUTH TOKEN & SESSION MANAGEMENT (In-Memory Bearer Token)
 // ----------------------------------------------------------------
-export function getAdminToken(): string | null {
-  try {
-    return sessionStorage.getItem(ADMIN_TOKEN_KEY) || localStorage.getItem(ADMIN_TOKEN_KEY);
-  } catch {
-    return null;
+let inMemoryAdminToken: string | null = null;
+let inMemoryAdminUser: AdminUser | null = null;
+
+// Purge any legacy browser-stored admin tokens on initialization
+try {
+  if (typeof window !== 'undefined') {
+    window.localStorage.removeItem(ADMIN_TOKEN_KEY);
+    window.localStorage.removeItem(ADMIN_USER_KEY);
+    window.sessionStorage.removeItem(ADMIN_TOKEN_KEY);
+    window.sessionStorage.removeItem(ADMIN_USER_KEY);
   }
+} catch {}
+
+export function getAdminToken(): string | null {
+  return inMemoryAdminToken;
 }
 
-export function setAdminToken(token: string | null, remember = false): void {
-  try {
-    if (token) {
-      sessionStorage.setItem(ADMIN_TOKEN_KEY, token);
-      if (remember) {
-        localStorage.setItem(ADMIN_TOKEN_KEY, token);
-      }
-    } else {
-      sessionStorage.removeItem(ADMIN_TOKEN_KEY);
-      localStorage.removeItem(ADMIN_TOKEN_KEY);
-    }
-  } catch {}
+export function setAdminToken(token: string | null, _remember = false): void {
+  inMemoryAdminToken = token;
 }
 
 export function getAdminUser(): AdminUser | null {
-  try {
-    const raw = sessionStorage.getItem(ADMIN_USER_KEY) || localStorage.getItem(ADMIN_USER_KEY);
-    return raw ? JSON.parse(raw) : null;
-  } catch {
-    return null;
-  }
+  return inMemoryAdminUser;
 }
 
-export function setAdminUser(user: AdminUser | null, remember = false): void {
-  try {
-    if (user) {
-      const serialized = JSON.stringify(user);
-      sessionStorage.setItem(ADMIN_USER_KEY, serialized);
-      if (remember) {
-        localStorage.setItem(ADMIN_USER_KEY, serialized);
-      }
-    } else {
-      sessionStorage.removeItem(ADMIN_USER_KEY);
-      localStorage.removeItem(ADMIN_USER_KEY);
-    }
-  } catch {}
+export function setAdminUser(user: AdminUser | null, _remember = false): void {
+  inMemoryAdminUser = user;
 }
 
 export function clearAdminSession(): void {
-  setAdminToken(null);
-  setAdminUser(null);
+  inMemoryAdminToken = null;
+  inMemoryAdminUser = null;
+  try {
+    if (typeof window !== 'undefined') {
+      window.localStorage.removeItem(ADMIN_TOKEN_KEY);
+      window.localStorage.removeItem(ADMIN_USER_KEY);
+      window.sessionStorage.removeItem(ADMIN_TOKEN_KEY);
+      window.sessionStorage.removeItem(ADMIN_USER_KEY);
+    }
+  } catch {}
 }
 
 // ----------------------------------------------------------------

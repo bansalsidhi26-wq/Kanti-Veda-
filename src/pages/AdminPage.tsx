@@ -216,12 +216,8 @@ export const AdminPage: React.FC = () => {
         }
       })
       .catch(() => {
-        // Allow access with stored user if server offline in development
-        if (adminUser) {
-          setIsAuthChecking(false);
-        } else {
-          navigate('/admin/login');
-        }
+        clearAdminSession();
+        navigate('/admin/login');
       });
   }, [navigate]);
 

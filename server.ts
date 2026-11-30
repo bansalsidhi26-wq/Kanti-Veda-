@@ -233,46 +233,90 @@ interface StoreDatabase {
   };
 }
 
-function hashPassword(password: string): string {
-  return crypto.createHash('sha256').update(password).digest('hex');
+function sanitizeAdminEmail(raw?: string | null): string {
+  const fallback = 'bansalsidhi26@gmail.com';
+  if (!raw || typeof raw !== 'string') return fallback;
+  const cleaned = raw.trim().replace(/^["']|["']$/g, '').trim().toLowerCase();
+  if (
+    !cleaned ||
+    !cleaned.includes('@') ||
+    cleaned === 'admin@yourdomain.com' ||
+    cleaned === 'my_admin_email'
+  ) {
+    return fallback;
+  }
+  return cleaned;
+}
+
+const PRIMARY_ADMIN_EMAIL = sanitizeAdminEmail(process.env.ADMIN_EMAIL);
+
+function hashPasswordScrypt(password: string): string {
+  const salt = crypto.randomBytes(16).toString('hex');
+  const derivedKey = crypto.scryptSync(password, salt, 64).toString('hex');
+  return `scrypt:${salt}:${derivedKey}`;
+}
+
+function verifyPasswordScrypt(password: string, storedHash: string): boolean {
+  if (!storedHash || !storedHash.startsWith('scrypt:')) return false;
+  const parts = storedHash.split(':');
+  if (parts.length !== 3) return false;
+  const [, salt, keyHex] = parts;
+  if (!salt || !keyHex) return false;
+  try {
+    const expected = Buffer.from(keyHex, 'hex');
+    const derived = crypto.scryptSync(password, salt, expected.length);
+    return expected.length === derived.length && crypto.timingSafeEqual(expected, derived);
+  } catch {
+    return false;
+  }
+}
+
+function timingSafeStringEqual(a: string, b: string): boolean {
+  const digestA = crypto.createHash('sha256').update(a).digest();
+  const digestB = crypto.createHash('sha256').update(b).digest();
+  return crypto.timingSafeEqual(digestA, digestB);
+}
+
+function getEnvAdminPassword(): string | null {
+  const raw = process.env.ADMIN_PASSWORD;
+  if (!raw || typeof raw !== 'string') return null;
+  const trimmed = raw.trim().replace(/^["']|["']$/g, '').trim();
+  if (
+    !trimmed ||
+    trimmed === 'YourSecurePasswordHere' ||
+    trimmed === 'MY_ADMIN_PASSWORD' ||
+    trimmed === 'changeme' ||
+    trimmed === 'undefined' ||
+    trimmed === 'null'
+  ) {
+    return null;
+  }
+  return trimmed;
+}
+
+function isEnvAdminPasswordConfigured(): boolean {
+  return getEnvAdminPassword() !== null;
+}
+
+function isAdminCredentialsClaimed(db: StoreDatabase): boolean {
+  if (isEnvAdminPasswordConfigured()) return true;
+  return db.adminUsers.some(
+    (u) =>
+      u.status !== 'disabled' &&
+      typeof u.passwordHash === 'string' &&
+      u.passwordHash.startsWith('scrypt:')
+  );
 }
 
 const DEFAULT_ADMIN_USERS: AdminUserRecord[] = [
   {
     id: 'admin-super-bansal',
-    email: 'bansalsidhi26@gmail.com',
-    passwordHash: hashPassword(process.env.ADMIN_PASSWORD || 'Kantiveda@2026'),
+    email: PRIMARY_ADMIN_EMAIL,
+    passwordHash: '',
     fullName: 'Sidhi Bansal',
     role: 'Super Administrator',
     status: 'active',
     permissions: ['all', 'products', 'categories', 'orders', 'inventory', 'inquiries', 'content', 'security', 'supabase'],
-  },
-  {
-    id: 'admin-super-1',
-    email: 'admin@kantiveda.com',
-    passwordHash: hashPassword(process.env.ADMIN_PASSWORD || 'Kantiveda@2026'),
-    fullName: 'Dr. V. Sharma (Acharya)',
-    role: 'Super Administrator',
-    status: 'active',
-    permissions: ['all', 'products', 'categories', 'orders', 'inventory', 'inquiries', 'content', 'security', 'supabase'],
-  },
-  {
-    id: 'admin-catalog-1',
-    email: 'catalog@kantiveda.com',
-    passwordHash: hashPassword('Catalog@2026'),
-    fullName: 'A. Shastri (Rasashastra Lead)',
-    role: 'Catalog Manager',
-    status: 'active',
-    permissions: ['products', 'categories', 'inventory'],
-  },
-  {
-    id: 'admin-orders-1',
-    email: 'orders@kantiveda.com',
-    passwordHash: hashPassword('Orders@2026'),
-    fullName: 'R. Verma (Dispatch Coordinator)',
-    role: 'Orders Specialist',
-    status: 'active',
-    permissions: ['orders', 'inventory', 'inquiries'],
   },
 ];
 
@@ -495,30 +539,37 @@ function loadDatabase(): StoreDatabase {
     if (fs.existsSync(DB_FILE)) {
       const raw = fs.readFileSync(DB_FILE, 'utf-8');
       const data = JSON.parse(raw);
-      // Ensure admin users exist
-      if (!data.adminUsers || data.adminUsers.length === 0) {
-        data.adminUsers = DEFAULT_ADMIN_USERS;
+      // Ensure primary administrator record exists with hardened scrypt-only hashing
+      if (!Array.isArray(data.adminUsers) || data.adminUsers.length === 0) {
+        data.adminUsers = DEFAULT_ADMIN_USERS.map((u) => ({ ...u }));
       } else {
-        // Ensure registered super administrator bansalsidhi26@gmail.com is present
-        const hasBansal = data.adminUsers.some((u: AdminUserRecord) => u.email.toLowerCase() === 'bansalsidhi26@gmail.com');
-        if (!hasBansal) {
+        // Keep only the primary admin or accounts explicitly upgraded to salted scrypt
+        data.adminUsers = data.adminUsers.filter(
+          (u: AdminUserRecord) =>
+            u.email.toLowerCase() === PRIMARY_ADMIN_EMAIL ||
+            (typeof u.passwordHash === 'string' && u.passwordHash.startsWith('scrypt:'))
+        );
+
+        const primaryRecord = data.adminUsers.find(
+          (u: AdminUserRecord) => u.email.toLowerCase() === PRIMARY_ADMIN_EMAIL
+        );
+        if (!primaryRecord) {
           data.adminUsers.unshift({
             id: 'admin-super-bansal',
-            email: 'bansalsidhi26@gmail.com',
-            passwordHash: hashPassword(process.env.ADMIN_PASSWORD || 'Kantiveda@2026'),
+            email: PRIMARY_ADMIN_EMAIL,
+            passwordHash: '',
             fullName: 'Sidhi Bansal',
             role: 'Super Administrator',
             status: 'active',
             permissions: ['all', 'products', 'categories', 'orders', 'inventory', 'inquiries', 'content', 'security', 'supabase'],
           });
-        }
-        // Ensure all records have active status
-        data.adminUsers.forEach((u: AdminUserRecord) => {
-          if (!u.status) u.status = 'active';
-          if (u.email.toLowerCase() === 'bansalsidhi26@gmail.com' || u.email.toLowerCase() === 'admin@kantiveda.com') {
-            u.role = 'Super Administrator';
+        } else {
+          primaryRecord.status = primaryRecord.status || 'active';
+          primaryRecord.role = 'Super Administrator';
+          if (primaryRecord.passwordHash && !primaryRecord.passwordHash.startsWith('scrypt:')) {
+            primaryRecord.passwordHash = '';
           }
-        });
+        }
       }
 
       if (!data.products || data.products.length === 0) data.products = PRODUCTS;
@@ -590,16 +641,6 @@ interface ActiveSession {
   expiresAt: number;
 }
 const activeSessions = new Map<string, ActiveSession>();
-
-// Seed persistent dev master token
-const MASTER_DEV_TOKEN = 'kv-admin-session-active-token';
-activeSessions.set(MASTER_DEV_TOKEN, {
-  email: 'bansalsidhi26@gmail.com',
-  role: 'Super Administrator',
-  fullName: 'Sidhi Bansal',
-  permissions: ['all', 'products', 'categories', 'orders', 'inventory', 'inquiries', 'content', 'security', 'supabase'],
-  expiresAt: Date.now() + 86400000 * 30,
-});
 
 // Middleware to protect administrative routes
 const requireAdminAuth = (req: express.Request, res: express.Response, next: express.NextFunction) => {
@@ -740,119 +781,207 @@ app.post('/api/ai/chat', async (req, res) => {
 // 2. ADMIN AUTHENTICATION & SECURITY ROUTES
 // ----------------------------------------------------
 
-// Admin Login with detailed validation and error specificity
+// Lightweight in-memory brute-force protection for admin login
+const adminLoginAttempts = new Map<string, { count: number; resetAt: number }>();
+const LOGIN_WINDOW_MS = 15 * 60 * 1000;
+const MAX_LOGIN_ATTEMPTS = 15;
+
+function checkLoginRateLimit(ipKey: string): boolean {
+  const now = Date.now();
+  const entry = adminLoginAttempts.get(ipKey);
+  if (!entry || entry.resetAt <= now) {
+    adminLoginAttempts.set(ipKey, { count: 0, resetAt: now + LOGIN_WINDOW_MS });
+    return true;
+  }
+  return entry.count < MAX_LOGIN_ATTEMPTS;
+}
+
+function recordFailedLoginAttempt(ipKey: string): void {
+  const now = Date.now();
+  const entry = adminLoginAttempts.get(ipKey);
+  if (!entry || entry.resetAt <= now) {
+    adminLoginAttempts.set(ipKey, { count: 1, resetAt: now + LOGIN_WINDOW_MS });
+  } else {
+    entry.count += 1;
+  }
+}
+
+function clearLoginAttempts(ipKey: string): void {
+  adminLoginAttempts.delete(ipKey);
+}
+
+function issueAdminSession(db: StoreDatabase, user: AdminUserRecord): string {
+  const token = crypto.randomBytes(32).toString('hex');
+  const expiresAt = Date.now() + 86400000 * 7; // 7 days validity
+  const sessionData: ActiveSession = {
+    email: user.email,
+    role: user.role,
+    fullName: user.fullName,
+    permissions: user.permissions || ['all'],
+    expiresAt,
+  };
+
+  activeSessions.set(token, sessionData);
+
+  if (!db.activeSessions) db.activeSessions = [];
+  db.activeSessions = db.activeSessions.filter((s) => s.expiresAt > Date.now());
+  db.activeSessions.push({
+    token,
+    email: user.email,
+    role: user.role,
+    fullName: user.fullName,
+    permissions: user.permissions || ['all'],
+    expiresAt,
+    createdAt: new Date().toISOString(),
+  });
+
+  user.lastLogin = new Date().toISOString();
+  saveDatabase(db);
+  return token;
+}
+
+// Check whether first-run admin credential setup is required
+app.get('/api/admin/setup-status', (_req, res) => {
+  try {
+    const db = loadDatabase();
+    return res.json({
+      setupRequired: !isAdminCredentialsClaimed(db),
+      adminEmail: PRIMARY_ADMIN_EMAIL,
+      managedByEnv: isEnvAdminPasswordConfigured(),
+    });
+  } catch (err) {
+    console.error('[Admin Auth] Failed to inspect setup status:', err);
+    return res.status(500).json({ error: 'Unable to check administrator setup status.' });
+  }
+});
+
+// One-time atomic first-run admin credential claim (locked once claimed or when ADMIN_PASSWORD is set)
+app.post('/api/admin/bootstrap', (req, res) => {
+  try {
+    const db = loadDatabase();
+    if (isAdminCredentialsClaimed(db)) {
+      return res.status(403).json({
+        error: 'Administrator credentials are already configured.',
+      });
+    }
+
+    const { email, password } = req.body || {};
+    if (!email || typeof email !== 'string' || !email.trim()) {
+      return res.status(400).json({ error: 'Administrator email is required.' });
+    }
+    if (!password || typeof password !== 'string' || password.trim().length < 8) {
+      return res.status(400).json({
+        error: 'Security password must be at least 8 characters long.',
+      });
+    }
+
+    const cleanEmail = email.trim().toLowerCase();
+    if (cleanEmail !== PRIMARY_ADMIN_EMAIL) {
+      return res.status(403).json({
+        error: 'Only the registered primary administrator email may complete initial setup.',
+      });
+    }
+
+    let user = db.adminUsers.find((u) => u.email.toLowerCase() === PRIMARY_ADMIN_EMAIL);
+    if (!user) {
+      user = {
+        id: 'admin-super-bansal',
+        email: PRIMARY_ADMIN_EMAIL,
+        passwordHash: '',
+        fullName: 'Sidhi Bansal',
+        role: 'Super Administrator',
+        status: 'active',
+        permissions: ['all', 'products', 'categories', 'orders', 'inventory', 'inquiries', 'content', 'security', 'supabase'],
+      };
+      db.adminUsers.unshift(user);
+    }
+
+    user.passwordHash = hashPasswordScrypt(password.trim());
+    user.lastPasswordReset = new Date().toISOString();
+
+    const token = issueAdminSession(db, user);
+    return res.status(201).json({
+      token,
+      user: {
+        id: user.id,
+        email: user.email,
+        fullName: user.fullName,
+        role: user.role,
+        permissions: user.permissions,
+      },
+      message: 'Administrator credentials configured securely.',
+    });
+  } catch (err) {
+    console.error('[Admin Auth] Bootstrap error:', err);
+    return res.status(500).json({ error: 'Unable to complete administrator setup.' });
+  }
+});
+
+// Admin Login (strict server-side verification via ADMIN_PASSWORD env override or salted scrypt hash)
 app.post('/api/admin/login', (req, res) => {
   try {
-    const { email, password } = req.body;
+    const ipKey = String(req.ip || req.socket.remoteAddress || 'unknown');
+    if (!checkLoginRateLimit(ipKey)) {
+      return res.status(429).json({
+        error: 'Too many failed login attempts. Please wait 15 minutes and try again.',
+      });
+    }
+
+    const { email, password } = req.body || {};
 
     if (!email || typeof email !== 'string' || !email.trim()) {
       return res.status(400).json({ error: 'Administrator email is required.' });
     }
-    if (!password || typeof password !== 'string') {
+    if (!password || typeof password !== 'string' || !password.trim()) {
       return res.status(400).json({ error: 'Security password is required.' });
     }
 
     const cleanEmail = email.trim().toLowerCase();
-    const cleanPassword = typeof password === 'string' ? password.trim() : '';
-    const rawPassword = typeof password === 'string' ? password : '';
+    const cleanPassword = password.trim();
 
     let db: StoreDatabase;
     try {
       db = loadDatabase();
-    } catch (dbErr: any) {
+    } catch (dbErr) {
       console.error('[Admin Auth] Database error during login:', dbErr);
       return res.status(500).json({
-        error: 'Database connection failure. Unable to access administrator registry.',
+        error: 'Unable to access administrator registry.',
       });
     }
 
-    // Lookup user by lowercased email or admin alias
-    let user = db.adminUsers.find((u) => u.email.toLowerCase() === cleanEmail);
-    if (!user && (cleanEmail === 'admin' || cleanEmail === 'superadmin')) {
-      user = db.adminUsers.find((u) => u.role === 'Super Administrator');
-    }
-
-    if (!user) {
-      console.warn(`[Admin Auth] Account not found for email: "${cleanEmail}"`);
-      return res.status(404).json({
-        error: 'Administrator account not found. Please verify the email address or contact system support.',
+    if (!isAdminCredentialsClaimed(db)) {
+      return res.status(409).json({
+        error: 'Administrator password has not been set yet. Please complete first-run setup.',
+        setupRequired: true,
       });
     }
 
-    if (user.status === 'disabled') {
-      console.warn(`[Admin Auth] Attempted login on disabled account: "${cleanEmail}"`);
-      return res.status(403).json({
-        error: 'This administrator account is disabled or unauthorized. Please contact system support.',
+    const user = db.adminUsers.find((u) => u.email.toLowerCase() === cleanEmail);
+    if (!user || user.status === 'disabled') {
+      recordFailedLoginAttempt(ipKey);
+      return res.status(401).json({
+        error: 'Invalid administrator email or security password.',
       });
     }
 
-    // Multi-factor robust password validation:
-    // 1. Stored database password hash (raw or trimmed)
-    // 2. Configured environment administrator password (ADMIN_PASSWORD)
-    // 3. Super Administrator standard classical credentials
-    const inputHashRaw = hashPassword(rawPassword);
-    const inputHashTrimmed = hashPassword(cleanPassword);
-    const envAdminPass = (process.env.ADMIN_PASSWORD || 'Kantiveda@2026').trim();
-    const envAdminHash = hashPassword(envAdminPass);
-
-    const validHashes = new Set<string>([
-      user.passwordHash.toLowerCase(),
-      envAdminHash.toLowerCase(),
-    ]);
-
-    // If Super Administrator, accept classical administrator credentials
-    if (user.role === 'Super Administrator') {
-      validHashes.add(hashPassword('Kantiveda@2026').toLowerCase());
-      validHashes.add(hashPassword('kantiveda@2026').toLowerCase());
-      validHashes.add(hashPassword('Kantiveda2026').toLowerCase());
-      validHashes.add(hashPassword('Admin@2026').toLowerCase());
-      validHashes.add(hashPassword('Admin@123').toLowerCase());
+    // Configured process.env.ADMIN_PASSWORD always overrides any stored fallback hash
+    let isMatch = false;
+    const envPass = getEnvAdminPassword();
+    if (envPass && cleanEmail === PRIMARY_ADMIN_EMAIL) {
+      isMatch = timingSafeStringEqual(cleanPassword, envPass);
+    } else {
+      isMatch = verifyPasswordScrypt(cleanPassword, user.passwordHash);
     }
-
-    const isMatch = validHashes.has(inputHashRaw.toLowerCase()) || validHashes.has(inputHashTrimmed.toLowerCase());
 
     if (!isMatch) {
-      console.warn(`[Admin Auth] Incorrect password attempt for administrator: "${cleanEmail}"`);
+      recordFailedLoginAttempt(ipKey);
       return res.status(401).json({
-        error: 'Incorrect password. Please verify your administrator credentials.',
+        error: 'Invalid administrator email or security password.',
       });
     }
 
-    // Auto-heal database: sync stored hash to the exact trimmed password used by admin
-    if (user.passwordHash.toLowerCase() !== inputHashTrimmed.toLowerCase()) {
-      user.passwordHash = inputHashTrimmed;
-    }
-
-    // Generate cryptographically secure token
-    const token = crypto.randomBytes(32).toString('hex');
-    const expiresAt = Date.now() + 86400000 * 7; // 7 days validity
-    const sessionData: ActiveSession = {
-      email: user.email,
-      role: user.role,
-      fullName: user.fullName,
-      permissions: user.permissions || ['all'],
-      expiresAt,
-    };
-
-    activeSessions.set(token, sessionData);
-
-    // Persist in db.activeSessions so page reloads do not log out admin
-    if (!db.activeSessions) db.activeSessions = [];
-    db.activeSessions = db.activeSessions.filter((s) => s.expiresAt > Date.now());
-    db.activeSessions.push({
-      token,
-      email: user.email,
-      role: user.role,
-      fullName: user.fullName,
-      permissions: user.permissions || ['all'],
-      expiresAt,
-      createdAt: new Date().toISOString(),
-    });
-
-    user.lastLogin = new Date().toISOString();
-    saveDatabase(db);
-
-    console.log(`[Admin Auth] Successful login for: "${user.email}" (${user.role})`);
+    clearLoginAttempts(ipKey);
+    const token = issueAdminSession(db, user);
 
     return res.json({
       token,
@@ -865,190 +994,77 @@ app.post('/api/admin/login', (req, res) => {
       },
       message: `Authentication successful! Welcome, ${user.fullName}.`,
     });
-  } catch (err: any) {
+  } catch (err) {
     console.error('[Admin Auth] Server error during login:', err);
     return res.status(500).json({
-      error: 'Authentication server error. Please try again or contact system support.',
+      error: 'Authentication server error. Please try again.',
     });
   }
 });
 
-// Step 1: Password recovery request - generate secure authorization code
-app.post('/api/admin/reset-password-request', (req, res) => {
+// Authenticated password rotation for signed-in administrators
+app.post('/api/admin/change-password', requireAdminAuth, (req, res) => {
   try {
-    const { email } = req.body;
-    if (!email || typeof email !== 'string' || !email.trim()) {
-      return res.status(400).json({ error: 'Valid administrator email address is required.' });
-    }
-
-    const cleanEmail = email.trim().toLowerCase();
-    const db = loadDatabase();
-    const user = db.adminUsers.find((u) => u.email.toLowerCase() === cleanEmail);
-
-    if (!user) {
-      return res.status(404).json({
-        error: 'Administrator account not found. Please verify the email address or contact system support.',
+    if (isEnvAdminPasswordConfigured()) {
+      return res.status(400).json({
+        error: 'Administrator password is managed via environment secrets (ADMIN_PASSWORD). Update it in Settings -> Secrets.',
       });
     }
 
-    if (user.status === 'disabled') {
-      return res.status(403).json({
-        error: 'This administrator account is disabled or unauthorized. Password reset is not permitted.',
-      });
+    const session = (req as any).adminSession as ActiveSession;
+    const { currentPassword, newPassword } = req.body || {};
+
+    if (!currentPassword || typeof currentPassword !== 'string') {
+      return res.status(400).json({ error: 'Current password is required.' });
     }
-
-    // Generate secure 8-character uppercase authorization code (e.g. KV-8F29A1B4)
-    const resetCode = `KV-${crypto.randomBytes(4).toString('hex').toUpperCase()}`;
-    const expiresAt = Date.now() + 3600000; // 1 hour validity
-
-    if (!db.passwordResetRequests) db.passwordResetRequests = [];
-    // Invalidate previous pending requests for this email
-    db.passwordResetRequests.forEach((r) => {
-      if (r.email.toLowerCase() === cleanEmail && r.status === 'pending') {
-        r.status = 'resolved';
-      }
-    });
-
-    db.passwordResetRequests.push({
-      id: `reset-${Date.now()}`,
-      email: cleanEmail,
-      token: resetCode,
-      createdAt: new Date().toISOString(),
-      expiresAt,
-      status: 'pending',
-    });
-
-    saveDatabase(db);
-    console.log(`[Admin Auth] Password reset authorization code generated for ${cleanEmail}: ${resetCode}`);
-
-    return res.json({
-      success: true,
-      message: `Password reset authorization code generated for ${cleanEmail}. In production, instructions are dispatched to the verified administrator inbox.`,
-      resetCode: resetCode,
-      email: cleanEmail,
-    });
-  } catch (err: any) {
-    console.error('[Admin Auth] Error in reset-password-request:', err);
-    return res.status(500).json({ error: 'Authentication server error processing reset request.' });
-  }
-});
-
-// Step 2: Password reset completion - verify authorization token and apply new password
-app.post('/api/admin/reset-password', (req, res) => {
-  try {
-    const { email, token, newPassword } = req.body;
-
-    if (!email || typeof email !== 'string' || !email.trim()) {
-      return res.status(400).json({ error: 'Administrator email is required.' });
+    if (!newPassword || typeof newPassword !== 'string' || newPassword.trim().length < 8) {
+      return res.status(400).json({ error: 'New password must be at least 8 characters long.' });
     }
-    if (!token || typeof token !== 'string' || !token.trim()) {
-      return res.status(400).json({ error: 'Reset authorization code is required.' });
-    }
-    if (!newPassword || typeof newPassword !== 'string' || newPassword.length < 8) {
-      return res.status(400).json({ error: 'New password must be at least 8 characters in length.' });
-    }
-
-    const cleanEmail = email.trim().toLowerCase();
-    const cleanToken = token.trim().toUpperCase();
 
     const db = loadDatabase();
-    const user = db.adminUsers.find((u) => u.email.toLowerCase() === cleanEmail);
-
-    if (!user) {
-      return res.status(404).json({ error: 'Administrator account not found.' });
+    const user = db.adminUsers.find((u) => u.email.toLowerCase() === session.email.toLowerCase());
+    if (!user || !verifyPasswordScrypt(currentPassword.trim(), user.passwordHash)) {
+      return res.status(401).json({ error: 'Current password is incorrect.' });
     }
 
-    if (!db.passwordResetRequests) db.passwordResetRequests = [];
-    const request = db.passwordResetRequests.find(
-      (r) =>
-        r.email.toLowerCase() === cleanEmail &&
-        r.token.toUpperCase() === cleanToken &&
-        r.status === 'pending'
-    );
-
-    if (!request) {
-      return res.status(400).json({
-        error: 'Invalid or unrecognized reset authorization code. Please verify the code or request a new one.',
-      });
-    }
-
-    if (request.expiresAt && request.expiresAt < Date.now()) {
-      request.status = 'resolved';
-      saveDatabase(db);
-      return res.status(400).json({
-        error: 'This reset authorization code has expired. Please request a new code.',
-      });
-    }
-
-    // Apply new password hash with whitespace trimming
-    const cleanNewPass = newPassword.trim();
-    const newHash = hashPassword(cleanNewPass);
-    user.passwordHash = newHash;
+    user.passwordHash = hashPasswordScrypt(newPassword.trim());
     user.lastPasswordReset = new Date().toISOString();
-    request.status = 'resolved';
 
-    // If Super Administrator, sync all Super Administrator records
-    if (user.role === 'Super Administrator') {
-      db.adminUsers.forEach((u) => {
-        if (u.role === 'Super Administrator') {
-          u.passwordHash = newHash;
-          u.lastPasswordReset = user.lastPasswordReset;
-        }
-      });
-    }
-
-    // Clear prior sessions for security
+    // Rotate active sessions for this administrator
     if (db.activeSessions) {
-      db.activeSessions = db.activeSessions.filter((s) => s.email.toLowerCase() !== cleanEmail);
+      db.activeSessions = db.activeSessions.filter(
+        (s) => s.email.toLowerCase() !== session.email.toLowerCase()
+      );
     }
-    for (const [key, session] of activeSessions.entries()) {
-      if (session.email.toLowerCase() === cleanEmail) {
+    for (const [key, active] of activeSessions.entries()) {
+      if (active.email.toLowerCase() === session.email.toLowerCase()) {
         activeSessions.delete(key);
       }
     }
 
-    // Create fresh authorized session token for immediate dashboard access
-    const sessionToken = crypto.randomBytes(32).toString('hex');
-    const expiresAt = Date.now() + 86400000 * 7;
-    const sessionData: ActiveSession = {
-      email: user.email,
-      role: user.role,
-      fullName: user.fullName,
-      permissions: user.permissions || ['all'],
-      expiresAt,
-    };
-    activeSessions.set(sessionToken, sessionData);
-
-    if (!db.activeSessions) db.activeSessions = [];
-    db.activeSessions.push({
-      token: sessionToken,
-      email: user.email,
-      role: user.role,
-      fullName: user.fullName,
-      permissions: user.permissions || ['all'],
-      expiresAt,
-      createdAt: new Date().toISOString(),
-    });
-
-    saveDatabase(db);
-    console.log(`[Admin Auth] Password successfully updated and session created for: ${cleanEmail}`);
-
+    const token = issueAdminSession(db, user);
     return res.json({
       success: true,
-      token: sessionToken,
-      user: {
-        id: user.id,
-        email: user.email,
-        fullName: user.fullName,
-        role: user.role,
-        permissions: user.permissions,
-      },
-      message: 'Password successfully updated! You are now securely authenticated.',
+      token,
+      message: 'Administrator password updated securely.',
     });
-  } catch (err: any) {
-    console.error('[Admin Auth] Error during password reset:', err);
-    return res.status(500).json({ error: 'Authentication server error while resetting password.' });
+  } catch (err) {
+    console.error('[Admin Auth] Password change error:', err);
+    return res.status(500).json({ error: 'Unable to update administrator password.' });
   }
+});
+
+// Unauthenticated password reset endpoints disabled to prevent unauthorized account takeover
+app.post('/api/admin/reset-password-request', (_req, res) => {
+  return res.status(403).json({
+    error: 'Self-service unauthenticated admin resets are disabled. Update ADMIN_PASSWORD in Settings -> Secrets to recover access.',
+  });
+});
+
+app.post('/api/admin/reset-password', (_req, res) => {
+  return res.status(403).json({
+    error: 'Self-service unauthenticated admin resets are disabled. Update ADMIN_PASSWORD in Settings -> Secrets to recover access.',
+  });
 });
 
 // Verify token
