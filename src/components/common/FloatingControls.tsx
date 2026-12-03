@@ -32,8 +32,8 @@ export const FloatingControls: React.FC = () => {
             target="_blank"
             rel="noopener noreferrer"
             className="flex items-center gap-1.5 bg-[#293B27] text-white hover:bg-[#374E34] px-3 py-2.5 rounded-full shadow-lg border border-[#87E64C]/40 transition-all transform hover:scale-105 focus:outline-none focus:ring-2 focus:ring-[#87E64C]"
-            aria-label="Chat with Kanti Veda on WhatsApp (+91 98965656400)"
-            title="Chat on WhatsApp: +91 98965656400"
+            aria-label="Chat with Kanti Veda on WhatsApp (+91 9896565400)"
+            title="Chat on WhatsApp: +91 9896565400"
           >
             <div className="w-6 h-6 rounded-full bg-[#87E64C] text-[#1F1F1F] flex items-center justify-center shrink-0">
               <MessageCircle className="w-3.5 h-3.5 fill-current" />

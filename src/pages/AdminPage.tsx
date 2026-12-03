@@ -2621,6 +2621,8 @@ export const AdminPage: React.FC = () => {
                     <option value="Tablet">Tablet (Bati / Vati / Gutika)</option>
                     <option value="Churna">Churna (Fine Herbal Powder)</option>
                     <option value="Granules">Granules (Khanda / Palatable)</option>
+                    <option value="Syrup">Syrup (Liquid Formulation)</option>
+                    <option value="Rasayan">Rasayan (Classical Rejuvenative)</option>
                     <option value="Bhasma">Bhasma (Calcined Preparation)</option>
                     <option value="Loh">Loh (Purified Iron Kalpana)</option>
                     <option value="Parpati">Parpati (Flake Preparation)</option>
@@ -2636,10 +2638,10 @@ export const AdminPage: React.FC = () => {
               <div className="p-4 rounded-2xl border border-[#E2EBDC] bg-[#F7FEF0]/60 space-y-3">
                 <div className="flex items-center justify-between flex-wrap gap-2">
                   <span className="text-xs font-bold text-[#293B27]">
-                    Pricing & Automatic Discount Calculation
+                    Pricing & Discount Management
                   </span>
                   <span className="text-[10px] font-semibold text-[#5C6E5A]">
-                    Rounded to nearest whole rupee (no decimals)
+                    Edit discount % or selling price directly (whole rupees)
                   </span>
                 </div>
 
@@ -2693,13 +2695,33 @@ export const AdminPage: React.FC = () => {
 
                   <div>
                     <label className="block text-xs font-bold text-[#1F1F1F] mb-1">
-                      Final Selling Price (Auto)
+                      Final Selling Price (₹) *
                     </label>
-                    <div className="w-full px-3 py-2 rounded-xl border border-[#87E64C] bg-[#87E64C]/20 text-xs font-black text-[#293B27] flex items-center justify-between tabular-nums">
-                      <span>
-                        ₹{calculateFinalPrice(editingProduct.mrp ?? 0, editingProduct.discountPercentage ?? 15)}
-                      </span>
-                      <span className="text-[10px] font-bold text-[#293B27]/80">
+                    <div className="relative">
+                      <input
+                        type="number"
+                        required
+                        min={1}
+                        step={1}
+                        value={
+                          editingProduct.price ??
+                          calculateFinalPrice(editingProduct.mrp ?? 0, editingProduct.discountPercentage ?? 15)
+                        }
+                        onChange={(e) => {
+                          const nextPrice = Math.max(0, Math.round(Number(e.target.value) || 0));
+                          const mrp = Math.max(nextPrice, editingProduct.mrp ?? nextPrice);
+                          const computedDisc =
+                            mrp > 0 ? Math.max(0, Math.min(100, Math.round(((mrp - nextPrice) / mrp) * 100))) : 0;
+                          setEditingProduct({
+                            ...editingProduct,
+                            mrp,
+                            price: nextPrice,
+                            discountPercentage: computedDisc,
+                          });
+                        }}
+                        className="w-full px-3 py-2 pr-16 rounded-xl border border-[#87E64C] bg-[#87E64C]/20 text-xs font-black text-[#293B27] tabular-nums"
+                      />
+                      <span className="absolute right-2.5 top-1/2 -translate-y-1/2 text-[10px] font-bold text-[#293B27]/80 pointer-events-none">
                         {editingProduct.discountPercentage ?? 15}% OFF
                       </span>
                     </div>

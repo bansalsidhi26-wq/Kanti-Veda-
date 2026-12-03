@@ -291,7 +291,7 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({ productSlu
                     ? 'bg-[#293B27] text-white hover:bg-[#1f2d1e] hover:shadow-lg hover:-translate-y-0.5 active:translate-y-0 cursor-pointer'
                     : 'bg-gray-200 text-gray-500 cursor-not-allowed'
                 }`}
-                title="Order on WhatsApp (+91 98965656400)"
+                title="Order on WhatsApp (+91 9896565400)"
               >
                 <WhatsAppIcon className="w-4 h-4 text-[#87E64C] shrink-0" />
                 <span>{product.inStock ? t('cta.orderWhatsApp', 'Order on WhatsApp') : t('shop.outOfStock', 'Currently Out of Stock')}</span>

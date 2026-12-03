@@ -11,7 +11,7 @@ interface LanguageContextType {
   isHindi: boolean;
   t: (key: string, fallback?: string) => string;
   getProductName: (product: { id?: string; slug?: string; name: string }) => string;
-  getProductDesc: (product: { id?: string; slug?: string; shortDescription?: string; description?: string }) => string;
+  getProductDesc: (product: { id?: string; slug?: string; shortDesc?: string; fullDesc?: string; shortDescription?: string; description?: string }) => string;
   getCategoryName: (category: string | { slug?: string; name: string }) => string;
   getCategoryTagline: (category: { slug?: string; tagline?: string }) => string;
 }
@@ -66,13 +66,14 @@ export const LanguageProvider: React.FC<{ children: React.ReactNode }> = ({ chil
   );
 
   const getProductDesc = useCallback(
-    (product: { id?: string; slug?: string; shortDescription?: string; description?: string }): string => {
-      if (!isHindi) return product.shortDescription || product.description || '';
+    (product: { id?: string; slug?: string; shortDesc?: string; fullDesc?: string; shortDescription?: string; description?: string }): string => {
+      const englishDesc = product.shortDesc || product.shortDescription || product.description || product.fullDesc || '';
+      if (!isHindi) return englishDesc;
       const key = (product.slug || product.id || '').toLowerCase();
       if (PRODUCT_HINDI_NAMES[key]) {
         return PRODUCT_HINDI_NAMES[key].shortDescHi;
       }
-      return product.shortDescription || product.description || '';
+      return englishDesc;
     },
     [isHindi]
   );

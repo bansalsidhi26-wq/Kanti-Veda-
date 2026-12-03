@@ -13,8 +13,8 @@ import {
   isCurrentUserFirebaseAdmin,
 } from './firebaseService';
 
-const PRODUCTS_STORAGE_KEY = 'kanti_veda_admin_products_v5';
-const CATEGORIES_STORAGE_KEY = 'kanti_veda_admin_categories_v5';
+const PRODUCTS_STORAGE_KEY = 'kanti_veda_admin_products_v6';
+const CATEGORIES_STORAGE_KEY = 'kanti_veda_admin_categories_v6';
 const BLOG_STORAGE_KEY = 'kanti_veda_admin_blog_v1';
 const INQUIRIES_STORAGE_KEY = 'kanti_veda_inquiries_v2';
 const ADMIN_TOKEN_KEY = 'kanti_veda_admin_token_v2';
@@ -84,9 +84,11 @@ export function clearAdminSession(): void {
 // ----------------------------------------------------------------
 export function getStoredProducts(): Product[] {
   try {
-    // Clean legacy v4 cache so old dummy products never resurface
+    // Clean legacy v4/v5 cache so updated Sheet2 catalog loads immediately
     localStorage.removeItem('kanti_veda_admin_products_v4');
     localStorage.removeItem('kanti_veda_admin_categories_v4');
+    localStorage.removeItem('kanti_veda_admin_products_v5');
+    localStorage.removeItem('kanti_veda_admin_categories_v5');
     const raw = localStorage.getItem(PRODUCTS_STORAGE_KEY);
     if (raw) {
       const parsed = JSON.parse(raw);
@@ -142,11 +144,15 @@ export async function apiSaveProduct(productData: Partial<Product>, isNew = fals
   const method = isNew ? 'POST' : 'PUT';
 
   const normalizedMrp = Math.max(1, Math.round(Number(productData.mrp ?? productData.price ?? 399)));
+  const rawPrice = productData.price !== undefined ? Number(productData.price) : NaN;
+  const hasExplicitPrice = Number.isFinite(rawPrice) && rawPrice > 0 && rawPrice <= normalizedMrp;
   const normalizedDiscount =
     productData.discountPercentage !== undefined && Number.isFinite(Number(productData.discountPercentage))
       ? Math.max(0, Math.min(100, Number(productData.discountPercentage)))
-      : getEffectiveDiscountPercentage(normalizedMrp, Number(productData.price ?? normalizedMrp), 15);
-  const normalizedPrice = calculateFinalPrice(normalizedMrp, normalizedDiscount);
+      : getEffectiveDiscountPercentage(normalizedMrp, hasExplicitPrice ? Math.round(rawPrice) : normalizedMrp, 15);
+  const normalizedPrice = hasExplicitPrice
+    ? Math.round(rawPrice)
+    : calculateFinalPrice(normalizedMrp, normalizedDiscount);
 
   const payload: Partial<Product> = {
     ...productData,

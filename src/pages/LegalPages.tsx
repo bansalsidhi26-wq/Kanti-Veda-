@@ -183,7 +183,7 @@ export const LegalPage: React.FC<LegalPageProps> = ({ type }) => {
           <div className="space-y-5">
             <h3 className="text-sm font-serif font-bold text-[#1F1F1F]">1. Shipping Coverage & Rates</h3>
             <p className="text-[#5C6E5A]">
-              We ship to serviceable pincodes across India. All orders with an eligible product subtotal <strong>of ₹999 or more</strong> qualify for Free Shipping. For orders below ₹999, shipping charges will be confirmed by our team on WhatsApp (+91 98965656400). Please note: <strong>No Cash on Delivery (No COD)</strong> is accepted; all orders and payment arrangements are confirmed directly with our team on WhatsApp.
+              We ship to serviceable pincodes across India. All orders with an eligible product subtotal <strong>of ₹999 or more</strong> qualify for Free Shipping. For orders below ₹999, shipping charges will be confirmed by our team on WhatsApp (+91 9896565400). Please note: <strong>No Cash on Delivery (No COD)</strong> is accepted; all orders and payment arrangements are confirmed directly with our team on WhatsApp.
             </p>
 
             <h3 className="text-sm font-serif font-bold text-[#1F1F1F]">2. Dispatch Timelines</h3>

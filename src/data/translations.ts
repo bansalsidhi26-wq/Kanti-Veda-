@@ -69,8 +69,8 @@ export const TRANSLATIONS: Record<string, { en: string; hi: string }> = {
   'cta.standardShipping': { en: '₹60 (Standard Delivery)', hi: '₹60 (मानक डिलीवरी शुल्क)' },
   'cta.noCod': { en: 'NO CASH ON DELIVERY (NO COD)', hi: 'कैश ऑन डिलीवरी उपलब्ध नहीं (NO COD)' },
   'cta.noCodDesc': {
-    en: 'Orders are placed exclusively via WhatsApp (+91 98965656400). Payment arrangements and delivery timeline are confirmed directly with our team.',
-    hi: 'सभी ऑर्डर केवल व्हाट्सएप (+91 98965656400) द्वारा बुक किए जाते हैं। भुगतान व डिलीवरी की पुष्टि हमारी टीम द्वारा व्हाट्सएप पर सीधे की जाती है।'
+    en: 'Orders are placed exclusively via WhatsApp (+91 9896565400). Payment arrangements and delivery timeline are confirmed directly with our team.',
+    hi: 'सभी ऑर्डर केवल व्हाट्सएप (+91 9896565400) द्वारा बुक किए जाते हैं। भुगतान व डिलीवरी की पुष्टि हमारी टीम द्वारा व्हाट्सएप पर सीधे की जाती है।'
   },
 
   // Homepage Specific
@@ -85,7 +85,7 @@ export const TRANSLATIONS: Record<string, { en: string; hi: string }> = {
   'home.trust1Title': { en: 'Vaidya Guided Formulations', hi: 'वैद्य व डॉक्टर द्वारा निर्देशित' },
   'home.trust1Desc': { en: 'Formulated following classical Ayurvedic Samhitas with precision and care.', hi: 'शास्त्रीय संहिताओं के नियमानुसार शुद्धता व प्रामाणिकता से तैयार।' },
   'home.trust2Title': { en: 'Direct WhatsApp Ordering', hi: 'व्हाट्सएप द्वारा सीधा ऑर्डर' },
-  'home.trust2Desc': { en: 'Instant communication with customer support on +91 98965656400.', hi: '+91 98965656400 पर हमारी टीम से सीधा संवाद व त्वरित सहायता।' },
+  'home.trust2Desc': { en: 'Instant communication with customer support on +91 9896565400.', hi: '+91 9896565400 पर हमारी टीम से सीधा संवाद व त्वरित सहायता।' },
   'home.trust3Title': { en: 'Pan-India Delivery', hi: 'संपूर्ण भारत में डिलीवरी' },
   'home.trust3Desc': { en: 'Carefully packaged and delivered to serviceable pincodes across India.', hi: 'सुरक्षित पैकेजिंग के साथ भारत के सभी सेवेबल पिन कोड्स पर 3-7 दिनों में डिलीवरी।' },
   'home.trust4Title': { en: 'Pure Botanical Botanicals', hi: 'शुद्ध वनौषधि घटक' },
@@ -160,8 +160,8 @@ export const TRANSLATIONS: Record<string, { en: string; hi: string }> = {
   // Checkout Page
   'checkout.heading': { en: 'WhatsApp Checkout', hi: 'व्हाट्सएप चेकआउट' },
   'checkout.subheading': {
-    en: 'Official WhatsApp Channel: +91 98965656400 • No online payment gateway required.',
-    hi: 'आधिकारिक व्हाट्सएप नंबर: +91 98965656400 • किसी ऑनलाइन पेमेंट गेटवे की आवश्यकता नहीं।'
+    en: 'Official WhatsApp Channel: +91 9896565400 • No online payment gateway required.',
+    hi: 'आधिकारिक व्हाट्सएप नंबर: +91 9896565400 • किसी ऑनलाइन पेमेंट गेटवे की आवश्यकता नहीं।'
   },
   'checkout.step1Title': { en: 'Customer Contact Information', hi: '1. ग्राहक संपर्क जानकारी' },
   'checkout.fullNameLabel': { en: 'Full Name', hi: 'पूरा नाम' },
@@ -199,8 +199,8 @@ export const TRANSLATIONS: Record<string, { en: string; hi: string }> = {
     hi: 'व्हाट्सएप चैट में "Send" बटन दबाने के बाद ही आपका ऑर्डर हमारी टीम को प्राप्त होगा।'
   },
   'checkout.postStep2': {
-    en: 'Our Ayurvedic team at +91 98965656400 will review your products and confirm dispatch timeline.',
-    hi: 'हमारी टीम +91 98965656400 पर आपके ऑर्डर की समीक्षा करेगी और सीधे डिलीवरी समय की पुष्टि करेगी।'
+    en: 'Our Ayurvedic team at +91 9896565400 will review your products and confirm dispatch timeline.',
+    hi: 'हमारी टीम +91 9896565400 पर आपके ऑर्डर की समीक्षा करेगी और सीधे डिलीवरी समय की पुष्टि करेगी।'
   },
   'checkout.postStep3': {
     en: 'No online payment gateway: Payment arrangements and delivery details are confirmed with you directly on chat.',

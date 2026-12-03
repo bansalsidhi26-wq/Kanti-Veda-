@@ -6,12 +6,12 @@
   --theme-bg-main: #FFFFFF;
   --theme-bg-secondary: #F7FEF0;
   --theme-text-main: #1F1F1F;
-  --theme-text-muted: #5C6E5A;
-  --theme-heading: #293B27;
+  --theme-text-muted: #556857;
+  --theme-heading: #24452D;
   --theme-card: #FFFFFF;
   --theme-card-subtle: #FAFDF7;
-  --theme-border: #E2EBDC;
-  --theme-border-strong: #C2D4BA;
+  --theme-border: #DFEBDA;
+  --theme-border-strong: #BDD3B7;
   --theme-primary: #87E64C;
   --theme-primary-text: #1F1F1F;
 }
@@ -34,12 +34,12 @@ html.dark {
   --color-brand-primary: #87E64C;
   --color-brand-cream: #F7FEF0;
   --color-brand-dark: #1F1F1F;
-  --color-brand-forest: #293B27;
-  --color-brand-forest-light: #374E34;
-  --color-brand-forest-dark: #1C281B;
+  --color-brand-forest: #24452D;
+  --color-brand-forest-light: #315A3C;
+  --color-brand-forest-dark: #193220;
   --color-brand-surface: #FFFFFF;
-  --color-brand-muted: #5C6E5A;
-  --color-brand-border: #E2EBDC;
+  --color-brand-muted: #556857;
+  --color-brand-border: #DFEBDA;
 
   /* Font Pairing: Playfair Display (Headings & Product Names) + Lato (Body, Nav & CTAs) */
   --font-serif: "Playfair Display", Georgia, "Times New Roman", serif;
@@ -113,16 +113,18 @@ html.dark {
   h1 {
     font-family: var(--font-serif);
     font-weight: 700;
-    line-height: 1.15;
+    line-height: 1.12;
     letter-spacing: -0.02em;
+    text-wrap: balance;
   }
 
   /* H2: Major section headings – bold (700) with proper spacing */
   h2 {
     font-family: var(--font-serif);
     font-weight: 700;
-    line-height: 1.25;
+    line-height: 1.22;
     letter-spacing: -0.015em;
+    text-wrap: balance;
   }
 
   /* H3: Subsection headings and product category titles – bold (700) */
@@ -224,6 +226,15 @@ html.dark {
   select {
     cursor: pointer;
   }
+
+  button:focus-visible,
+  a:focus-visible,
+  input:focus-visible,
+  select:focus-visible,
+  textarea:focus-visible {
+    outline: 2px solid #87E64C;
+    outline-offset: 2px;
+  }
 }
 /* Custom scrollbar styling */
 ::-webkit-scrollbar {
@@ -234,11 +245,11 @@ html.dark {
   background: #F7FEF0;
 }
 ::-webkit-scrollbar-thumb {
-  background: #C2D4BA;
+  background: #BDD3B7;
   border-radius: 4px;
 }
 ::-webkit-scrollbar-thumb:hover {
-  background: #293B27;
+  background: #24452D;
 }
 
 html.dark ::-webkit-scrollbar-track {

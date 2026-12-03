@@ -144,7 +144,7 @@ export const AboutUsPage: React.FC = () => {
             {isHindi ? 'कांतिवेदा आयुर्वेद से संपर्क करें' : 'Connect with Kantiveda Ayurved'}
           </h3>
           <p className="text-xs text-[#5C6E5A] dark:text-[#A0AFA0] mt-1">
-            {isHindi ? 'ग्राहक सेवा: +91 98965656400 · ईमेल: kantiveda02@gmail.com' : 'Customer Care: +91 98965656400 · Email: kantiveda02@gmail.com'}
+            {isHindi ? 'ग्राहक सेवा: +91 9896565400 · ईमेल: kantiveda02@gmail.com' : 'Customer Care: +91 9896565400 · Email: kantiveda02@gmail.com'}
           </p>
         </div>
         <button

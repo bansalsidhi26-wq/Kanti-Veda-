@@ -1,8 +1,8 @@
 import { Product, CartItem } from '../data/types';
 
-export const WHATSAPP_NUMBER = '9198965656400';
-export const WHATSAPP_PHONE_DISPLAY = '+91 98965656400';
-export const WHATSAPP_LINK_BASE = 'https://wa.me/9198965656400';
+export const WHATSAPP_NUMBER = '919896565400';
+export const WHATSAPP_PHONE_DISPLAY = '+91 9896565400';
+export const WHATSAPP_LINK_BASE = 'https://wa.me/919896565400';
 export const FREE_SHIPPING_THRESHOLD = 999;
 export const STANDARD_SHIPPING_FEE = 60;
 
@@ -101,7 +101,7 @@ export function buildSingleProductWhatsAppMessage(
         '',
       ] : []),
       '--------------------------------',
-      '✅ *ऑर्डर माध्यम:* केवल आधिकारिक व्हाट्सएप (+91 98965656400)',
+      '✅ *ऑर्डर माध्यम:* केवल आधिकारिक व्हाट्सएप (+91 9896565400)',
       'ℹ️ *सूचना:* कैश ऑन डिलीवरी (COD) उपलब्ध नहीं है। भुगतान एवं डिलीवरी का समन्वय सीधे हमारी टीम द्वारा किया जाता है।',
       '🙏 कृपया मेरे ऑर्डर की पुष्टि करें और भुगतान विवरण साझा करें।',
     ];
@@ -138,7 +138,7 @@ export function buildSingleProductWhatsAppMessage(
       '',
     ] : []),
     '--------------------------------',
-    '✅ *Order Channel:* WhatsApp Only (+91 98965656400)',
+    '✅ *Order Channel:* WhatsApp Only (+91 9896565400)',
     'ℹ️ *Notice:* No Cash on Delivery. Payment & dispatch arrangements are confirmed directly with our team.',
     '🙏 Please confirm my order and share payment instructions.',
   ];
@@ -225,7 +225,7 @@ export function buildCartWhatsAppMessage(
         '',
       ] : []),
       '--------------------------------',
-      '✅ *ऑर्डर माध्यम:* केवल आधिकारिक व्हाट्सएप (+91 98965656400)',
+      '✅ *ऑर्डर माध्यम:* केवल आधिकारिक व्हाट्सएप (+91 9896565400)',
       'ℹ️ *सूचना:* कैश ऑन डिलीवरी (COD) उपलब्ध नहीं है। भुगतान एवं डिलीवरी का समन्वय सीधे हमारी टीम द्वारा किया जाता है।',
       '🙏 कृपया मेरे ऑर्डर की पुष्टि करें और भुगतान विवरण साझा करें।',
     ];
@@ -262,7 +262,7 @@ export function buildCartWhatsAppMessage(
       '',
     ] : []),
     '--------------------------------',
-    '✅ *Order Channel:* WhatsApp Only (+91 98965656400)',
+    '✅ *Order Channel:* WhatsApp Only (+91 9896565400)',
     'ℹ️ *Notice:* No Cash on Delivery. Payment & dispatch arrangements are confirmed directly with our team.',
     '🙏 Please confirm my order and share payment instructions.',
   ];

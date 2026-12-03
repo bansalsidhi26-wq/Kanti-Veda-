@@ -1,5 +1,6 @@
 import type { Product, Category, BlogArticle, ProductFaq } from './types.ts';
 import { calculateFinalPrice } from '../utils/pricing.ts';
+import { SHEET2_CATEGORIES, SHEET2_PRODUCTS } from './sheet2Products.ts';
 
 export const BRAND_INFO = {
   name: 'Kanti Veda',
@@ -7,10 +8,10 @@ export const BRAND_INFO = {
   tagline: 'Ayurveda ka anmol khazana',
   taglineHi: 'Ayurveda ka anmol khazana',
   vision: 'Taking Ayurveda to Every Home',
-  customerCare: '+91 98965656400',
-  customerCareTel: '+9198965656400',
-  whatsappNumber: '9198965656400',
-  whatsappLink: 'https://wa.me/9198965656400',
+  customerCare: '+91 9896565400',
+  customerCareTel: '+919896565400',
+  whatsappNumber: '919896565400',
+  whatsappLink: 'https://wa.me/919896565400',
   instagramHandle: '@kanti_veda_official',
   instagramUrl: 'https://www.instagram.com/kanti_veda_official/',
   email: 'kantiveda02@gmail.com',
@@ -91,6 +92,7 @@ export const CATEGORIES: Category[] = [
     icon: 'CircleDot',
     productCount: 7,
   },
+  ...SHEET2_CATEGORIES,
 ];
 
 export const PRODUCTS: Product[] = [
@@ -977,7 +979,8 @@ export const PRODUCTS: Product[] = [
     bestseller: true,
     accentColor: '#87E64C',
     illustrationType: 'tablet-bottle'
-  }
+  },
+  ...SHEET2_PRODUCTS,
 ];
 
 export const BLOG_ARTICLES: BlogArticle[] = [
@@ -1120,19 +1123,19 @@ export const GENERAL_FAQS: { category: string; items: ProductFaq[] }[] = [
     items: [
       {
         question: 'How can I place an order?',
-        answer: 'All orders are placed exclusively via WhatsApp. Browse our catalog, select your desired formulations, and click "Order on WhatsApp" (or "Order via WhatsApp" from your Shopping Bag). This opens WhatsApp (+91 98965656400) with a pre-filled order breakdown, where our team will confirm your order details and delivery address.'
+        answer: 'All orders are placed exclusively via WhatsApp. Browse our catalog, select your desired formulations, and click "Order on WhatsApp" (or "Order via WhatsApp" from your Shopping Bag). This opens WhatsApp (+91 9896565400) with a pre-filled order breakdown, where our team will confirm your order details and delivery address.'
       },
       {
         question: 'How can I check my order status?',
-        answer: 'Our customer support team provides real-time updates directly on WhatsApp (+91 98965656400) once your order is confirmed and dispatched with a courier tracking AWB number.'
+        answer: 'Our customer support team provides real-time updates directly on WhatsApp (+91 9896565400) once your order is confirmed and dispatched with a courier tracking AWB number.'
       },
       {
         question: 'What payment methods are available? Is Cash on Delivery (COD) supported?',
-        answer: 'No Cash on Delivery (No COD) is accepted. Orders are placed directly via WhatsApp (+91 98965656400), where customers confirm verified payment arrangements directly with the Kanti Veda team prior to dispatch.'
+        answer: 'No Cash on Delivery (No COD) is accepted. Orders are placed directly via WhatsApp (+91 9896565400), where customers confirm verified payment arrangements directly with the Kanti Veda team prior to dispatch.'
       },
       {
         question: 'Can I modify or cancel my order after placing it?',
-        answer: 'Yes. You can request order cancellation or modification before the order has been dispatched from our facility. Please reach out promptly to our customer care team via phone (+91 98965656400) or WhatsApp with your Order ID.'
+        answer: 'Yes. You can request order cancellation or modification before the order has been dispatched from our facility. Please reach out promptly to our customer care team via phone (+91 9896565400) or WhatsApp with your Order ID.'
       }
     ]
   },
@@ -1153,7 +1156,7 @@ export const GENERAL_FAQS: { category: string; items: ProductFaq[] }[] = [
       },
       {
         question: 'What should I do if my order is delayed?',
-        answer: 'If your shipment is delayed beyond the estimated delivery window, please contact our Customer Care team at +91 98965656400 or via WhatsApp. Our team will coordinate directly with the courier logistics partner to expedite delivery.'
+        answer: 'If your shipment is delayed beyond the estimated delivery window, please contact our Customer Care team at +91 9896565400 or via WhatsApp. Our team will coordinate directly with the courier logistics partner to expedite delivery.'
       }
     ]
   },
@@ -1166,11 +1169,11 @@ export const GENERAL_FAQS: { category: string; items: ProductFaq[] }[] = [
       },
       {
         question: 'What should I do if I receive a damaged product?',
-        answer: 'If your package arrives damaged or tampered with, please take clear photographs or a short video of the package and item, and send them to kantiveda02@gmail.com or WhatsApp (+91 98965656400) along with your Order ID. We will promptly process a replacement or refund.'
+        answer: 'If your package arrives damaged or tampered with, please take clear photographs or a short video of the package and item, and send them to kantiveda02@gmail.com or WhatsApp (+91 9896565400) along with your Order ID. We will promptly process a replacement or refund.'
       },
       {
         question: 'How can I contact the Kanti Veda team?',
-        answer: 'You can reach our dedicated customer care team via Phone at +91 98965656400, WhatsApp at +91 98965656400, Email at kantiveda02@gmail.com, or through our website’s Contact Us form. We are available Monday to Saturday, 9:00 AM to 6:00 PM IST.'
+        answer: 'You can reach our dedicated customer care team via Phone at +91 9896565400, WhatsApp at +91 9896565400, Email at kantiveda02@gmail.com, or through our website’s Contact Us form. We are available Monday to Saturday, 9:00 AM to 6:00 PM IST.'
       }
     ]
   }

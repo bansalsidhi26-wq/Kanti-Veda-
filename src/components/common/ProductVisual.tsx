@@ -68,6 +68,12 @@ export const ProductVisual: React.FC<ProductVisualProps> = ({
         </div>
       ) : (
         <div className="relative z-10 flex flex-col items-center justify-center max-w-[85%] max-h-[85%] transition-transform duration-300 group-hover:scale-105">
+        {(() => {
+          const shortTitle = productName.length > 16 ? `${productName.slice(0, 15).trim()}…` : productName;
+          const upperTitle = shortTitle.toUpperCase();
+          const upperCat = category.toUpperCase();
+          return (
+            <>
         {type === 'tablet-bottle' && (
           <svg className="w-32 h-44 drop-shadow-md" viewBox="0 0 140 190" fill="none" xmlns="http://www.w3.org/2000/svg">
             {/* Bottle Body */}
@@ -86,21 +92,21 @@ export const ProductVisual: React.FC<ProductVisualProps> = ({
             <rect x="33" y="65" width="74" height="98" rx="6" fill="#F7FEF0" />
             <rect x="36" y="68" width="68" height="92" rx="4" stroke="#293B27" strokeWidth="1" strokeDasharray="2 2" fill="none" opacity="0.4" />
             
-            {/* Brand Logo & Sanskrit Inscription */}
+            {/* Brand Logo */}
             <circle cx="70" cy="85" r="10" fill="#293B27" />
             <path d="M70 78 L73 85 L70 92 L67 85 Z" fill="#87E64C" />
             <text x="70" y="106" fill="#293B27" fontSize="8" fontWeight="bold" fontFamily="serif" textAnchor="middle">
               KANTI VEDA
             </text>
-            <text x="70" y="117" fill="#5C6E5A" fontSize="6" fontWeight="bold" textAnchor="middle">
+            <text x="70" y="117" fill="#5C6E5A" fontSize="5.8" fontWeight="bold" textAnchor="middle">
               AYURVED
             </text>
             <line x1="42" y1="122" x2="98" y2="122" stroke="#87E64C" strokeWidth="1.5" />
-            <text x="70" y="133" fill="#1F1F1F" fontSize="7" fontWeight="bold" textAnchor="middle">
-              {productName.includes('Madhumeh') ? 'MADHUMEH' : 'AYURVEDIC'}
+            <text x="70" y="133" fill="#1F1F1F" fontSize="5.8" fontWeight="bold" textAnchor="middle">
+              {upperTitle}
             </text>
-            <text x="70" y="143" fill="#5C6E5A" fontSize="6" textAnchor="middle">
-              60 TABLETS
+            <text x="70" y="143" fill="#5C6E5A" fontSize="5.5" textAnchor="middle">
+              {upperCat}
             </text>
             <rect x="52" y="148" width="36" height="5" rx="2.5" fill="#87E64C" />
           </svg>
@@ -125,15 +131,15 @@ export const ProductVisual: React.FC<ProductVisualProps> = ({
             <text x="70" y="112" fill="#293B27" fontSize="7.5" fontWeight="bold" fontFamily="serif" textAnchor="middle">
               KANTI VEDA
             </text>
-            <text x="70" y="122" fill="#784A1C" fontSize="6.5" fontWeight="semibold" textAnchor="middle">
-              SANDHI TAILA
+            <text x="70" y="122" fill="#784A1C" fontSize="5.5" fontWeight="semibold" textAnchor="middle">
+              {upperTitle}
             </text>
             <line x1="45" y1="128" x2="95" y2="128" stroke="#87E64C" strokeWidth="1.2" />
-            <text x="70" y="138" fill="#5C6E5A" fontSize="5.5" textAnchor="middle">
-              100 ML · PURE OIL
+            <text x="70" y="139" fill="#5C6E5A" fontSize="5.5" textAnchor="middle">
+              {upperCat}
             </text>
-            <text x="70" y="148" fill="#1F1F1F" fontSize="5" textAnchor="middle">
-              TAILA PAKA VIDHI
+            <text x="70" y="149" fill="#1F1F1F" fontSize="5" textAnchor="middle">
+              AYURVEDIC
             </text>
           </svg>
         )}
@@ -156,17 +162,17 @@ export const ProductVisual: React.FC<ProductVisualProps> = ({
             <line x1="46" y1="36" x2="94" y2="36" stroke="#1F1F1F" strokeWidth="1.2" />
 
             {/* Label */}
-            <rect x="42" y="105" width="56" height="52" rx="4" fill="#F7FEF0" />
-            <text x="70" y="122" fill="#293B27" fontSize="7" fontWeight="bold" fontFamily="serif" textAnchor="middle">
+            <rect x="38" y="105" width="64" height="52" rx="4" fill="#F7FEF0" />
+            <text x="70" y="120" fill="#293B27" fontSize="7" fontWeight="bold" fontFamily="serif" textAnchor="middle">
               KANTI VEDA
             </text>
-            <text x="70" y="132" fill="#1F1F1F" fontSize="6" fontWeight="bold" textAnchor="middle">
-              KWATH / KASHAYA
+            <text x="70" y="131" fill="#1F1F1F" fontSize="5.4" fontWeight="bold" textAnchor="middle">
+              {upperTitle}
             </text>
-            <text x="70" y="142" fill="#5C6E5A" fontSize="5.5" textAnchor="middle">
-              200 ML
+            <text x="70" y="141" fill="#5C6E5A" fontSize="5.2" textAnchor="middle">
+              {upperCat}
             </text>
-            <circle cx="70" cy="150" r="3" fill="#87E64C" />
+            <circle cx="70" cy="149" r="3" fill="#87E64C" />
           </svg>
         )}
 
@@ -185,15 +191,15 @@ export const ProductVisual: React.FC<ProductVisualProps> = ({
             <text x="70" y="98" fill="#293B27" fontSize="8" fontWeight="bold" fontFamily="serif" textAnchor="middle">
               KANTI VEDA
             </text>
-            <text x="70" y="110" fill="#1F1F1F" fontSize="7" fontWeight="bold" textAnchor="middle">
-              PAACHAN CHURNA
+            <text x="70" y="111" fill="#1F1F1F" fontSize="5.8" fontWeight="bold" textAnchor="middle">
+              {upperTitle}
             </text>
-            <line x1="38" y1="116" x2="102" y2="116" stroke="#87E64C" strokeWidth="1.5" />
-            <text x="70" y="128" fill="#5C6E5A" fontSize="6" textAnchor="middle">
-              TRIPHALA & AJWAIN
+            <line x1="38" y1="118" x2="102" y2="118" stroke="#87E64C" strokeWidth="1.5" />
+            <text x="70" y="130" fill="#5C6E5A" fontSize="5.8" textAnchor="middle">
+              {upperCat}
             </text>
-            <text x="70" y="138" fill="#293B27" fontSize="5.5" fontWeight="semibold" textAnchor="middle">
-              NET WT. 100 G
+            <text x="70" y="141" fill="#293B27" fontSize="5.2" fontWeight="semibold" textAnchor="middle">
+              AYURVEDIC
             </text>
           </svg>
         )}
@@ -204,7 +210,7 @@ export const ProductVisual: React.FC<ProductVisualProps> = ({
             <rect x="26" y="50" width="88" height="126" rx="16" fill="#1C281B" />
             <rect x="29" y="53" width="82" height="120" rx="13" fill="#243323" />
             
-            {/* Cap with Metallic Gold/Green Rim */}
+            {/* Cap */}
             <rect x="42" y="24" width="56" height="28" rx="5" fill="#87E64C" />
             <line x1="42" y1="34" x2="98" y2="34" stroke="#1F1F1F" strokeWidth="1" strokeOpacity="0.3" />
 
@@ -215,15 +221,15 @@ export const ProductVisual: React.FC<ProductVisualProps> = ({
             <text x="70" y="108" fill="#293B27" fontSize="7.5" fontWeight="bold" fontFamily="serif" textAnchor="middle">
               KANTI VEDA
             </text>
-            <text x="70" y="119" fill="#1F1F1F" fontSize="6.5" fontWeight="bold" textAnchor="middle">
-              URJA RASAYAN
+            <text x="70" y="119" fill="#1F1F1F" fontSize="5.6" fontWeight="bold" textAnchor="middle">
+              {upperTitle}
             </text>
             <line x1="42" y1="125" x2="98" y2="125" stroke="#87E64C" strokeWidth="1.5" />
-            <text x="70" y="135" fill="#5C6E5A" fontSize="6" textAnchor="middle">
-              SHILAJIT & ASHWAGANDHA
+            <text x="70" y="136" fill="#5C6E5A" fontSize="5.5" textAnchor="middle">
+              {upperCat}
             </text>
-            <text x="70" y="146" fill="#293B27" fontSize="5.5" textAnchor="middle">
-              60 VEG CAPS
+            <text x="70" y="146" fill="#293B27" fontSize="5.2" textAnchor="middle">
+              AYURVEDIC
             </text>
           </svg>
         )}
@@ -233,7 +239,7 @@ export const ProductVisual: React.FC<ProductVisualProps> = ({
             {/* Round Jar */}
             <rect x="18" y="70" width="104" height="96" rx="16" fill="#293B27" />
             <rect x="22" y="73" width="96" height="90" rx="13" fill="#354D33" />
-            {/* Wide wooden style or green lid */}
+            {/* Lid */}
             <rect x="14" y="52" width="112" height="20" rx="6" fill="#87E64C" />
             
             {/* Label */}
@@ -241,18 +247,21 @@ export const ProductVisual: React.FC<ProductVisualProps> = ({
             <text x="70" y="104" fill="#293B27" fontSize="8" fontWeight="bold" fontFamily="serif" textAnchor="middle">
               KANTI VEDA
             </text>
-            <text x="70" y="116" fill="#1F1F1F" fontSize="6.5" fontWeight="bold" textAnchor="middle">
-              KANTI SNAN LEPA
+            <text x="70" y="116" fill="#1F1F1F" fontSize="5.8" fontWeight="bold" textAnchor="middle">
+              {upperTitle}
             </text>
             <line x1="38" y1="122" x2="102" y2="122" stroke="#87E64C" strokeWidth="1.5" />
-            <text x="70" y="132" fill="#5C6E5A" fontSize="5.5" textAnchor="middle">
-              SANDALWOOD & MANJISTHA
+            <text x="70" y="133" fill="#5C6E5A" fontSize="5.5" textAnchor="middle">
+              {upperCat}
             </text>
-            <text x="70" y="142" fill="#293B27" fontSize="5.5" textAnchor="middle">
-              100 G UBTAN
+            <text x="70" y="143" fill="#293B27" fontSize="5.2" textAnchor="middle">
+              AYURVEDIC
             </text>
           </svg>
         )}
+            </>
+          );
+        })()}
         </div>
       )}
 

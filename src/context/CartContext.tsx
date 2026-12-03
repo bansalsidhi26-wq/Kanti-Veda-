@@ -5,11 +5,14 @@ import { useCatalog } from './CatalogContext';
 
 interface CartContextType {
   items: CartItem[];
-  addToCart: (product: Product, quantity?: number) => void;
+  addToCart: (product: Product, quantity?: number, openDrawer?: boolean) => void;
   removeFromCart: (productId: string) => void;
   updateQuantity: (productId: string, quantity: number) => void;
   clearCart: () => void;
   totalItemsCount: number;
+  originalSubtotal: number;
+  productSavings: number;
+  totalSavings: number;
   subtotal: number;
   discount: number;
   shippingFee: number;
@@ -103,7 +106,7 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
     }
   }, [appliedCoupon]);
 
-  const addToCart = (product: Product, quantity = 1) => {
+  const addToCart = (product: Product, quantity = 1, openDrawer = true) => {
     setItems((prev) => {
       const existing = prev.find((item) => item.product.id === product.id);
       if (existing) {
@@ -115,7 +118,9 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
       }
       return [...prev, { product, quantity }];
     });
-    setIsCartDrawerOpen(true);
+    if (openDrawer) {
+      setIsCartDrawerOpen(true);
+    }
   };
 
   const removeFromCart = (productId: string) => {
@@ -141,6 +146,15 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const totalItemsCount = items.reduce((sum, item) => sum + item.quantity, 0);
 
+  const originalSubtotal = Math.round(
+    items.reduce((sum, item) => {
+      const itemPrice = Math.round(item.product.price);
+      const itemMrp = Math.round(item.product.mrp || itemPrice);
+      return sum + Math.max(itemMrp, itemPrice) * item.quantity;
+    }, 0)
+  );
+
+  // Use exact discounted selling price directly (never apply 15% discount a second time)
   const subtotal = Math.round(
     items.reduce(
       (sum, item) => sum + Math.round(item.product.price) * item.quantity,
@@ -148,10 +162,14 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
     )
   );
 
+  const productSavings = Math.max(0, originalSubtotal - subtotal);
+
   let discount = 0;
   if (appliedCoupon === 'AYURVED10' && subtotal > 0) {
     discount = Math.round(subtotal * 0.1); // 10% genuine welcome coupon
   }
+
+  const totalSavings = productSavings + discount;
 
   // Shipping rule: subtotal >= 999 is Free Shipping; < 999 is standard ₹60
   const isFreeShipping = (subtotal - discount) >= 999;
@@ -183,6 +201,9 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
         updateQuantity,
         clearCart,
         totalItemsCount,
+        originalSubtotal,
+        productSavings,
+        totalSavings,
         subtotal,
         discount,
         shippingFee,

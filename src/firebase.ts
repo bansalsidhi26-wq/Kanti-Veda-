@@ -1,4 +1,4 @@
-import { initializeApp } from 'firebase/app';
+import { initializeApp, getApps, getApp } from 'firebase/app';
 import { getAnalytics, isSupported, type Analytics } from 'firebase/analytics';
 import {
   getAuth,
@@ -23,11 +23,18 @@ const firebaseConfig = {
   measurementId: 'G-L7X4VS8SQS',
 };
 
-export const app = initializeApp(firebaseConfig);
+export const app = getApps().length > 0 ? getApp() : initializeApp(firebaseConfig);
 
 function createFirestoreDb() {
+  if (typeof window === 'undefined') {
+    return getFirestore(app);
+  }
   try {
-    return initializeFirestore(app, { experimentalForceLongPolling: true });
+    return initializeFirestore(app, {
+      experimentalAutoDetectLongPolling: true,
+      experimentalLongPollingOptions: { timeoutSeconds: 10 },
+      ignoreUndefinedProperties: true,
+    });
   } catch {
     return getFirestore(app);
   }
@@ -135,15 +142,37 @@ export async function sendFirebasePasswordReset(email: string) {
 }
 
 async function testConnection() {
+  if (typeof window === 'undefined') return;
+  if (typeof navigator !== 'undefined' && navigator.onLine === false) return;
+
   try {
     await getDocFromServer(doc(db, 'test', 'connection'));
   } catch (error) {
     if (error instanceof Error && error.message.includes('the client is offline')) {
+      try {
+        const probe = await fetch(
+          `https://firestore.googleapis.com/v1/projects/${firebaseConfig.projectId}/databases/(default)/documents/test/connection?key=${firebaseConfig.apiKey}`,
+          { method: 'GET' }
+        );
+        // 200, 403 (rules), or 404 (doc missing) all confirm the Firestore project/database is reachable
+        if (probe.status === 200 || probe.status === 403 || probe.status === 404) {
+          console.warn(
+            'Firestore WebChannel stream timed out transiently, but Cloud Firestore backend is reachable.'
+          );
+          return;
+        }
+      } catch {
+        // Network itself is unreachable or blocked by browser/firewall
+      }
       console.error('Please check your Firebase configuration.');
     }
   }
 }
 
-testConnection();
+if (typeof window !== 'undefined') {
+  window.setTimeout(() => {
+    void testConnection();
+  }, 1200);
+}
 
 export { firebaseConfig };

@@ -97,7 +97,7 @@ function generateLocalGroundedResponse(userQuery: string): { text: string; links
   // 8. Shipping / Delivery / Payment / COD
   if (query.includes('ship') || query.includes('deliver') || query.includes('charge') || query.includes('cost') || query.includes('cod') || query.includes('pay') || query.includes('free delivery')) {
     return {
-      text: `Here are Kanti Veda's verified shipping and order terms:\n• **WhatsApp-Only Ordering:** Orders are placed exclusively through WhatsApp at +91 98965656400.\n• **No Cash on Delivery (No COD):** Cash on delivery is not accepted; payment details are confirmed directly with our team on WhatsApp.\n• **Free Shipping:** Orders of ₹999 or more qualify for Free Shipping.\n• For orders below ₹999, standard delivery charge is ₹60.`,
+      text: `Here are Kanti Veda's verified shipping and order terms:\n• **WhatsApp-Only Ordering:** Orders are placed exclusively through WhatsApp at +91 9896565400.\n• **No Cash on Delivery (No COD):** Cash on delivery is not accepted; payment details are confirmed directly with our team on WhatsApp.\n• **Free Shipping:** Orders of ₹999 or more qualify for Free Shipping.\n• For orders below ₹999, standard delivery charge is ₹60.`,
       links: [
         { label: 'Shipping Policy', path: '/shipping-policy' },
         { label: 'View Cart', path: '/cart' },
@@ -119,7 +119,7 @@ function generateLocalGroundedResponse(userQuery: string): { text: string; links
   // 10. Contact / Phone / WhatsApp / Email
   if (query.includes('contact') || query.includes('phone') || query.includes('call') || query.includes('whatsapp') || query.includes('email') || query.includes('support') || query.includes('number')) {
     return {
-      text: `You can reach the official Kanti Veda customer care team directly:\n• **Phone:** +91 98965656400 (tel:+9198965656400)\n• **WhatsApp:** +91 98965656400 (https://wa.me/9198965656400)\n• **Email:** kantiveda02@gmail.com\n• **Instagram:** @kanti_veda_official`,
+      text: `You can reach the official Kanti Veda customer care team directly:\n• **Phone:** +91 9896565400 (tel:+919896565400)\n• **WhatsApp:** +91 9896565400 (https://wa.me/919896565400)\n• **Email:** kantiveda02@gmail.com\n• **Instagram:** @kanti_veda_official`,
       links: [
         { label: 'Contact Us Page', path: '/contact' },
         { label: 'FAQ', path: '/faq' },
@@ -155,7 +155,7 @@ function generateLocalGroundedResponse(userQuery: string): { text: string; links
 
   // Default helpful response
   return {
-    text: `Namaste! Kanti Veda offers authentic Ayurvedic formulations guided by experienced Ayurveda Acharyas and B.A.M.S. doctors. You can ask me about:\n• Formulations for metabolic balance, joint care, digestion, or immunity.\n• Ordering exclusively via WhatsApp (+91 98965656400) and Free Shipping on orders of ₹999 or more (No COD).\n• Ingredients and traditional preparation methods.\n\nHow may I assist your Ayurvedic journey today?`,
+    text: `Namaste! Kanti Veda offers authentic Ayurvedic formulations guided by experienced Ayurveda Acharyas and B.A.M.S. doctors. You can ask me about:\n• Formulations for metabolic balance, joint care, digestion, or immunity.\n• Ordering exclusively via WhatsApp (+91 9896565400) and Free Shipping on orders of ₹999 or more (No COD).\n• Ingredients and traditional preparation methods.\n\nHow may I assist your Ayurvedic journey today?`,
     links: [
       { label: 'Browse Product Catalog', path: '/shop' },
       { label: 'Frequently Asked Questions', path: '/faq' },

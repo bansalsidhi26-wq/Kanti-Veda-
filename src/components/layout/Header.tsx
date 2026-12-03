@@ -201,11 +201,11 @@ export const Header: React.FC = () => {
             <a
               href={`tel:${BRAND_INFO.customerCareTel}`}
               className="group flex items-center gap-1.5 text-white/90 hover:text-[#87E64C] transition-colors focus:outline-none focus:ring-1 focus:ring-[#87E64C] rounded-sm cursor-pointer"
-              aria-label="Call Customer Care: +91 98965656400"
-              title="Call Customer Care: +91 98965656400"
+              aria-label="Call Customer Care: +91 9896565400"
+              title="Call Customer Care: +91 9896565400"
             >
               <Phone className="w-3 h-3 text-[#87E64C] shrink-0 group-hover:scale-120 transition-transform duration-200" />
-              <span className="font-medium">+91 98965656400</span>
+              <span className="font-medium">+91 9896565400</span>
             </a>
 
             <span className="text-white/30" aria-hidden="true">|</span>
@@ -216,11 +216,11 @@ export const Header: React.FC = () => {
               target="_blank"
               rel="noopener noreferrer"
               className="group flex items-center gap-1.5 text-white/90 hover:text-[#87E64C] transition-colors focus:outline-none focus:ring-1 focus:ring-[#87E64C] rounded-sm cursor-pointer"
-              aria-label="Chat on WhatsApp: +91 98965656400"
-              title="WhatsApp: +91 98965656400"
+              aria-label="Chat on WhatsApp: +91 9896565400"
+              title="WhatsApp: +91 9896565400"
             >
               <MessageCircle className="w-3 h-3 text-[#87E64C] shrink-0 group-hover:scale-120 transition-transform duration-200" />
-              <span className="font-medium">+91 98965656400</span>
+              <span className="font-medium">+91 9896565400</span>
             </a>
 
             <span className="text-white/30" aria-hidden="true">|</span>
@@ -989,7 +989,7 @@ export const Header: React.FC = () => {
                 rel="noopener noreferrer"
                 className="w-full py-2.5 px-4 rounded-xl bg-[#87E64C] text-[#1F1F1F] text-xs font-bold flex items-center justify-center gap-2"
               >
-                <span>WhatsApp Care: +91 98965656400</span>
+                <span>WhatsApp Care: +91 9896565400</span>
               </a>
             </div>
           </div>

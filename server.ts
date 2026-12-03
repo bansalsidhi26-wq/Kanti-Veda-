@@ -217,6 +217,7 @@ interface StoreDatabase {
   orders: any[];
   inquiries: any[];
   inventoryLogs: any[];
+  catalogSyncVersion?: string;
   siteContent: {
     heroTitle: string;
     heroSubtitle: string;
@@ -581,6 +582,45 @@ function loadDatabase(): StoreDatabase {
       if (!data.passwordResetRequests) data.passwordResetRequests = [];
       if (!data.activeSessions) data.activeSessions = [];
 
+      // One-time idempotent sync for Kanti Veda Sheet2 catalog & categories (prevents duplicates and respects future admin deletes)
+      const TARGET_CATALOG_SYNC_VERSION = 'sheet2-v1';
+      if (data.catalogSyncVersion !== TARGET_CATALOG_SYNC_VERSION) {
+        const normalizeName = (val: unknown) =>
+          String(val || '')
+            .toLowerCase()
+            .replace(/[^a-z0-9]/g, '');
+
+        const existingCatIds = new Set(data.categories.map((c: any) => c.id));
+        const existingCatSlugs = new Set(data.categories.map((c: any) => c.slug));
+        for (const cat of CATEGORIES) {
+          if (!existingCatIds.has(cat.id) && !existingCatSlugs.has(cat.slug)) {
+            data.categories.push(cat);
+            existingCatIds.add(cat.id);
+            existingCatSlugs.add(cat.slug);
+          }
+        }
+
+        const existingProdIds = new Set(data.products.map((p: any) => p.id));
+        const existingProdSlugs = new Set(data.products.map((p: any) => p.slug));
+        const existingProdNames = new Set(data.products.map((p: any) => normalizeName(p.name)));
+        for (const prod of PRODUCTS) {
+          const norm = normalizeName(prod.name);
+          if (!existingProdIds.has(prod.id) && !existingProdSlugs.has(prod.slug) && !existingProdNames.has(norm)) {
+            data.products.push(prod);
+            existingProdIds.add(prod.id);
+            existingProdSlugs.add(prod.slug);
+            existingProdNames.add(norm);
+          }
+        }
+
+        data.catalogSyncVersion = TARGET_CATALOG_SYNC_VERSION;
+        try {
+          fs.writeFileSync(DB_FILE, JSON.stringify(data, null, 2), 'utf-8');
+        } catch (syncWriteErr) {
+          console.error('Failed to persist synced Sheet2 catalog:', syncWriteErr);
+        }
+      }
+
       // Hydrate memory active sessions map once on initial startup
       if (!sessionsHydrated) {
         const now = Date.now();
@@ -613,6 +653,7 @@ function loadDatabase(): StoreDatabase {
     orders: INITIAL_ORDERS,
     inquiries: INITIAL_INQUIRIES,
     inventoryLogs: INITIAL_INVENTORY_LOGS,
+    catalogSyncVersion: 'sheet2-v1',
     siteContent: INITIAL_SITE_CONTENT,
   };
 
@@ -711,7 +752,7 @@ Brand Attributes:
 - Classical preparation methods: Taila Paka Vidhi, Kwath boiling, Bhavana wet trituration.
 
 Official Contact Details:
-- Customer Care & WhatsApp: +91 98965656400 (Phone link: tel:+9198965656400, WhatsApp link: https://wa.me/9198965656400)
+- Customer Care & WhatsApp: +91 9896565400 (Phone link: tel:+919896565400, WhatsApp link: https://wa.me/919896565400)
 - Instagram: @kanti_veda_official (https://www.instagram.com/kanti_veda_official/)
 - Email: kantiveda02@gmail.com (mailto:kantiveda02@gmail.com)
 
@@ -741,7 +782,7 @@ app.post('/api/ai/chat', async (req, res) => {
       return res.status(503).json({
         error: 'AI service currently unavailable',
         fallback: true,
-        reply: 'Namaste! Our AI connection is currently in offline mode. You can explore our verified catalog in the Shop, or reach out directly to our Customer Care team via WhatsApp (+91 98965656400) or email at kantiveda02@gmail.com.',
+        reply: 'Namaste! Our AI connection is currently in offline mode. You can explore our verified catalog in the Shop, or reach out directly to our Customer Care team via WhatsApp (+91 9896565400) or email at kantiveda02@gmail.com.',
       });
     }
 
@@ -772,7 +813,7 @@ app.post('/api/ai/chat', async (req, res) => {
     return res.status(500).json({
       error: 'Failed to generate response',
       fallback: true,
-      reply: 'Namaste! I apologize, but I encountered a momentary connection delay. Please feel free to browse our verified products in the Shop or message our Customer Care on WhatsApp at +91 98965656400.',
+      reply: 'Namaste! I apologize, but I encountered a momentary connection delay. Please feel free to browse our verified products in the Shop or message our Customer Care on WhatsApp at +91 9896565400.',
     });
   }
 });
@@ -1105,8 +1146,14 @@ app.get('/api/products', (_req, res) => {
   const db = loadDatabase();
   const normalized = db.products.map((p: any) => {
     const mrp = Math.max(0, Math.round(Number(p.mrp ?? p.price ?? 0)));
-    const discountPercentage = getEffectiveDiscountPercentage(mrp, Number(p.price ?? mrp), p.discountPercentage);
-    const price = calculateFinalPrice(mrp, discountPercentage);
+    const rawPrice = Number(p.price);
+    const hasValidPrice = Number.isFinite(rawPrice) && rawPrice > 0 && (mrp === 0 || rawPrice <= mrp);
+    const discountPercentage = getEffectiveDiscountPercentage(
+      mrp,
+      hasValidPrice ? Math.round(rawPrice) : mrp,
+      p.discountPercentage
+    );
+    const price = hasValidPrice ? Math.round(rawPrice) : calculateFinalPrice(mrp, discountPercentage);
     return {
       ...p,
       mrp,
@@ -1141,13 +1188,15 @@ app.post('/api/admin/products', requireAdminAuth, (req, res) => {
     : `kv-prod-${Date.now()}`;
 
   const mrp = Math.max(1, Math.round(rawMrp));
+  const rawPrice = productData.price !== undefined ? Number(productData.price) : NaN;
+  const hasExplicitPrice = Number.isFinite(rawPrice) && rawPrice > 0 && rawPrice <= mrp;
   const discountPercentage =
     productData.discountPercentage !== undefined && Number.isFinite(Number(productData.discountPercentage))
       ? Math.max(0, Math.min(100, Number(productData.discountPercentage)))
-      : productData.price !== undefined && Number(productData.price) > 0 && Number(productData.price) < mrp
-        ? getEffectiveDiscountPercentage(mrp, Number(productData.price))
+      : hasExplicitPrice
+        ? getEffectiveDiscountPercentage(mrp, Math.round(rawPrice))
         : 15;
-  const price = calculateFinalPrice(mrp, discountPercentage);
+  const price = hasExplicitPrice ? Math.round(rawPrice) : calculateFinalPrice(mrp, discountPercentage);
   const stockCount = Math.max(0, Math.round(Number(productData.stockCount ?? 50)));
 
   const newProduct = {
@@ -1224,12 +1273,18 @@ app.put('/api/admin/products/:id', requireAdminAuth, (req, res) => {
     oldProduct.discountPercentage
   );
 
+  const rawUpdatedPrice = updates.price !== undefined ? Number(updates.price) : NaN;
+  const hasExplicitPrice = Number.isFinite(rawUpdatedPrice) && rawUpdatedPrice > 0 && rawUpdatedPrice <= nextMrp;
   const nextDiscountPercentage =
     updates.discountPercentage !== undefined && Number.isFinite(Number(updates.discountPercentage))
       ? Math.max(0, Math.min(100, Number(updates.discountPercentage)))
-      : existingDiscount;
+      : hasExplicitPrice
+        ? getEffectiveDiscountPercentage(nextMrp, Math.round(rawUpdatedPrice))
+        : existingDiscount;
 
-  const nextPrice = calculateFinalPrice(nextMrp, nextDiscountPercentage);
+  const nextPrice = hasExplicitPrice
+    ? Math.round(rawUpdatedPrice)
+    : calculateFinalPrice(nextMrp, nextDiscountPercentage);
 
   const updatedProduct = {
     ...oldProduct,

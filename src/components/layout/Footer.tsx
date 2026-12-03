@@ -103,7 +103,7 @@ export const Footer: React.FC = () => {
                 rel="noopener noreferrer"
                 className="p-2.5 rounded-xl bg-[#374E34] text-white hover:bg-[#87E64C] hover:text-[#1F1F1F] hover:-translate-y-1 hover:shadow-md active:translate-y-0 transition-all duration-200 ease-in-out cursor-pointer group"
                 aria-label="Chat with Kanti Veda on WhatsApp"
-                title="WhatsApp Support: +91 98965656400"
+                title="WhatsApp Support: +91 9896565400"
               >
                 <MessageCircle className="w-4 h-4 group-hover:scale-115 transition-transform duration-200" />
               </a>

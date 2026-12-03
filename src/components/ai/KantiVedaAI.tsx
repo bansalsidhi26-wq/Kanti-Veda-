@@ -81,7 +81,7 @@ export const KantiVedaAI: React.FC<{ isOpen: boolean; onToggle: () => void; onCl
       const fallbackMsg: ChatMessage = {
         id: `ai-${Date.now()}`,
         sender: 'ai',
-        text: 'Namaste! I encountered a momentary connection issue. You may explore our verified Ayurvedic catalog directly in the Shop, or chat with our human care team on WhatsApp (+91 98965656400).',
+        text: 'Namaste! I encountered a momentary connection issue. You may explore our verified Ayurvedic catalog directly in the Shop, or chat with our human care team on WhatsApp (+91 9896565400).',
         timestamp: new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' }),
         suggestedLinks: [
           { label: 'Explore Shop', path: '/shop' },

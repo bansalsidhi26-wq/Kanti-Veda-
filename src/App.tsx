@@ -105,7 +105,7 @@ const AppContent: React.FC = () => {
         desc = article.excerpt;
       }
     } else if (currentPath === '/contact') {
-      title = `Contact Customer Care (+91 98965656400) | ${BRAND_INFO.name}`;
+      title = `Contact Customer Care (+91 9896565400) | ${BRAND_INFO.name}`;
       desc = 'Get in touch with Kanti Veda customer care via phone, WhatsApp, or email.';
     } else if (currentPath === '/faq') {
       title = `Frequently Asked Questions | ${BRAND_INFO.name}`;

@@ -314,7 +314,7 @@ export const FaqSection: React.FC<FaqSectionProps> = ({
               className="w-full sm:w-auto px-5 py-3 rounded-xl bg-white/10 hover:bg-white/20 hover:shadow-md hover:-translate-y-0.5 active:translate-y-0 border border-white/20 text-white text-xs font-semibold inline-flex items-center justify-center gap-2 transition-all duration-200 ease-in-out group"
             >
               <MessageCircle className="w-4 h-4 text-[#87E64C] group-hover:scale-110 transition-transform duration-200" />
-              <span>{isHindi ? 'व्हाट्सएप:' : 'WhatsApp:'} +91 98965656400</span>
+              <span>{isHindi ? 'व्हाट्सएप:' : 'WhatsApp:'} +91 9896565400</span>
             </a>
 
             {/* Direct Phone Option */}
@@ -323,7 +323,7 @@ export const FaqSection: React.FC<FaqSectionProps> = ({
               className="w-full sm:w-auto px-5 py-3 rounded-xl bg-white/10 hover:bg-white/20 hover:shadow-md hover:-translate-y-0.5 active:translate-y-0 border border-white/20 text-white text-xs font-semibold inline-flex items-center justify-center gap-2 transition-all duration-200 ease-in-out group"
             >
               <Phone className="w-4 h-4 text-[#87E64C] group-hover:scale-110 transition-transform duration-200" />
-              <span>{isHindi ? 'कॉल करें:' : 'Call:'} +91 98965656400</span>
+              <span>{isHindi ? 'कॉल करें:' : 'Call:'} +91 9896565400</span>
             </a>
           </div>
         </div>

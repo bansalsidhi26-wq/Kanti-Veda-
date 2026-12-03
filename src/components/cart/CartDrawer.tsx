@@ -13,6 +13,9 @@ export const CartDrawer: React.FC = () => {
     items,
     removeFromCart,
     updateQuantity,
+    originalSubtotal,
+    productSavings,
+    totalSavings,
     subtotal,
     discount,
     shippingFee,
@@ -47,8 +50,8 @@ export const CartDrawer: React.FC = () => {
     }
   };
 
-  const isFreeShipping = subtotal >= 999;
-  const amountNeededForFreeShipping = Math.max(0, 999 - subtotal);
+  const isFreeShipping = (subtotal - discount) >= 999;
+  const amountNeededForFreeShipping = Math.max(0, 999 - (subtotal - discount));
 
   return (
     <div className="fixed inset-0 z-50 overflow-hidden">
@@ -194,8 +197,13 @@ export const CartDrawer: React.FC = () => {
                       </div>
 
                       <div className="text-right">
+                        {Math.round(product.mrp) > Math.round(product.price) && (
+                          <span className="block text-[10px] text-[#5C6E5A] dark:text-[#A3A3A3] line-through tabular-nums">
+                            ₹{Math.round(product.mrp) * quantity}
+                          </span>
+                        )}
                         <span className="text-xs font-bold text-[#1F1F1F] dark:text-[#F5F5F5] tabular-nums">
-                          ₹{product.price * quantity}
+                          ₹{Math.round(product.price) * quantity}
                         </span>
                       </div>
                     </div>
@@ -247,13 +255,25 @@ export const CartDrawer: React.FC = () => {
 
               {/* Price Breakdown */}
               <div className="space-y-1.5 text-xs text-[#5C6E5A] dark:text-[#A3A3A3] border-b border-[#E2EBDC] dark:border-[#3A3A3A] pb-3">
+                {productSavings > 0 && (
+                  <>
+                    <div className="flex justify-between">
+                      <span>{isHindi ? 'मूल मूल्य (MRP)' : 'Original Price (MRP)'}</span>
+                      <span className="line-through tabular-nums">₹{originalSubtotal}</span>
+                    </div>
+                    <div className="flex justify-between text-[#293B27] dark:text-[#87E64C] font-medium">
+                      <span>{isHindi ? 'उत्पाद छूट (15% OFF)' : 'Product Discount (15% OFF)'}</span>
+                      <span className="tabular-nums">-₹{productSavings}</span>
+                    </div>
+                  </>
+                )}
                 <div className="flex justify-between">
                   <span>{isHindi ? 'उप-कुल' : 'Subtotal'}</span>
                   <span className="text-[#1F1F1F] dark:text-white font-semibold tabular-nums">₹{subtotal}</span>
                 </div>
                 {discount > 0 && (
                   <div className="flex justify-between text-[#293B27] dark:text-[#87E64C] font-medium">
-                    <span>{isHindi ? 'आयुर्वेदिक छूट' : 'Ayurvedic Discount'}</span>
+                    <span>{isHindi ? 'कूपन छूट' : 'Coupon Discount'}</span>
                     <span className="tabular-nums">-₹{discount}</span>
                   </div>
                 )}
@@ -270,11 +290,17 @@ export const CartDrawer: React.FC = () => {
                   </span>
                 </div>
                 <div className="flex justify-between text-sm font-bold text-[#1F1F1F] dark:text-white pt-1 border-t border-[#E2EBDC]/60 dark:border-[#3A3A3A]">
-                  <span>{isHindi ? 'कुल राशि' : 'Order Total'}</span>
+                  <span>{isHindi ? 'कुल देय राशि' : 'Final Payable Amount'}</span>
                   <span className="text-base text-[#293B27] dark:text-[#87E64C] tabular-nums">
                     ₹{total}
                   </span>
                 </div>
+                {totalSavings > 0 && (
+                  <div className="flex justify-between items-center text-[11px] font-semibold text-[#293B27] dark:text-[#87E64C] bg-[#F7FEF0] dark:bg-[#19281A] px-2.5 py-1.5 rounded-lg border border-[#DFEBDA] dark:border-[#2E4630] mt-1">
+                    <span>{isHindi ? 'कुल बचत' : 'Total Savings'}</span>
+                    <span className="tabular-nums">₹{totalSavings}</span>
+                  </div>
+                )}
               </div>
 
               {/* No COD Notice */}
@@ -283,7 +309,7 @@ export const CartDrawer: React.FC = () => {
                   {isHindi ? 'सीओडी उपलब्ध नहीं' : 'No COD'}
                 </span>
                 <span className="text-[11px] leading-tight">
-                  {isHindi ? 'ऑर्डर केवल आधिकारिक व्हाट्सएप (+91 98965656400) द्वारा स्वीकार होते हैं।' : 'Orders are placed exclusively via WhatsApp (+91 98965656400).'}
+                  {isHindi ? 'ऑर्डर केवल आधिकारिक व्हाट्सएप (+91 9896565400) द्वारा स्वीकार होते हैं।' : 'Orders are placed exclusively via WhatsApp (+91 9896565400).'}
                 </span>
               </div>
 

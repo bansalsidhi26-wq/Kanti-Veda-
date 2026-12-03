@@ -27,6 +27,9 @@ export const CartPage: React.FC = () => {
     removeFromCart,
     updateQuantity,
     clearCart,
+    originalSubtotal,
+    productSavings,
+    totalSavings,
     subtotal,
     discount,
     shippingFee,
@@ -193,9 +196,16 @@ export const CartPage: React.FC = () => {
                       {getProductName(product)}
                     </h3>
                     <p className="text-xs text-[#5C6E5A] dark:text-[#A0AFA0] mt-0.5">{product.packSize}</p>
-                    <p className="text-xs font-semibold text-[#293B27] dark:text-[#87E64C] tabular-nums mt-1">
-                      {isHindi ? `₹${product.price} प्रति नग` : `₹${product.price} each`}
-                    </p>
+                    <div className="flex items-center gap-2 mt-1">
+                      <span className="text-xs font-semibold text-[#293B27] dark:text-[#87E64C] tabular-nums">
+                        {isHindi ? `₹${Math.round(product.price)} प्रति नग` : `₹${Math.round(product.price)} each`}
+                      </span>
+                      {Math.round(product.mrp) > Math.round(product.price) && (
+                        <span className="text-[11px] text-[#5C6E5A] dark:text-[#A0AFA0] line-through tabular-nums">
+                          ₹{Math.round(product.mrp)}
+                        </span>
+                      )}
+                    </div>
                   </div>
                 </div>
 
@@ -222,8 +232,13 @@ export const CartPage: React.FC = () => {
                   </div>
 
                   <div className="text-right min-w-[70px]">
+                    {Math.round(product.mrp) > Math.round(product.price) && (
+                      <span className="block text-[11px] text-[#5C6E5A] dark:text-[#A0AFA0] line-through tabular-nums">
+                        ₹{Math.round(product.mrp) * quantity}
+                      </span>
+                    )}
                     <span className="text-sm font-bold text-[#1F1F1F] dark:text-[#F5F5F5] tabular-nums">
-                      ₹{product.price * quantity}
+                      ₹{Math.round(product.price) * quantity}
                     </span>
                   </div>
 
@@ -346,13 +361,25 @@ export const CartPage: React.FC = () => {
 
             {/* Price Calculations */}
             <div className="space-y-2.5 text-xs text-[#5C6E5A] dark:text-[#A0AFA0] border-b border-[#E2EBDC] dark:border-[#3A3A3A] pb-4">
+              {productSavings > 0 && (
+                <>
+                  <div className="flex justify-between">
+                    <span>{isHindi ? 'मूल मूल्य (MRP)' : 'Original Price (MRP)'}</span>
+                    <span className="line-through tabular-nums">₹{originalSubtotal}</span>
+                  </div>
+                  <div className="flex justify-between text-[#293B27] dark:text-[#87E64C] font-medium">
+                    <span>{isHindi ? 'उत्पाद छूट (15% OFF)' : 'Product Discount (15% OFF)'}</span>
+                    <span className="tabular-nums">-₹{productSavings}</span>
+                  </div>
+                </>
+              )}
               <div className="flex justify-between">
                 <span>{isHindi ? `उप-कुल (${items.length} उत्पाद)` : `Subtotal (${items.length} unique items)`}</span>
                 <span className="text-[#1F1F1F] dark:text-[#F5F5F5] font-semibold tabular-nums">₹{subtotal}</span>
               </div>
               {discount > 0 && (
                 <div className="flex justify-between text-[#293B27] dark:text-[#87E64C] font-medium">
-                  <span>{isHindi ? 'आयुर्वेदिक छूट' : 'Welcome Discount'}</span>
+                  <span>{isHindi ? 'कूपन छूट' : 'Coupon Discount'}</span>
                   <span className="tabular-nums">-₹{discount}</span>
                 </div>
               )}
@@ -371,11 +398,17 @@ export const CartPage: React.FC = () => {
                 </span>
               </div>
               <div className="flex justify-between text-base font-bold text-[#1F1F1F] dark:text-[#FFFFFF] pt-2 border-t border-[#E2EBDC]/60 dark:border-[#3A3A3A]">
-                <span>{isHindi ? 'कुल राशि' : 'Order Total'}</span>
+                <span>{isHindi ? 'कुल देय राशि' : 'Final Payable Amount'}</span>
                 <span className="text-lg text-[#293B27] dark:text-[#87E64C] tabular-nums">
                   ₹{total}
                 </span>
               </div>
+              {totalSavings > 0 && (
+                <div className="flex justify-between items-center text-xs font-bold text-[#293B27] dark:text-[#87E64C] bg-[#F7FEF0] dark:bg-[#19281A] px-3 py-2 rounded-xl border border-[#DFEBDA] dark:border-[#2E4630]">
+                  <span>{isHindi ? 'आपकी कुल बचत' : 'Your Total Savings'}</span>
+                  <span className="tabular-nums">₹{totalSavings}</span>
+                </div>
+              )}
             </div>
 
             {/* No Cash on Delivery Notice */}
@@ -388,8 +421,8 @@ export const CartPage: React.FC = () => {
               </div>
               <p className="text-[11px] leading-relaxed text-amber-800 dark:text-amber-300">
                 {isHindi
-                  ? 'सभी ऑर्डर केवल आधिकारिक व्हाट्सएप (+91 98965656400) द्वारा स्वीकार किए जाते हैं। चेकआउट पर विवरण भरें या हमारी टीम को सीधे संदेश भेजें।'
-                  : 'All orders are placed exclusively via WhatsApp (+91 98965656400). Fill out delivery details on checkout or message our team directly.'}
+                  ? 'सभी ऑर्डर केवल आधिकारिक व्हाट्सएप (+91 9896565400) द्वारा स्वीकार किए जाते हैं। चेकआउट पर विवरण भरें या हमारी टीम को सीधे संदेश भेजें।'
+                  : 'All orders are placed exclusively via WhatsApp (+91 9896565400). Fill out delivery details on checkout or message our team directly.'}
               </p>
             </div>
 
@@ -411,7 +444,7 @@ export const CartPage: React.FC = () => {
                 title={isHindi ? 'त्वरित व्हाट्सएप ऑर्डर' : 'Instant WhatsApp Order'}
               >
                 <WhatsAppIcon className="w-4 h-4 text-[#293B27] dark:text-[#87E64C] shrink-0" />
-                <span>{isHindi ? 'त्वरित व्हाट्सएप ऑर्डर (+91 98965656400)' : 'Fast WhatsApp Order (+91 98965656400)'}</span>
+                <span>{isHindi ? 'त्वरित व्हाट्सएप ऑर्डर (+91 9896565400)' : 'Fast WhatsApp Order (+91 9896565400)'}</span>
               </button>
             </div>
           </div>

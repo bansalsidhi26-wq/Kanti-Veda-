@@ -29,7 +29,7 @@ export const ShopPage: React.FC<ShopPageProps> = ({
   const [inStockOnly, setInStockOnly] = useState<boolean>(false);
   const [sortBy, setSortBy] = useState<'featured' | 'price-asc' | 'price-desc' | 'name'>('featured');
   const [localSearch, setLocalSearch] = useState<string>('');
-  const [visibleCount, setVisibleCount] = useState<number>(20);
+  const [visibleCount, setVisibleCount] = useState<number>(24);
 
   // Sync search query from header search submission
   useEffect(() => {
@@ -74,17 +74,22 @@ export const ShopPage: React.FC<ShopPageProps> = ({
       if (inStockOnly && !product.inStock) {
         return false;
       }
-      // Text search
+      // Text search (supports hyphen/space-insensitive matching e.g. Madhu-Meh Veda / Madhumeh Veda)
       if (localSearch.trim()) {
-        const query = localSearch.toLowerCase();
-        const matchesName = product.name.toLowerCase().includes(query);
+        const query = localSearch.toLowerCase().trim();
+        const normalizedQuery = query.replace(/[^a-z0-9]/g, '');
+        const matchesName =
+          product.name.toLowerCase().includes(query) ||
+          (normalizedQuery.length > 0 &&
+            product.name.toLowerCase().replace(/[^a-z0-9]/g, '').includes(normalizedQuery));
         const matchesCat = product.category.toLowerCase().includes(query);
+        const matchesPack = (product.packSize || '').toLowerCase().includes(query);
         const matchesIng = product.ingredients.some(
           (i) =>
             i.name.toLowerCase().includes(query) ||
             i.botanicalName.toLowerCase().includes(query)
         );
-        if (!matchesName && !matchesCat && !matchesIng) {
+        if (!matchesName && !matchesCat && !matchesPack && !matchesIng) {
           return false;
         }
       }
@@ -105,7 +110,7 @@ export const ShopPage: React.FC<ShopPageProps> = ({
     setInStockOnly(false);
     setSortBy('featured');
     setLocalSearch('');
-    setVisibleCount(20);
+    setVisibleCount(24);
   };
 
   return (
@@ -172,7 +177,7 @@ export const ShopPage: React.FC<ShopPageProps> = ({
           {/* Category Filter */}
           <div className="space-y-2">
             <label className="text-xs font-semibold text-[#1F1F1F] dark:text-[#F5F5F5]">{isHindi ? 'श्रेणियाँ' : 'Category'}</label>
-            <div className="space-y-1 max-h-56 overflow-y-auto pr-1">
+            <div className="space-y-1 max-h-72 overflow-y-auto pr-1">
               <button
                 onClick={() => setSelectedCategory('all')}
                 className={`w-full text-left px-2.5 py-1.5 rounded-lg text-xs transition-colors flex items-center justify-between ${
@@ -212,7 +217,7 @@ export const ShopPage: React.FC<ShopPageProps> = ({
             </div>
             <input
               type="range"
-              min="200"
+              min="100"
               max="5000"
               step="50"
               value={priceMax}
@@ -220,7 +225,7 @@ export const ShopPage: React.FC<ShopPageProps> = ({
               className="w-full accent-[#293B27] dark:accent-[#87E64C]"
             />
             <div className="flex justify-between text-[10px] text-[#5C6E5A] dark:text-[#A0AFA0]">
-              <span>₹200</span>
+              <span>₹100</span>
               <span>₹5,000</span>
             </div>
           </div>
@@ -293,16 +298,22 @@ export const ShopPage: React.FC<ShopPageProps> = ({
             </div>
           )}
 
-          {/* Load More Button */}
+          {/* Load More / Show All Buttons */}
           {visibleCount < filteredProducts.length && (
-            <div className="text-center pt-6">
+            <div className="flex items-center justify-center gap-3 flex-wrap pt-6">
               <button
-                onClick={() => setVisibleCount((prev) => prev + 6)}
+                onClick={() => setVisibleCount((prev) => prev + 24)}
                 className="px-6 py-2.5 rounded-xl border border-[#293B27] dark:border-[#87E64C] text-[#293B27] dark:text-[#87E64C] text-xs font-semibold hover:bg-[#293B27] dark:hover:bg-[#87E64C] hover:text-white dark:hover:text-[#1F1F1F] hover:shadow-md hover:-translate-y-0.5 active:translate-y-0 transition-all duration-200 cursor-pointer shadow-xs"
               >
                 {isHindi
                   ? `और औषधियाँ देखें (${filteredProducts.length - visibleCount} शेष)`
                   : `Load More Formulations (${filteredProducts.length - visibleCount} remaining)`}
+              </button>
+              <button
+                onClick={() => setVisibleCount(filteredProducts.length)}
+                className="px-5 py-2.5 rounded-xl bg-[#F2F9EC] dark:bg-[#242424] border border-[#E2EBDC] dark:border-[#3A3A3A] text-[#293B27] dark:text-[#87E64C] text-xs font-semibold hover:bg-[#87E64C] hover:text-[#1F1F1F] transition-all duration-200 cursor-pointer"
+              >
+                {isHindi ? `सभी ${filteredProducts.length} देखें` : `Show All (${filteredProducts.length})`}
               </button>
             </div>
           )}

@@ -57,14 +57,20 @@ function buildProductFirestorePayload(product: Partial<Product>, isCreate: boole
   const category = clampString(product.category, 80, 'Bati') || 'Bati';
   const categorySlug = sanitizeSlug(product.categorySlug, category).slice(0, 80);
   const mrp = Math.max(0, Math.min(1000000, Math.round(Number(product.mrp ?? product.price ?? 0))));
+  const rawPrice = Number(product.price);
+  const hasValidPrice = Number.isFinite(rawPrice) && rawPrice > 0 && (mrp === 0 || rawPrice <= mrp);
   const discountPercentage = Math.max(
     0,
     Math.min(
       100,
-      getEffectiveDiscountPercentage(mrp, Number(product.price ?? mrp), product.discountPercentage)
+      getEffectiveDiscountPercentage(
+        mrp,
+        hasValidPrice ? Math.round(rawPrice) : mrp,
+        product.discountPercentage
+      )
     )
   );
-  const price = calculateFinalPrice(mrp, discountPercentage);
+  const price = hasValidPrice ? Math.round(rawPrice) : calculateFinalPrice(mrp, discountPercentage);
   const stockCount = Math.max(0, Math.min(1000000, Math.round(Number(product.stockCount ?? 50))));
   const inStock = product.inStock !== false && stockCount > 0;
   const packSize = clampString(product.packSize, 60, '60 Tab.') || '60 Tab.';
@@ -154,9 +160,11 @@ export async function fetchProductsFromFirestore(): Promise<Product[]> {
     snap.forEach((docSnap) => {
       const data = docSnap.data() as Record<string, any>;
       const mrp = Math.max(0, Math.round(Number(data.mrp ?? data.price ?? 0)));
+      const rawPrice = Number(data.price);
+      const hasValidPrice = Number.isFinite(rawPrice) && rawPrice > 0 && (mrp === 0 || rawPrice <= mrp);
       const discountPercentage = getEffectiveDiscountPercentage(
         mrp,
-        Number(data.price ?? mrp),
+        hasValidPrice ? Math.round(rawPrice) : mrp,
         data.discountPercentage
       );
       list.push({
@@ -164,7 +172,7 @@ export async function fetchProductsFromFirestore(): Promise<Product[]> {
         id: data.id || docSnap.id,
         mrp,
         discountPercentage,
-        price: calculateFinalPrice(mrp, discountPercentage),
+        price: hasValidPrice ? Math.round(rawPrice) : calculateFinalPrice(mrp, discountPercentage),
         keyBenefits: Array.isArray(data.keyBenefits) ? data.keyBenefits : [],
         ingredients: Array.isArray(data.ingredients) ? data.ingredients : [],
         precautions: Array.isArray(data.precautions) ? data.precautions : [],
@@ -271,7 +279,7 @@ export async function saveSiteContentToFirestore(content: Partial<SiteContent>):
   const path = 'siteContent/main';
   const payload: Record<string, unknown> = {
     heroTitle: clampString(content.heroTitle, 160, 'Ayurved Ka Anmol Khazana') || 'Ayurved Ka Anmol Khazana',
-    customerCarePhone: clampString(content.customerCarePhone, 40, '+91 98965656400') || '+91 98965656400',
+    customerCarePhone: clampString(content.customerCarePhone, 40, '+91 9896565400') || '+91 9896565400',
     customerCareEmail: clampString(content.customerCareEmail, 160, 'kantiveda02@gmail.com') || 'kantiveda02@gmail.com',
     updatedAt: serverTimestamp(),
   };
@@ -294,7 +302,8 @@ export async function saveSiteContentToFirestore(content: Partial<SiteContent>):
 }
 
 /**
- * Seeds the 20 official Kanti Veda products & categories into Firestore if empty.
+ * Seeds or syncs any missing official Kanti Veda products & categories into Firestore
+ * without duplicating or modifying existing documents.
  * Runs strictly when an authenticated verified Firebase admin is signed in.
  */
 export async function seedCatalogToFirestoreIfEmpty(): Promise<void> {
@@ -302,17 +311,58 @@ export async function seedCatalogToFirestoreIfEmpty(): Promise<void> {
 
   const path = 'products';
   try {
-    const existingProducts = await getDocs(collection(db, path));
-    if (existingProducts.empty) {
-      const batch = writeBatch(db);
-      for (const product of PRODUCTS) {
-        const { id, payload } = buildProductFirestorePayload(product, true);
+    const [existingProductsSnap, existingCategoriesSnap] = await Promise.all([
+      getDocs(collection(db, path)),
+      getDocs(collection(db, 'categories')),
+    ]);
+
+    const normalizeName = (val: unknown) =>
+      String(val || '')
+        .toLowerCase()
+        .replace(/[^a-z0-9]/g, '');
+
+    const existingProdIds = new Set<string>();
+    const existingProdNames = new Set<string>();
+    existingProductsSnap.forEach((d) => {
+      const data = d.data() as Record<string, any>;
+      existingProdIds.add(d.id);
+      if (data.id) existingProdIds.add(String(data.id));
+      if (data.name) existingProdNames.add(normalizeName(data.name));
+    });
+
+    const existingCatIds = new Set<string>();
+    const existingCatSlugs = new Set<string>();
+    existingCategoriesSnap.forEach((d) => {
+      const data = d.data() as Record<string, any>;
+      existingCatIds.add(d.id);
+      if (data.slug) existingCatSlugs.add(String(data.slug));
+    });
+
+    const batch = writeBatch(db);
+    let pendingWrites = 0;
+
+    for (const product of PRODUCTS) {
+      const { id, payload } = buildProductFirestorePayload(product, true);
+      const normName = normalizeName(product.name);
+      if (!existingProdIds.has(id) && !existingProdNames.has(normName)) {
         batch.set(doc(db, 'products', id), payload);
+        existingProdIds.add(id);
+        existingProdNames.add(normName);
+        pendingWrites++;
       }
-      for (const cat of CATEGORIES) {
-        const { id, payload } = buildCategoryFirestorePayload(cat);
+    }
+
+    for (const cat of CATEGORIES) {
+      const { id, payload } = buildCategoryFirestorePayload(cat);
+      if (!existingCatIds.has(id) && !existingCatSlugs.has(cat.slug)) {
         batch.set(doc(db, 'categories', id), payload);
+        existingCatIds.add(id);
+        existingCatSlugs.add(cat.slug);
+        pendingWrites++;
       }
+    }
+
+    if (pendingWrites > 0) {
       await batch.commit();
     }
   } catch (error) {

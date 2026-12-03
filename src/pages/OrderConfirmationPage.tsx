@@ -96,7 +96,7 @@ export const OrderConfirmationPage: React.FC<OrderConfirmationPageProps> = ({ or
           </div>
           <p className="text-[#1F1F1F] font-semibold">3 to 7 Business Days</p>
           <p className="text-[#5C6E5A]">
-            Order Channel: <strong className="text-[#293B27] font-semibold">WhatsApp (+91 98965656400)</strong>
+            Order Channel: <strong className="text-[#293B27] font-semibold">WhatsApp (+91 9896565400)</strong>
           </p>
           <p className="text-[#5C6E5A]">
             A confirmation receipt was sent to <strong className="text-[#1F1F1F]">{order.customer.email}</strong>
