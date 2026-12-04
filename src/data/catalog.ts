@@ -978,7 +978,8 @@ export const PRODUCTS: Product[] = [
     featured: true,
     bestseller: true,
     accentColor: '#87E64C',
-    illustrationType: 'tablet-bottle'
+    illustrationType: 'tablet-bottle',
+    imageUrl: '/Images/Madhu-Meh Veda.png'
   },
   ...SHEET2_PRODUCTS,
 ];

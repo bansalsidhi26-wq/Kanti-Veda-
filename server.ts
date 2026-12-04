@@ -583,7 +583,7 @@ function loadDatabase(): StoreDatabase {
       if (!data.activeSessions) data.activeSessions = [];
 
       // One-time idempotent sync for Kanti Veda unified categories & newly uploaded product images
-      const TARGET_CATALOG_SYNC_VERSION = 'categories-v2';
+      const TARGET_CATALOG_SYNC_VERSION = 'categories-v3';
       if (data.catalogSyncVersion !== TARGET_CATALOG_SYNC_VERSION) {
         const normalizeName = (val: unknown) =>
           String(val || '')

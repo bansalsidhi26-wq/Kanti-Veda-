@@ -36,11 +36,11 @@ export const HERO_AUTOPLAY_INTERVAL_MS = 4500;
 export const HERO_SLIDES: HeroSlide[] = [
   {
     id: 1,
-    src: '/Images/hero/slide-01.jpg',
-    alt: 'Kanti Veda Ayurvedic Heritage — Hero Slide 1',
-    altHi: 'कांतिवेदा प्रामाणिक आयुर्वेद — स्लाइड 1',
+    src: '/Images/hero/slide-01.png',
+    alt: 'Kanti Veda Madhu-Meh Veda Ayurvedic Formulation — Hero Slide 1',
+    altHi: 'कांतिवेदा मधुमेह-वेद आयुर्वेदिक औषधि — स्लाइड 1',
     animationStyle: 'fade',
-    objectPosition: 'center center',
+    objectPosition: 'center 52%',
   },
   {
     id: 2,

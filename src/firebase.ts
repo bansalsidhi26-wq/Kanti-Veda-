@@ -11,32 +11,27 @@ import {
   updateProfile,
 } from 'firebase/auth';
 import { initializeFirestore, getFirestore, doc, getDocFromServer } from 'firebase/firestore';
-
-// Kanti Veda Web App Firebase configuration (Project: kanti-veda-3295)
-const firebaseConfig = {
-  apiKey: 'AIzaSyDoyjKx4uvaswGFgGFA_rKDHPN-kU3tWPI',
-  authDomain: 'kanti-veda-3295.firebaseapp.com',
-  projectId: 'kanti-veda-3295',
-  storageBucket: 'kanti-veda-3295.firebasestorage.app',
-  messagingSenderId: '868305797807',
-  appId: '1:868305797807:web:d764d58b282b714bdcca5a',
-  measurementId: 'G-L7X4VS8SQS',
-};
+import firebaseConfig from '../firebase-applet-config.json';
 
 export const app = getApps().length > 0 ? getApp() : initializeApp(firebaseConfig);
 
+const databaseId = firebaseConfig.firestoreDatabaseId;
+
 function createFirestoreDb() {
   if (typeof window === 'undefined') {
-    return getFirestore(app);
+    return getFirestore(app, databaseId);
   }
   try {
-    return initializeFirestore(app, {
-      experimentalAutoDetectLongPolling: true,
-      experimentalLongPollingOptions: { timeoutSeconds: 10 },
-      ignoreUndefinedProperties: true,
-    });
+    return initializeFirestore(
+      app,
+      {
+        experimentalAutoDetectLongPolling: true,
+        ignoreUndefinedProperties: true,
+      },
+      databaseId
+    );
   } catch {
-    return getFirestore(app);
+    return getFirestore(app, databaseId);
   }
 }
 
@@ -44,7 +39,7 @@ export const db = createFirestoreDb();
 export const auth = getAuth(app);
 
 export let analytics: Analytics | null = null;
-if (typeof window !== 'undefined') {
+if (typeof window !== 'undefined' && firebaseConfig.measurementId) {
   isSupported()
     .then((supported) => {
       if (supported) {
@@ -150,8 +145,9 @@ async function testConnection() {
   } catch (error) {
     if (error instanceof Error && error.message.includes('the client is offline')) {
       try {
+        const dbSegment = encodeURIComponent(databaseId || '(default)');
         const probe = await fetch(
-          `https://firestore.googleapis.com/v1/projects/${firebaseConfig.projectId}/databases/(default)/documents/test/connection?key=${firebaseConfig.apiKey}`,
+          `https://firestore.googleapis.com/v1/projects/${firebaseConfig.projectId}/databases/${dbSegment}/documents/test/connection?key=${firebaseConfig.apiKey}`,
           { method: 'GET' }
         );
         // 200, 403 (rules), or 404 (doc missing) all confirm the Firestore project/database is reachable
