@@ -2,25 +2,6 @@
   "adminUsers": [
     {
       "id": "admin-super-bansal",
-      "email": "bansalsidhi26",
-      "passwordHash": "",
-      "fullName": "Sidhi Bansal",
-      "role": "Super Administrator",
-      "status": "active",
-      "permissions": [
-        "all",
-        "products",
-        "categories",
-        "orders",
-        "inventory",
-        "inquiries",
-        "content",
-        "security",
-        "supabase"
-      ]
-    },
-    {
-      "id": "admin-super-bansal",
       "email": "bansalsidhi26@gmail.com",
       "passwordHash": "scrypt:908ece5322716d49712ff19d5826d65a:5d671a642e08b52162b0f26ca28dc4781486d3bf10238afaaa1c93d9825caa38eb0167c404ec1d4d8a15933d597fd3bbdf4dca240cebdc5fd955d60c452ec804",
       "fullName": "Sidhi Bansal",
@@ -48,8 +29,8 @@
       "slug": "chandraprabha-bati-no-1",
       "name": "Chandraprabha Bati No. 1",
       "sanskritName": "चन्द्रप्रभावटी नं. १",
-      "category": "Bati",
-      "categorySlug": "bati",
+      "category": "Tablets",
+      "categorySlug": "tablets",
       "subtitle": "Classical Sarvadoshahara tablet formulation for urinary balance, metabolic ease and vitality",
       "mrp": 185,
       "discountPercentage": 15,
@@ -106,8 +87,8 @@
       "slug": "agnitundi-bati",
       "name": "Agnitundi Bati",
       "sanskritName": "अग्नितुंडी वटी",
-      "category": "Bati",
-      "categorySlug": "bati",
+      "category": "Tablets",
+      "categorySlug": "tablets",
       "subtitle": "Classical Ayurvedic tablet for kindling Jatharagni and relieving digestive heaviness",
       "mrp": 147,
       "discountPercentage": 15,
@@ -223,8 +204,8 @@
       "slug": "dev-ortho-tablet",
       "name": "Dev Ortho Tablet",
       "sanskritName": "देव ऑर्थो टैबलेट",
-      "category": "Bati",
-      "categorySlug": "bati",
+      "category": "Tablets",
+      "categorySlug": "tablets",
       "subtitle": "Herbal joint comfort formulation with Shallaki, Nirgundi and Rasna for skeletal ease",
       "mrp": 399,
       "discountPercentage": 15,
@@ -721,8 +702,8 @@
       "slug": "shankh-bati",
       "name": "Shankh Bati",
       "sanskritName": "शंख वटी",
-      "category": "Bati",
-      "categorySlug": "bati",
+      "category": "Tablets",
+      "categorySlug": "tablets",
       "subtitle": "Classical conch-shell tablet for hyperacidity, gastric discomfort, and abdominal bloating",
       "mrp": 248,
       "discountPercentage": 15,
@@ -831,8 +812,8 @@
       "slug": "shoolwarjini-bati",
       "name": "Shoolwarjini Bati",
       "sanskritName": "शूलवर्जिनी वटी",
-      "category": "Bati",
-      "categorySlug": "bati",
+      "category": "Tablets",
+      "categorySlug": "tablets",
       "subtitle": "Classical Ayurvedic tablet formulation for abdominal spasm, colic and gut ease",
       "mrp": 150,
       "discountPercentage": 15,
@@ -932,8 +913,8 @@
       "slug": "tribhuvan-mishran",
       "name": "Tribhuvan Mishran",
       "sanskritName": "त्रिभुवन मिश्रण",
-      "category": "Bati",
-      "categorySlug": "bati",
+      "category": "Tablets",
+      "categorySlug": "tablets",
       "subtitle": "Classical Tridosha formulation with Trikatu and ginger for seasonal thermal balance",
       "mrp": 280,
       "discountPercentage": 15,
@@ -1098,8 +1079,8 @@
       "slug": "madhumeh-veda",
       "name": "Madhumeh Veda",
       "sanskritName": "मधुमेह वेद वटी",
-      "category": "Bati",
-      "categorySlug": "bati",
+      "category": "Tablets",
+      "categorySlug": "tablets",
       "subtitle": "Traditional Ayurvedic botanical formulation for healthy metabolic and glycemic balance",
       "mrp": 499,
       "discountPercentage": 15,
@@ -1174,9 +1155,2041 @@
       "bestseller": true,
       "accentColor": "#87E64C",
       "illustrationType": "tablet-bottle"
+    },
+    {
+      "id": "kv-s2-001",
+      "slug": "udar-kanti-granules",
+      "name": "Udar Kanti Granules",
+      "category": "Granules",
+      "categorySlug": "granules",
+      "subtitle": "Granules · 80 gm pack by Kanti Veda",
+      "mrp": 499,
+      "discountPercentage": 15,
+      "price": 424,
+      "inStock": true,
+      "stockCount": 50,
+      "packSize": "80 gm",
+      "form": "Granules",
+      "imageUrl": "/Images/Udar Kanti Granules.png",
+      "shortDesc": "Kanti Veda Udar Kanti Granules (80 gm) — Granules. Flat 15% OFF.",
+      "fullDesc": "Udar Kanti Granules is an authentic Kanti Veda granules offering available in a 80 gm pack. Please refer to the printed product label on the sealed packaging or consult a qualified Ayurvedic physician (B.A.M.S.) for full composition, usage instructions, and suitability.",
+      "keyBenefits": [
+        "Authentic Kanti Veda Granules formulation",
+        "Standardized 80 gm sealed pack",
+        "15% discount applied on original MRP",
+        "Refer to product packaging or a B.A.M.S. physician for usage guidance"
+      ],
+      "ingredients": [],
+      "dosageGuideline": "Refer to the printed product packaging or use as directed by a qualified Ayurvedic physician (B.A.M.S.).",
+      "storage": "Store in a cool, dry place away from direct sunlight and moisture. Keep the container tightly closed after each use and out of reach of children.",
+      "precautions": [
+        "Consult a qualified Ayurvedic physician (B.A.M.S.) before use, especially if pregnant, lactating, or taking other medications.",
+        "Refer to the product label for batch, manufacturing, and expiry details prior to use."
+      ],
+      "faqs": [
+        {
+          "question": "What is the pack size and price of Udar Kanti Granules?",
+          "answer": "Udar Kanti Granules is available in a 80 gm pack at an original price of ₹499 with 15% OFF, making the final selling price ₹424."
+        },
+        {
+          "question": "Where can I check detailed usage and ingredient information?",
+          "answer": "Please refer to the printed label on the sealed Kanti Veda product packaging, or reach out to our team at +91 9896565400 for assistance."
+        }
+      ],
+      "featured": false,
+      "bestseller": false,
+      "accentColor": "#24452D",
+      "illustrationType": "churna-jar"
+    },
+    {
+      "id": "kv-s2-002",
+      "slug": "skin-kanti-tab",
+      "name": "Skin Kanti Tab.",
+      "category": "Tablets",
+      "categorySlug": "tablets",
+      "subtitle": "Tablets · 60 Tablets pack by Kanti Veda",
+      "mrp": 399,
+      "discountPercentage": 15,
+      "price": 339,
+      "inStock": true,
+      "stockCount": 50,
+      "packSize": "60 Tablets",
+      "form": "Tablet",
+      "imageUrl": "/Images/Skin Kanti D.S..png",
+      "shortDesc": "Kanti Veda Skin Kanti Tab. (60 Tablets) — Tablets. Flat 15% OFF.",
+      "fullDesc": "Skin Kanti Tab. is an authentic Kanti Veda tablets offering available in a 60 Tablets pack. Please refer to the printed product label on the sealed packaging or consult a qualified Ayurvedic physician (B.A.M.S.) for full composition, usage instructions, and suitability.",
+      "keyBenefits": [
+        "Authentic Kanti Veda Tablets formulation",
+        "Standardized 60 Tablets sealed pack",
+        "15% discount applied on original MRP",
+        "Refer to product packaging or a B.A.M.S. physician for usage guidance"
+      ],
+      "ingredients": [],
+      "dosageGuideline": "Refer to the printed product packaging or use as directed by a qualified Ayurvedic physician (B.A.M.S.).",
+      "storage": "Store in a cool, dry place away from direct sunlight and moisture. Keep the container tightly closed after each use and out of reach of children.",
+      "precautions": [
+        "Consult a qualified Ayurvedic physician (B.A.M.S.) before use, especially if pregnant, lactating, or taking other medications.",
+        "Refer to the product label for batch, manufacturing, and expiry details prior to use."
+      ],
+      "faqs": [
+        {
+          "question": "What is the pack size and price of Skin Kanti Tab.?",
+          "answer": "Skin Kanti Tab. is available in a 60 Tablets pack at an original price of ₹399 with 15% OFF, making the final selling price ₹339."
+        },
+        {
+          "question": "Where can I check detailed usage and ingredient information?",
+          "answer": "Please refer to the printed label on the sealed Kanti Veda product packaging, or reach out to our team at +91 9896565400 for assistance."
+        }
+      ],
+      "featured": false,
+      "bestseller": false,
+      "accentColor": "#24452D",
+      "illustrationType": "tablet-bottle"
+    },
+    {
+      "id": "kv-s2-003",
+      "slug": "pylodev-tablets",
+      "name": "Pylodev Tablets",
+      "category": "Tablets",
+      "categorySlug": "tablets",
+      "subtitle": "Tablets · 60 Tablets pack by Kanti Veda",
+      "mrp": 399,
+      "discountPercentage": 15,
+      "price": 339,
+      "inStock": true,
+      "stockCount": 50,
+      "packSize": "60 Tablets",
+      "form": "Tablet",
+      "imageUrl": "/Images/Pylodev D.S. Tablets.png",
+      "shortDesc": "Kanti Veda Pylodev Tablets (60 Tablets) — Tablets. Flat 15% OFF.",
+      "fullDesc": "Pylodev Tablets is an authentic Kanti Veda tablets offering available in a 60 Tablets pack. Please refer to the printed product label on the sealed packaging or consult a qualified Ayurvedic physician (B.A.M.S.) for full composition, usage instructions, and suitability.",
+      "keyBenefits": [
+        "Authentic Kanti Veda Tablets formulation",
+        "Standardized 60 Tablets sealed pack",
+        "15% discount applied on original MRP",
+        "Refer to product packaging or a B.A.M.S. physician for usage guidance"
+      ],
+      "ingredients": [],
+      "dosageGuideline": "Refer to the printed product packaging or use as directed by a qualified Ayurvedic physician (B.A.M.S.).",
+      "storage": "Store in a cool, dry place away from direct sunlight and moisture. Keep the container tightly closed after each use and out of reach of children.",
+      "precautions": [
+        "Consult a qualified Ayurvedic physician (B.A.M.S.) before use, especially if pregnant, lactating, or taking other medications.",
+        "Refer to the product label for batch, manufacturing, and expiry details prior to use."
+      ],
+      "faqs": [
+        {
+          "question": "What is the pack size and price of Pylodev Tablets?",
+          "answer": "Pylodev Tablets is available in a 60 Tablets pack at an original price of ₹399 with 15% OFF, making the final selling price ₹339."
+        },
+        {
+          "question": "Where can I check detailed usage and ingredient information?",
+          "answer": "Please refer to the printed label on the sealed Kanti Veda product packaging, or reach out to our team at +91 9896565400 for assistance."
+        }
+      ],
+      "featured": false,
+      "bestseller": false,
+      "accentColor": "#24452D",
+      "illustrationType": "tablet-bottle"
+    },
+    {
+      "id": "kv-s2-004",
+      "slug": "nayan-kanti-tab",
+      "name": "Nayan Kanti Tab.",
+      "category": "Tablets",
+      "categorySlug": "tablets",
+      "subtitle": "Tablets · 60 Tablets pack by Kanti Veda",
+      "mrp": 360,
+      "discountPercentage": 15,
+      "price": 306,
+      "inStock": true,
+      "stockCount": 50,
+      "packSize": "60 Tablets",
+      "form": "Tablet",
+      "shortDesc": "Kanti Veda Nayan Kanti Tab. (60 Tablets) — Tablets. Flat 15% OFF.",
+      "fullDesc": "Nayan Kanti Tab. is an authentic Kanti Veda tablets offering available in a 60 Tablets pack. Please refer to the printed product label on the sealed packaging or consult a qualified Ayurvedic physician (B.A.M.S.) for full composition, usage instructions, and suitability.",
+      "keyBenefits": [
+        "Authentic Kanti Veda Tablets formulation",
+        "Standardized 60 Tablets sealed pack",
+        "15% discount applied on original MRP",
+        "Refer to product packaging or a B.A.M.S. physician for usage guidance"
+      ],
+      "ingredients": [],
+      "dosageGuideline": "Refer to the printed product packaging or use as directed by a qualified Ayurvedic physician (B.A.M.S.).",
+      "storage": "Store in a cool, dry place away from direct sunlight and moisture. Keep the container tightly closed after each use and out of reach of children.",
+      "precautions": [
+        "Consult a qualified Ayurvedic physician (B.A.M.S.) before use, especially if pregnant, lactating, or taking other medications.",
+        "Refer to the product label for batch, manufacturing, and expiry details prior to use."
+      ],
+      "faqs": [
+        {
+          "question": "What is the pack size and price of Nayan Kanti Tab.?",
+          "answer": "Nayan Kanti Tab. is available in a 60 Tablets pack at an original price of ₹360 with 15% OFF, making the final selling price ₹306."
+        },
+        {
+          "question": "Where can I check detailed usage and ingredient information?",
+          "answer": "Please refer to the printed label on the sealed Kanti Veda product packaging, or reach out to our team at +91 9896565400 for assistance."
+        }
+      ],
+      "featured": false,
+      "bestseller": false,
+      "accentColor": "#24452D",
+      "illustrationType": "tablet-bottle"
+    },
+    {
+      "id": "kv-s2-005",
+      "slug": "keshkanti-tablets",
+      "name": "Keshkanti Tablets",
+      "category": "Tablets",
+      "categorySlug": "tablets",
+      "subtitle": "Tablets · 60 Tablets pack by Kanti Veda",
+      "mrp": 405,
+      "discountPercentage": 15,
+      "price": 344,
+      "inStock": true,
+      "stockCount": 50,
+      "packSize": "60 Tablets",
+      "form": "Tablet",
+      "shortDesc": "Kanti Veda Keshkanti Tablets (60 Tablets) — Tablets. Flat 15% OFF.",
+      "fullDesc": "Keshkanti Tablets is an authentic Kanti Veda tablets offering available in a 60 Tablets pack. Please refer to the printed product label on the sealed packaging or consult a qualified Ayurvedic physician (B.A.M.S.) for full composition, usage instructions, and suitability.",
+      "keyBenefits": [
+        "Authentic Kanti Veda Tablets formulation",
+        "Standardized 60 Tablets sealed pack",
+        "15% discount applied on original MRP",
+        "Refer to product packaging or a B.A.M.S. physician for usage guidance"
+      ],
+      "ingredients": [],
+      "dosageGuideline": "Refer to the printed product packaging or use as directed by a qualified Ayurvedic physician (B.A.M.S.).",
+      "storage": "Store in a cool, dry place away from direct sunlight and moisture. Keep the container tightly closed after each use and out of reach of children.",
+      "precautions": [
+        "Consult a qualified Ayurvedic physician (B.A.M.S.) before use, especially if pregnant, lactating, or taking other medications.",
+        "Refer to the product label for batch, manufacturing, and expiry details prior to use."
+      ],
+      "faqs": [
+        {
+          "question": "What is the pack size and price of Keshkanti Tablets?",
+          "answer": "Keshkanti Tablets is available in a 60 Tablets pack at an original price of ₹405 with 15% OFF, making the final selling price ₹344."
+        },
+        {
+          "question": "Where can I check detailed usage and ingredient information?",
+          "answer": "Please refer to the printed label on the sealed Kanti Veda product packaging, or reach out to our team at +91 9896565400 for assistance."
+        }
+      ],
+      "featured": false,
+      "bestseller": false,
+      "accentColor": "#24452D",
+      "illustrationType": "tablet-bottle"
+    },
+    {
+      "id": "kv-s2-006",
+      "slug": "uric-veda-tablet",
+      "name": "Uric Veda Tablet",
+      "category": "Tablets",
+      "categorySlug": "tablets",
+      "subtitle": "Tablets · 60 Tablets pack by Kanti Veda",
+      "mrp": 399,
+      "discountPercentage": 15,
+      "price": 339,
+      "inStock": true,
+      "stockCount": 50,
+      "packSize": "60 Tablets",
+      "form": "Tablet",
+      "shortDesc": "Kanti Veda Uric Veda Tablet (60 Tablets) — Tablets. Flat 15% OFF.",
+      "fullDesc": "Uric Veda Tablet is an authentic Kanti Veda tablets offering available in a 60 Tablets pack. Please refer to the printed product label on the sealed packaging or consult a qualified Ayurvedic physician (B.A.M.S.) for full composition, usage instructions, and suitability.",
+      "keyBenefits": [
+        "Authentic Kanti Veda Tablets formulation",
+        "Standardized 60 Tablets sealed pack",
+        "15% discount applied on original MRP",
+        "Refer to product packaging or a B.A.M.S. physician for usage guidance"
+      ],
+      "ingredients": [],
+      "dosageGuideline": "Refer to the printed product packaging or use as directed by a qualified Ayurvedic physician (B.A.M.S.).",
+      "storage": "Store in a cool, dry place away from direct sunlight and moisture. Keep the container tightly closed after each use and out of reach of children.",
+      "precautions": [
+        "Consult a qualified Ayurvedic physician (B.A.M.S.) before use, especially if pregnant, lactating, or taking other medications.",
+        "Refer to the product label for batch, manufacturing, and expiry details prior to use."
+      ],
+      "faqs": [
+        {
+          "question": "What is the pack size and price of Uric Veda Tablet?",
+          "answer": "Uric Veda Tablet is available in a 60 Tablets pack at an original price of ₹399 with 15% OFF, making the final selling price ₹339."
+        },
+        {
+          "question": "Where can I check detailed usage and ingredient information?",
+          "answer": "Please refer to the printed label on the sealed Kanti Veda product packaging, or reach out to our team at +91 9896565400 for assistance."
+        }
+      ],
+      "featured": false,
+      "bestseller": false,
+      "accentColor": "#24452D",
+      "illustrationType": "tablet-bottle"
+    },
+    {
+      "id": "kv-s2-007",
+      "slug": "uti-veda-tablet",
+      "name": "Uti Veda Tablet",
+      "category": "Tablets",
+      "categorySlug": "tablets",
+      "subtitle": "Tablets · 60 Tablets pack by Kanti Veda",
+      "mrp": 330,
+      "discountPercentage": 15,
+      "price": 281,
+      "inStock": true,
+      "stockCount": 50,
+      "packSize": "60 Tablets",
+      "form": "Tablet",
+      "shortDesc": "Kanti Veda Uti Veda Tablet (60 Tablets) — Tablets. Flat 15% OFF.",
+      "fullDesc": "Uti Veda Tablet is an authentic Kanti Veda tablets offering available in a 60 Tablets pack. Please refer to the printed product label on the sealed packaging or consult a qualified Ayurvedic physician (B.A.M.S.) for full composition, usage instructions, and suitability.",
+      "keyBenefits": [
+        "Authentic Kanti Veda Tablets formulation",
+        "Standardized 60 Tablets sealed pack",
+        "15% discount applied on original MRP",
+        "Refer to product packaging or a B.A.M.S. physician for usage guidance"
+      ],
+      "ingredients": [],
+      "dosageGuideline": "Refer to the printed product packaging or use as directed by a qualified Ayurvedic physician (B.A.M.S.).",
+      "storage": "Store in a cool, dry place away from direct sunlight and moisture. Keep the container tightly closed after each use and out of reach of children.",
+      "precautions": [
+        "Consult a qualified Ayurvedic physician (B.A.M.S.) before use, especially if pregnant, lactating, or taking other medications.",
+        "Refer to the product label for batch, manufacturing, and expiry details prior to use."
+      ],
+      "faqs": [
+        {
+          "question": "What is the pack size and price of Uti Veda Tablet?",
+          "answer": "Uti Veda Tablet is available in a 60 Tablets pack at an original price of ₹330 with 15% OFF, making the final selling price ₹281."
+        },
+        {
+          "question": "Where can I check detailed usage and ingredient information?",
+          "answer": "Please refer to the printed label on the sealed Kanti Veda product packaging, or reach out to our team at +91 9896565400 for assistance."
+        }
+      ],
+      "featured": false,
+      "bestseller": false,
+      "accentColor": "#24452D",
+      "illustrationType": "tablet-bottle"
+    },
+    {
+      "id": "kv-s2-008",
+      "slug": "kaf-veda-syurp",
+      "name": "Kaf Veda Syurp",
+      "category": "Syrup",
+      "categorySlug": "syrup",
+      "subtitle": "Syrup · 200 ml pack by Kanti Veda",
+      "mrp": 249,
+      "discountPercentage": 15,
+      "price": 212,
+      "inStock": true,
+      "stockCount": 50,
+      "packSize": "200 ml",
+      "form": "Syrup",
+      "shortDesc": "Kanti Veda Kaf Veda Syurp (200 ml) — Syrup. Flat 15% OFF.",
+      "fullDesc": "Kaf Veda Syurp is an authentic Kanti Veda syrup offering available in a 200 ml pack. Please refer to the printed product label on the sealed packaging or consult a qualified Ayurvedic physician (B.A.M.S.) for full composition, usage instructions, and suitability.",
+      "keyBenefits": [
+        "Authentic Kanti Veda Syrup formulation",
+        "Standardized 200 ml sealed pack",
+        "15% discount applied on original MRP",
+        "Refer to product packaging or a B.A.M.S. physician for usage guidance"
+      ],
+      "ingredients": [],
+      "dosageGuideline": "Refer to the printed product packaging or use as directed by a qualified Ayurvedic physician (B.A.M.S.).",
+      "storage": "Store in a cool, dry place away from direct sunlight and moisture. Keep the container tightly closed after each use and out of reach of children.",
+      "precautions": [
+        "Consult a qualified Ayurvedic physician (B.A.M.S.) before use, especially if pregnant, lactating, or taking other medications.",
+        "Refer to the product label for batch, manufacturing, and expiry details prior to use."
+      ],
+      "faqs": [
+        {
+          "question": "What is the pack size and price of Kaf Veda Syurp?",
+          "answer": "Kaf Veda Syurp is available in a 200 ml pack at an original price of ₹249 with 15% OFF, making the final selling price ₹212."
+        },
+        {
+          "question": "Where can I check detailed usage and ingredient information?",
+          "answer": "Please refer to the printed label on the sealed Kanti Veda product packaging, or reach out to our team at +91 9896565400 for assistance."
+        }
+      ],
+      "featured": false,
+      "bestseller": false,
+      "accentColor": "#24452D",
+      "illustrationType": "decoction-flask"
+    },
+    {
+      "id": "kv-s2-009",
+      "slug": "psoro-veda-veda",
+      "name": "Psoro Veda Veda",
+      "category": "Tablets",
+      "categorySlug": "tablets",
+      "subtitle": "Tablets · 60 Tablets pack by Kanti Veda",
+      "mrp": 399,
+      "discountPercentage": 15,
+      "price": 339,
+      "inStock": true,
+      "stockCount": 50,
+      "packSize": "60 Tablets",
+      "form": "Tablet",
+      "imageUrl": "/Images/Psoro Veda.png",
+      "shortDesc": "Kanti Veda Psoro Veda Veda (60 Tablets) — Tablets. Flat 15% OFF.",
+      "fullDesc": "Psoro Veda Veda is an authentic Kanti Veda tablets offering available in a 60 Tablets pack. Please refer to the printed product label on the sealed packaging or consult a qualified Ayurvedic physician (B.A.M.S.) for full composition, usage instructions, and suitability.",
+      "keyBenefits": [
+        "Authentic Kanti Veda Tablets formulation",
+        "Standardized 60 Tablets sealed pack",
+        "15% discount applied on original MRP",
+        "Refer to product packaging or a B.A.M.S. physician for usage guidance"
+      ],
+      "ingredients": [],
+      "dosageGuideline": "Refer to the printed product packaging or use as directed by a qualified Ayurvedic physician (B.A.M.S.).",
+      "storage": "Store in a cool, dry place away from direct sunlight and moisture. Keep the container tightly closed after each use and out of reach of children.",
+      "precautions": [
+        "Consult a qualified Ayurvedic physician (B.A.M.S.) before use, especially if pregnant, lactating, or taking other medications.",
+        "Refer to the product label for batch, manufacturing, and expiry details prior to use."
+      ],
+      "faqs": [
+        {
+          "question": "What is the pack size and price of Psoro Veda Veda?",
+          "answer": "Psoro Veda Veda is available in a 60 Tablets pack at an original price of ₹399 with 15% OFF, making the final selling price ₹339."
+        },
+        {
+          "question": "Where can I check detailed usage and ingredient information?",
+          "answer": "Please refer to the printed label on the sealed Kanti Veda product packaging, or reach out to our team at +91 9896565400 for assistance."
+        }
+      ],
+      "featured": false,
+      "bestseller": false,
+      "accentColor": "#24452D",
+      "illustrationType": "tablet-bottle"
+    },
+    {
+      "id": "kv-s2-010",
+      "slug": "prost-veda-tablet",
+      "name": "Prost Veda Tablet",
+      "category": "Tablets",
+      "categorySlug": "tablets",
+      "subtitle": "Tablets · 60 Tablets pack by Kanti Veda",
+      "mrp": 399,
+      "discountPercentage": 15,
+      "price": 339,
+      "inStock": true,
+      "stockCount": 50,
+      "packSize": "60 Tablets",
+      "form": "Tablet",
+      "imageUrl": "/Images/Prost Veda.png",
+      "shortDesc": "Kanti Veda Prost Veda Tablet (60 Tablets) — Tablets. Flat 15% OFF.",
+      "fullDesc": "Prost Veda Tablet is an authentic Kanti Veda tablets offering available in a 60 Tablets pack. Please refer to the printed product label on the sealed packaging or consult a qualified Ayurvedic physician (B.A.M.S.) for full composition, usage instructions, and suitability.",
+      "keyBenefits": [
+        "Authentic Kanti Veda Tablets formulation",
+        "Standardized 60 Tablets sealed pack",
+        "15% discount applied on original MRP",
+        "Refer to product packaging or a B.A.M.S. physician for usage guidance"
+      ],
+      "ingredients": [],
+      "dosageGuideline": "Refer to the printed product packaging or use as directed by a qualified Ayurvedic physician (B.A.M.S.).",
+      "storage": "Store in a cool, dry place away from direct sunlight and moisture. Keep the container tightly closed after each use and out of reach of children.",
+      "precautions": [
+        "Consult a qualified Ayurvedic physician (B.A.M.S.) before use, especially if pregnant, lactating, or taking other medications.",
+        "Refer to the product label for batch, manufacturing, and expiry details prior to use."
+      ],
+      "faqs": [
+        {
+          "question": "What is the pack size and price of Prost Veda Tablet?",
+          "answer": "Prost Veda Tablet is available in a 60 Tablets pack at an original price of ₹399 with 15% OFF, making the final selling price ₹339."
+        },
+        {
+          "question": "Where can I check detailed usage and ingredient information?",
+          "answer": "Please refer to the printed label on the sealed Kanti Veda product packaging, or reach out to our team at +91 9896565400 for assistance."
+        }
+      ],
+      "featured": false,
+      "bestseller": false,
+      "accentColor": "#24452D",
+      "illustrationType": "tablet-bottle"
+    },
+    {
+      "id": "kv-s2-011",
+      "slug": "roopsudha-rasayan",
+      "name": "Roopsudha Rasayan",
+      "category": "Rasayan",
+      "categorySlug": "rasayan",
+      "subtitle": "Rasayan · 100 gm pack by Kanti Veda",
+      "mrp": 499,
+      "discountPercentage": 15,
+      "price": 424,
+      "inStock": true,
+      "stockCount": 50,
+      "packSize": "100 gm",
+      "form": "Rasayan",
+      "imageUrl": "/Images/Roop Sudha Rasayan.png",
+      "shortDesc": "Kanti Veda Roopsudha Rasayan (100 gm) — Rasayan. Flat 15% OFF.",
+      "fullDesc": "Roopsudha Rasayan is an authentic Kanti Veda rasayan offering available in a 100 gm pack. Please refer to the printed product label on the sealed packaging or consult a qualified Ayurvedic physician (B.A.M.S.) for full composition, usage instructions, and suitability.",
+      "keyBenefits": [
+        "Authentic Kanti Veda Rasayan formulation",
+        "Standardized 100 gm sealed pack",
+        "15% discount applied on original MRP",
+        "Refer to product packaging or a B.A.M.S. physician for usage guidance"
+      ],
+      "ingredients": [],
+      "dosageGuideline": "Refer to the printed product packaging or use as directed by a qualified Ayurvedic physician (B.A.M.S.).",
+      "storage": "Store in a cool, dry place away from direct sunlight and moisture. Keep the container tightly closed after each use and out of reach of children.",
+      "precautions": [
+        "Consult a qualified Ayurvedic physician (B.A.M.S.) before use, especially if pregnant, lactating, or taking other medications.",
+        "Refer to the product label for batch, manufacturing, and expiry details prior to use."
+      ],
+      "faqs": [
+        {
+          "question": "What is the pack size and price of Roopsudha Rasayan?",
+          "answer": "Roopsudha Rasayan is available in a 100 gm pack at an original price of ₹499 with 15% OFF, making the final selling price ₹424."
+        },
+        {
+          "question": "Where can I check detailed usage and ingredient information?",
+          "answer": "Please refer to the printed label on the sealed Kanti Veda product packaging, or reach out to our team at +91 9896565400 for assistance."
+        }
+      ],
+      "featured": false,
+      "bestseller": false,
+      "accentColor": "#24452D",
+      "illustrationType": "herbal-paste"
+    },
+    {
+      "id": "kv-s2-012",
+      "slug": "nerves-shakti",
+      "name": "Nerves Shakti",
+      "category": "Tablets",
+      "categorySlug": "tablets",
+      "subtitle": "Tablets · 60 Tablets pack by Kanti Veda",
+      "mrp": 399,
+      "discountPercentage": 15,
+      "price": 339,
+      "inStock": true,
+      "stockCount": 50,
+      "packSize": "60 Tablets",
+      "form": "Tablet",
+      "imageUrl": "/Images/Nerves Shakti.png",
+      "shortDesc": "Kanti Veda Nerves Shakti (60 Tablets) — Tablets. Flat 15% OFF.",
+      "fullDesc": "Nerves Shakti is an authentic Kanti Veda tablets offering available in a 60 Tablets pack. Please refer to the printed product label on the sealed packaging or consult a qualified Ayurvedic physician (B.A.M.S.) for full composition, usage instructions, and suitability.",
+      "keyBenefits": [
+        "Authentic Kanti Veda Tablets formulation",
+        "Standardized 60 Tablets sealed pack",
+        "15% discount applied on original MRP",
+        "Refer to product packaging or a B.A.M.S. physician for usage guidance"
+      ],
+      "ingredients": [],
+      "dosageGuideline": "Refer to the printed product packaging or use as directed by a qualified Ayurvedic physician (B.A.M.S.).",
+      "storage": "Store in a cool, dry place away from direct sunlight and moisture. Keep the container tightly closed after each use and out of reach of children.",
+      "precautions": [
+        "Consult a qualified Ayurvedic physician (B.A.M.S.) before use, especially if pregnant, lactating, or taking other medications.",
+        "Refer to the product label for batch, manufacturing, and expiry details prior to use."
+      ],
+      "faqs": [
+        {
+          "question": "What is the pack size and price of Nerves Shakti?",
+          "answer": "Nerves Shakti is available in a 60 Tablets pack at an original price of ₹399 with 15% OFF, making the final selling price ₹339."
+        },
+        {
+          "question": "Where can I check detailed usage and ingredient information?",
+          "answer": "Please refer to the printed label on the sealed Kanti Veda product packaging, or reach out to our team at +91 9896565400 for assistance."
+        }
+      ],
+      "featured": false,
+      "bestseller": false,
+      "accentColor": "#24452D",
+      "illustrationType": "tablet-bottle"
+    },
+    {
+      "id": "kv-s2-013",
+      "slug": "chloesto-veda-tablet",
+      "name": "Chloesto Veda Tablet",
+      "category": "Tablets",
+      "categorySlug": "tablets",
+      "subtitle": "Tablets · 60 Tablets pack by Kanti Veda",
+      "mrp": 399,
+      "discountPercentage": 15,
+      "price": 339,
+      "inStock": true,
+      "stockCount": 50,
+      "packSize": "60 Tablets",
+      "form": "Tablet",
+      "imageUrl": "/Images/Cholestro Veda.png",
+      "shortDesc": "Kanti Veda Chloesto Veda Tablet (60 Tablets) — Tablets. Flat 15% OFF.",
+      "fullDesc": "Chloesto Veda Tablet is an authentic Kanti Veda tablets offering available in a 60 Tablets pack. Please refer to the printed product label on the sealed packaging or consult a qualified Ayurvedic physician (B.A.M.S.) for full composition, usage instructions, and suitability.",
+      "keyBenefits": [
+        "Authentic Kanti Veda Tablets formulation",
+        "Standardized 60 Tablets sealed pack",
+        "15% discount applied on original MRP",
+        "Refer to product packaging or a B.A.M.S. physician for usage guidance"
+      ],
+      "ingredients": [],
+      "dosageGuideline": "Refer to the printed product packaging or use as directed by a qualified Ayurvedic physician (B.A.M.S.).",
+      "storage": "Store in a cool, dry place away from direct sunlight and moisture. Keep the container tightly closed after each use and out of reach of children.",
+      "precautions": [
+        "Consult a qualified Ayurvedic physician (B.A.M.S.) before use, especially if pregnant, lactating, or taking other medications.",
+        "Refer to the product label for batch, manufacturing, and expiry details prior to use."
+      ],
+      "faqs": [
+        {
+          "question": "What is the pack size and price of Chloesto Veda Tablet?",
+          "answer": "Chloesto Veda Tablet is available in a 60 Tablets pack at an original price of ₹399 with 15% OFF, making the final selling price ₹339."
+        },
+        {
+          "question": "Where can I check detailed usage and ingredient information?",
+          "answer": "Please refer to the printed label on the sealed Kanti Veda product packaging, or reach out to our team at +91 9896565400 for assistance."
+        }
+      ],
+      "featured": false,
+      "bestseller": false,
+      "accentColor": "#24452D",
+      "illustrationType": "tablet-bottle"
+    },
+    {
+      "id": "kv-s2-014",
+      "slug": "stress-veda-tablet",
+      "name": "Stress Veda Tablet",
+      "category": "Tablets",
+      "categorySlug": "tablets",
+      "subtitle": "Tablets · 60 Tablets pack by Kanti Veda",
+      "mrp": 399,
+      "discountPercentage": 15,
+      "price": 339,
+      "inStock": true,
+      "stockCount": 50,
+      "packSize": "60 Tablets",
+      "form": "Tablet",
+      "imageUrl": "/Images/Stress Veda.png",
+      "shortDesc": "Kanti Veda Stress Veda Tablet (60 Tablets) — Tablets. Flat 15% OFF.",
+      "fullDesc": "Stress Veda Tablet is an authentic Kanti Veda tablets offering available in a 60 Tablets pack. Please refer to the printed product label on the sealed packaging or consult a qualified Ayurvedic physician (B.A.M.S.) for full composition, usage instructions, and suitability.",
+      "keyBenefits": [
+        "Authentic Kanti Veda Tablets formulation",
+        "Standardized 60 Tablets sealed pack",
+        "15% discount applied on original MRP",
+        "Refer to product packaging or a B.A.M.S. physician for usage guidance"
+      ],
+      "ingredients": [],
+      "dosageGuideline": "Refer to the printed product packaging or use as directed by a qualified Ayurvedic physician (B.A.M.S.).",
+      "storage": "Store in a cool, dry place away from direct sunlight and moisture. Keep the container tightly closed after each use and out of reach of children.",
+      "precautions": [
+        "Consult a qualified Ayurvedic physician (B.A.M.S.) before use, especially if pregnant, lactating, or taking other medications.",
+        "Refer to the product label for batch, manufacturing, and expiry details prior to use."
+      ],
+      "faqs": [
+        {
+          "question": "What is the pack size and price of Stress Veda Tablet?",
+          "answer": "Stress Veda Tablet is available in a 60 Tablets pack at an original price of ₹399 with 15% OFF, making the final selling price ₹339."
+        },
+        {
+          "question": "Where can I check detailed usage and ingredient information?",
+          "answer": "Please refer to the printed label on the sealed Kanti Veda product packaging, or reach out to our team at +91 9896565400 for assistance."
+        }
+      ],
+      "featured": false,
+      "bestseller": false,
+      "accentColor": "#24452D",
+      "illustrationType": "tablet-bottle"
+    },
+    {
+      "id": "kv-s2-015",
+      "slug": "neuro-kanti-tablet",
+      "name": "Neuro Kanti Tablet",
+      "category": "Tablets",
+      "categorySlug": "tablets",
+      "subtitle": "Tablets · 60 Tablets pack by Kanti Veda",
+      "mrp": 390,
+      "discountPercentage": 15,
+      "price": 332,
+      "inStock": true,
+      "stockCount": 50,
+      "packSize": "60 Tablets",
+      "form": "Tablet",
+      "imageUrl": "/Images/Neuro Kanti Tablets.png",
+      "shortDesc": "Kanti Veda Neuro Kanti Tablet (60 Tablets) — Tablets. Flat 15% OFF.",
+      "fullDesc": "Neuro Kanti Tablet is an authentic Kanti Veda tablets offering available in a 60 Tablets pack. Please refer to the printed product label on the sealed packaging or consult a qualified Ayurvedic physician (B.A.M.S.) for full composition, usage instructions, and suitability.",
+      "keyBenefits": [
+        "Authentic Kanti Veda Tablets formulation",
+        "Standardized 60 Tablets sealed pack",
+        "15% discount applied on original MRP",
+        "Refer to product packaging or a B.A.M.S. physician for usage guidance"
+      ],
+      "ingredients": [],
+      "dosageGuideline": "Refer to the printed product packaging or use as directed by a qualified Ayurvedic physician (B.A.M.S.).",
+      "storage": "Store in a cool, dry place away from direct sunlight and moisture. Keep the container tightly closed after each use and out of reach of children.",
+      "precautions": [
+        "Consult a qualified Ayurvedic physician (B.A.M.S.) before use, especially if pregnant, lactating, or taking other medications.",
+        "Refer to the product label for batch, manufacturing, and expiry details prior to use."
+      ],
+      "faqs": [
+        {
+          "question": "What is the pack size and price of Neuro Kanti Tablet?",
+          "answer": "Neuro Kanti Tablet is available in a 60 Tablets pack at an original price of ₹390 with 15% OFF, making the final selling price ₹332."
+        },
+        {
+          "question": "Where can I check detailed usage and ingredient information?",
+          "answer": "Please refer to the printed label on the sealed Kanti Veda product packaging, or reach out to our team at +91 9896565400 for assistance."
+        }
+      ],
+      "featured": false,
+      "bestseller": false,
+      "accentColor": "#24452D",
+      "illustrationType": "tablet-bottle"
+    },
+    {
+      "id": "kv-s2-016",
+      "slug": "devstone-tablet",
+      "name": "Devstone Tablet",
+      "category": "Tablets",
+      "categorySlug": "tablets",
+      "subtitle": "Tablets · 60 Tablets pack by Kanti Veda",
+      "mrp": 399,
+      "discountPercentage": 15,
+      "price": 339,
+      "inStock": true,
+      "stockCount": 50,
+      "packSize": "60 Tablets",
+      "form": "Tablet",
+      "imageUrl": "/Images/Devstone D.S..png",
+      "shortDesc": "Kanti Veda Devstone Tablet (60 Tablets) — Tablets. Flat 15% OFF.",
+      "fullDesc": "Devstone Tablet is an authentic Kanti Veda tablets offering available in a 60 Tablets pack. Please refer to the printed product label on the sealed packaging or consult a qualified Ayurvedic physician (B.A.M.S.) for full composition, usage instructions, and suitability.",
+      "keyBenefits": [
+        "Authentic Kanti Veda Tablets formulation",
+        "Standardized 60 Tablets sealed pack",
+        "15% discount applied on original MRP",
+        "Refer to product packaging or a B.A.M.S. physician for usage guidance"
+      ],
+      "ingredients": [],
+      "dosageGuideline": "Refer to the printed product packaging or use as directed by a qualified Ayurvedic physician (B.A.M.S.).",
+      "storage": "Store in a cool, dry place away from direct sunlight and moisture. Keep the container tightly closed after each use and out of reach of children.",
+      "precautions": [
+        "Consult a qualified Ayurvedic physician (B.A.M.S.) before use, especially if pregnant, lactating, or taking other medications.",
+        "Refer to the product label for batch, manufacturing, and expiry details prior to use."
+      ],
+      "faqs": [
+        {
+          "question": "What is the pack size and price of Devstone Tablet?",
+          "answer": "Devstone Tablet is available in a 60 Tablets pack at an original price of ₹399 with 15% OFF, making the final selling price ₹339."
+        },
+        {
+          "question": "Where can I check detailed usage and ingredient information?",
+          "answer": "Please refer to the printed label on the sealed Kanti Veda product packaging, or reach out to our team at +91 9896565400 for assistance."
+        }
+      ],
+      "featured": false,
+      "bestseller": false,
+      "accentColor": "#24452D",
+      "illustrationType": "tablet-bottle"
+    },
+    {
+      "id": "kv-s2-017",
+      "slug": "spermo-veda",
+      "name": "Spermo Veda",
+      "category": "Tablets",
+      "categorySlug": "tablets",
+      "subtitle": "Tablets · 60 Tablets pack by Kanti Veda",
+      "mrp": 690,
+      "discountPercentage": 15,
+      "price": 587,
+      "inStock": true,
+      "stockCount": 50,
+      "packSize": "60 Tablets",
+      "form": "Tablet",
+      "imageUrl": "/Images/Spermo Veda Gold.png",
+      "shortDesc": "Kanti Veda Spermo Veda (60 Tablets) — Tablets. Flat 15% OFF.",
+      "fullDesc": "Spermo Veda is an authentic Kanti Veda tablets offering available in a 60 Tablets pack. Please refer to the printed product label on the sealed packaging or consult a qualified Ayurvedic physician (B.A.M.S.) for full composition, usage instructions, and suitability.",
+      "keyBenefits": [
+        "Authentic Kanti Veda Tablets formulation",
+        "Standardized 60 Tablets sealed pack",
+        "15% discount applied on original MRP",
+        "Refer to product packaging or a B.A.M.S. physician for usage guidance"
+      ],
+      "ingredients": [],
+      "dosageGuideline": "Refer to the printed product packaging or use as directed by a qualified Ayurvedic physician (B.A.M.S.).",
+      "storage": "Store in a cool, dry place away from direct sunlight and moisture. Keep the container tightly closed after each use and out of reach of children.",
+      "precautions": [
+        "Consult a qualified Ayurvedic physician (B.A.M.S.) before use, especially if pregnant, lactating, or taking other medications.",
+        "Refer to the product label for batch, manufacturing, and expiry details prior to use."
+      ],
+      "faqs": [
+        {
+          "question": "What is the pack size and price of Spermo Veda?",
+          "answer": "Spermo Veda is available in a 60 Tablets pack at an original price of ₹690 with 15% OFF, making the final selling price ₹587."
+        },
+        {
+          "question": "Where can I check detailed usage and ingredient information?",
+          "answer": "Please refer to the printed label on the sealed Kanti Veda product packaging, or reach out to our team at +91 9896565400 for assistance."
+        }
+      ],
+      "featured": false,
+      "bestseller": false,
+      "accentColor": "#24452D",
+      "illustrationType": "tablet-bottle"
+    },
+    {
+      "id": "kv-s2-018",
+      "slug": "health-shakti-gold-tablet",
+      "name": "Health Shakti Gold Tablet",
+      "category": "Tablets",
+      "categorySlug": "tablets",
+      "subtitle": "Tablets · 60 Tablets pack by Kanti Veda",
+      "mrp": 396,
+      "discountPercentage": 15,
+      "price": 337,
+      "inStock": true,
+      "stockCount": 50,
+      "packSize": "60 Tablets",
+      "form": "Tablet",
+      "imageUrl": "/Images/Health Shakti Gold.png",
+      "shortDesc": "Kanti Veda Health Shakti Gold Tablet (60 Tablets) — Tablets. Flat 15% OFF.",
+      "fullDesc": "Health Shakti Gold Tablet is an authentic Kanti Veda tablets offering available in a 60 Tablets pack. Please refer to the printed product label on the sealed packaging or consult a qualified Ayurvedic physician (B.A.M.S.) for full composition, usage instructions, and suitability.",
+      "keyBenefits": [
+        "Authentic Kanti Veda Tablets formulation",
+        "Standardized 60 Tablets sealed pack",
+        "15% discount applied on original MRP",
+        "Refer to product packaging or a B.A.M.S. physician for usage guidance"
+      ],
+      "ingredients": [],
+      "dosageGuideline": "Refer to the printed product packaging or use as directed by a qualified Ayurvedic physician (B.A.M.S.).",
+      "storage": "Store in a cool, dry place away from direct sunlight and moisture. Keep the container tightly closed after each use and out of reach of children.",
+      "precautions": [
+        "Consult a qualified Ayurvedic physician (B.A.M.S.) before use, especially if pregnant, lactating, or taking other medications.",
+        "Refer to the product label for batch, manufacturing, and expiry details prior to use."
+      ],
+      "faqs": [
+        {
+          "question": "What is the pack size and price of Health Shakti Gold Tablet?",
+          "answer": "Health Shakti Gold Tablet is available in a 60 Tablets pack at an original price of ₹396 with 15% OFF, making the final selling price ₹337."
+        },
+        {
+          "question": "Where can I check detailed usage and ingredient information?",
+          "answer": "Please refer to the printed label on the sealed Kanti Veda product packaging, or reach out to our team at +91 9896565400 for assistance."
+        }
+      ],
+      "featured": false,
+      "bestseller": false,
+      "accentColor": "#24452D",
+      "illustrationType": "tablet-bottle"
+    },
+    {
+      "id": "kv-s2-019",
+      "slug": "detox-veda-tablet",
+      "name": "Detox Veda Tablet",
+      "category": "Tablets",
+      "categorySlug": "tablets",
+      "subtitle": "Tablets · 60 Tablets pack by Kanti Veda",
+      "mrp": 430,
+      "discountPercentage": 15,
+      "price": 366,
+      "inStock": true,
+      "stockCount": 50,
+      "packSize": "60 Tablets",
+      "form": "Tablet",
+      "shortDesc": "Kanti Veda Detox Veda Tablet (60 Tablets) — Tablets. Flat 15% OFF.",
+      "fullDesc": "Detox Veda Tablet is an authentic Kanti Veda tablets offering available in a 60 Tablets pack. Please refer to the printed product label on the sealed packaging or consult a qualified Ayurvedic physician (B.A.M.S.) for full composition, usage instructions, and suitability.",
+      "keyBenefits": [
+        "Authentic Kanti Veda Tablets formulation",
+        "Standardized 60 Tablets sealed pack",
+        "15% discount applied on original MRP",
+        "Refer to product packaging or a B.A.M.S. physician for usage guidance"
+      ],
+      "ingredients": [],
+      "dosageGuideline": "Refer to the printed product packaging or use as directed by a qualified Ayurvedic physician (B.A.M.S.).",
+      "storage": "Store in a cool, dry place away from direct sunlight and moisture. Keep the container tightly closed after each use and out of reach of children.",
+      "precautions": [
+        "Consult a qualified Ayurvedic physician (B.A.M.S.) before use, especially if pregnant, lactating, or taking other medications.",
+        "Refer to the product label for batch, manufacturing, and expiry details prior to use."
+      ],
+      "faqs": [
+        {
+          "question": "What is the pack size and price of Detox Veda Tablet?",
+          "answer": "Detox Veda Tablet is available in a 60 Tablets pack at an original price of ₹430 with 15% OFF, making the final selling price ₹366."
+        },
+        {
+          "question": "Where can I check detailed usage and ingredient information?",
+          "answer": "Please refer to the printed label on the sealed Kanti Veda product packaging, or reach out to our team at +91 9896565400 for assistance."
+        }
+      ],
+      "featured": false,
+      "bestseller": false,
+      "accentColor": "#24452D",
+      "illustrationType": "tablet-bottle"
+    },
+    {
+      "id": "kv-s2-020",
+      "slug": "slim-kanti-tablet",
+      "name": "Slim Kanti Tablet",
+      "category": "Tablets",
+      "categorySlug": "tablets",
+      "subtitle": "Tablets · 60 Tablets pack by Kanti Veda",
+      "mrp": 399,
+      "discountPercentage": 15,
+      "price": 339,
+      "inStock": true,
+      "stockCount": 50,
+      "packSize": "60 Tablets",
+      "form": "Tablet",
+      "shortDesc": "Kanti Veda Slim Kanti Tablet (60 Tablets) — Tablets. Flat 15% OFF.",
+      "fullDesc": "Slim Kanti Tablet is an authentic Kanti Veda tablets offering available in a 60 Tablets pack. Please refer to the printed product label on the sealed packaging or consult a qualified Ayurvedic physician (B.A.M.S.) for full composition, usage instructions, and suitability.",
+      "keyBenefits": [
+        "Authentic Kanti Veda Tablets formulation",
+        "Standardized 60 Tablets sealed pack",
+        "15% discount applied on original MRP",
+        "Refer to product packaging or a B.A.M.S. physician for usage guidance"
+      ],
+      "ingredients": [],
+      "dosageGuideline": "Refer to the printed product packaging or use as directed by a qualified Ayurvedic physician (B.A.M.S.).",
+      "storage": "Store in a cool, dry place away from direct sunlight and moisture. Keep the container tightly closed after each use and out of reach of children.",
+      "precautions": [
+        "Consult a qualified Ayurvedic physician (B.A.M.S.) before use, especially if pregnant, lactating, or taking other medications.",
+        "Refer to the product label for batch, manufacturing, and expiry details prior to use."
+      ],
+      "faqs": [
+        {
+          "question": "What is the pack size and price of Slim Kanti Tablet?",
+          "answer": "Slim Kanti Tablet is available in a 60 Tablets pack at an original price of ₹399 with 15% OFF, making the final selling price ₹339."
+        },
+        {
+          "question": "Where can I check detailed usage and ingredient information?",
+          "answer": "Please refer to the printed label on the sealed Kanti Veda product packaging, or reach out to our team at +91 9896565400 for assistance."
+        }
+      ],
+      "featured": false,
+      "bestseller": false,
+      "accentColor": "#24452D",
+      "illustrationType": "tablet-bottle"
+    },
+    {
+      "id": "kv-s2-021",
+      "slug": "akarkar-powder-irani-akarkar",
+      "name": "Akarkar Powder (Irani Akarkar)",
+      "category": "Pure Herbs",
+      "categorySlug": "pure-herbs",
+      "subtitle": "Pure Herbs · 50 gm pack by Kanti Veda",
+      "mrp": 750,
+      "discountPercentage": 15,
+      "price": 638,
+      "inStock": true,
+      "stockCount": 50,
+      "packSize": "50 gm",
+      "form": "Churna",
+      "imageUrl": "/Images/Akarkar Powder.png",
+      "shortDesc": "Kanti Veda Akarkar Powder (Irani Akarkar) (50 gm) — Pure Herbs. Flat 15% OFF.",
+      "fullDesc": "Akarkar Powder (Irani Akarkar) is an authentic Kanti Veda pure herbs offering available in a 50 gm pack. Please refer to the printed product label on the sealed packaging or consult a qualified Ayurvedic physician (B.A.M.S.) for full composition, usage instructions, and suitability.",
+      "keyBenefits": [
+        "Authentic Kanti Veda Pure Herbs formulation",
+        "Standardized 50 gm sealed pack",
+        "15% discount applied on original MRP",
+        "Refer to product packaging or a B.A.M.S. physician for usage guidance"
+      ],
+      "ingredients": [],
+      "dosageGuideline": "Refer to the printed product packaging or use as directed by a qualified Ayurvedic physician (B.A.M.S.).",
+      "storage": "Store in a cool, dry place away from direct sunlight and moisture. Keep the container tightly closed after each use and out of reach of children.",
+      "precautions": [
+        "Consult a qualified Ayurvedic physician (B.A.M.S.) before use, especially if pregnant, lactating, or taking other medications.",
+        "Refer to the product label for batch, manufacturing, and expiry details prior to use."
+      ],
+      "faqs": [
+        {
+          "question": "What is the pack size and price of Akarkar Powder (Irani Akarkar)?",
+          "answer": "Akarkar Powder (Irani Akarkar) is available in a 50 gm pack at an original price of ₹750 with 15% OFF, making the final selling price ₹638."
+        },
+        {
+          "question": "Where can I check detailed usage and ingredient information?",
+          "answer": "Please refer to the printed label on the sealed Kanti Veda product packaging, or reach out to our team at +91 9896565400 for assistance."
+        }
+      ],
+      "featured": false,
+      "bestseller": false,
+      "accentColor": "#24452D",
+      "illustrationType": "churna-jar"
+    },
+    {
+      "id": "kv-s2-022",
+      "slug": "amla-powder",
+      "name": "Amla Powder",
+      "category": "Pure Herbs",
+      "categorySlug": "pure-herbs",
+      "subtitle": "Pure Herbs · 80 gm pack by Kanti Veda",
+      "mrp": 96,
+      "discountPercentage": 15,
+      "price": 82,
+      "inStock": true,
+      "stockCount": 50,
+      "packSize": "80 gm",
+      "form": "Churna",
+      "imageUrl": "/Images/Amla Powder.png",
+      "shortDesc": "Kanti Veda Amla Powder (80 gm) — Pure Herbs. Flat 15% OFF.",
+      "fullDesc": "Amla Powder is an authentic Kanti Veda pure herbs offering available in a 80 gm pack. Please refer to the printed product label on the sealed packaging or consult a qualified Ayurvedic physician (B.A.M.S.) for full composition, usage instructions, and suitability.",
+      "keyBenefits": [
+        "Authentic Kanti Veda Pure Herbs formulation",
+        "Standardized 80 gm sealed pack",
+        "15% discount applied on original MRP",
+        "Refer to product packaging or a B.A.M.S. physician for usage guidance"
+      ],
+      "ingredients": [],
+      "dosageGuideline": "Refer to the printed product packaging or use as directed by a qualified Ayurvedic physician (B.A.M.S.).",
+      "storage": "Store in a cool, dry place away from direct sunlight and moisture. Keep the container tightly closed after each use and out of reach of children.",
+      "precautions": [
+        "Consult a qualified Ayurvedic physician (B.A.M.S.) before use, especially if pregnant, lactating, or taking other medications.",
+        "Refer to the product label for batch, manufacturing, and expiry details prior to use."
+      ],
+      "faqs": [
+        {
+          "question": "What is the pack size and price of Amla Powder?",
+          "answer": "Amla Powder is available in a 80 gm pack at an original price of ₹96 with 15% OFF, making the final selling price ₹82."
+        },
+        {
+          "question": "Where can I check detailed usage and ingredient information?",
+          "answer": "Please refer to the printed label on the sealed Kanti Veda product packaging, or reach out to our team at +91 9896565400 for assistance."
+        }
+      ],
+      "featured": false,
+      "bestseller": false,
+      "accentColor": "#24452D",
+      "illustrationType": "churna-jar"
+    },
+    {
+      "id": "kv-s2-023",
+      "slug": "ashwagandha-powder",
+      "name": "Ashwagandha Powder",
+      "category": "Pure Herbs",
+      "categorySlug": "pure-herbs",
+      "subtitle": "Pure Herbs · 80 gm pack by Kanti Veda",
+      "mrp": 178,
+      "discountPercentage": 15,
+      "price": 151,
+      "inStock": true,
+      "stockCount": 50,
+      "packSize": "80 gm",
+      "form": "Churna",
+      "shortDesc": "Kanti Veda Ashwagandha Powder (80 gm) — Pure Herbs. Flat 15% OFF.",
+      "fullDesc": "Ashwagandha Powder is an authentic Kanti Veda pure herbs offering available in a 80 gm pack. Please refer to the printed product label on the sealed packaging or consult a qualified Ayurvedic physician (B.A.M.S.) for full composition, usage instructions, and suitability.",
+      "keyBenefits": [
+        "Authentic Kanti Veda Pure Herbs formulation",
+        "Standardized 80 gm sealed pack",
+        "15% discount applied on original MRP",
+        "Refer to product packaging or a B.A.M.S. physician for usage guidance"
+      ],
+      "ingredients": [],
+      "dosageGuideline": "Refer to the printed product packaging or use as directed by a qualified Ayurvedic physician (B.A.M.S.).",
+      "storage": "Store in a cool, dry place away from direct sunlight and moisture. Keep the container tightly closed after each use and out of reach of children.",
+      "precautions": [
+        "Consult a qualified Ayurvedic physician (B.A.M.S.) before use, especially if pregnant, lactating, or taking other medications.",
+        "Refer to the product label for batch, manufacturing, and expiry details prior to use."
+      ],
+      "faqs": [
+        {
+          "question": "What is the pack size and price of Ashwagandha Powder?",
+          "answer": "Ashwagandha Powder is available in a 80 gm pack at an original price of ₹178 with 15% OFF, making the final selling price ₹151."
+        },
+        {
+          "question": "Where can I check detailed usage and ingredient information?",
+          "answer": "Please refer to the printed label on the sealed Kanti Veda product packaging, or reach out to our team at +91 9896565400 for assistance."
+        }
+      ],
+      "featured": false,
+      "bestseller": false,
+      "accentColor": "#24452D",
+      "illustrationType": "churna-jar"
+    },
+    {
+      "id": "kv-s2-024",
+      "slug": "atibala-powder",
+      "name": "Atibala Powder",
+      "category": "Pure Herbs",
+      "categorySlug": "pure-herbs",
+      "subtitle": "Pure Herbs · 80 gm pack by Kanti Veda",
+      "mrp": 148,
+      "discountPercentage": 15,
+      "price": 126,
+      "inStock": true,
+      "stockCount": 50,
+      "packSize": "80 gm",
+      "form": "Churna",
+      "shortDesc": "Kanti Veda Atibala Powder (80 gm) — Pure Herbs. Flat 15% OFF.",
+      "fullDesc": "Atibala Powder is an authentic Kanti Veda pure herbs offering available in a 80 gm pack. Please refer to the printed product label on the sealed packaging or consult a qualified Ayurvedic physician (B.A.M.S.) for full composition, usage instructions, and suitability.",
+      "keyBenefits": [
+        "Authentic Kanti Veda Pure Herbs formulation",
+        "Standardized 80 gm sealed pack",
+        "15% discount applied on original MRP",
+        "Refer to product packaging or a B.A.M.S. physician for usage guidance"
+      ],
+      "ingredients": [],
+      "dosageGuideline": "Refer to the printed product packaging or use as directed by a qualified Ayurvedic physician (B.A.M.S.).",
+      "storage": "Store in a cool, dry place away from direct sunlight and moisture. Keep the container tightly closed after each use and out of reach of children.",
+      "precautions": [
+        "Consult a qualified Ayurvedic physician (B.A.M.S.) before use, especially if pregnant, lactating, or taking other medications.",
+        "Refer to the product label for batch, manufacturing, and expiry details prior to use."
+      ],
+      "faqs": [
+        {
+          "question": "What is the pack size and price of Atibala Powder?",
+          "answer": "Atibala Powder is available in a 80 gm pack at an original price of ₹148 with 15% OFF, making the final selling price ₹126."
+        },
+        {
+          "question": "Where can I check detailed usage and ingredient information?",
+          "answer": "Please refer to the printed label on the sealed Kanti Veda product packaging, or reach out to our team at +91 9896565400 for assistance."
+        }
+      ],
+      "featured": false,
+      "bestseller": false,
+      "accentColor": "#24452D",
+      "illustrationType": "churna-jar"
+    },
+    {
+      "id": "kv-s2-025",
+      "slug": "badi-harad-powder",
+      "name": "Badi Harad Powder",
+      "category": "Pure Herbs",
+      "categorySlug": "pure-herbs",
+      "subtitle": "Pure Herbs · 80 gm pack by Kanti Veda",
+      "mrp": 132,
+      "discountPercentage": 15,
+      "price": 112,
+      "inStock": true,
+      "stockCount": 50,
+      "packSize": "80 gm",
+      "form": "Churna",
+      "shortDesc": "Kanti Veda Badi Harad Powder (80 gm) — Pure Herbs. Flat 15% OFF.",
+      "fullDesc": "Badi Harad Powder is an authentic Kanti Veda pure herbs offering available in a 80 gm pack. Please refer to the printed product label on the sealed packaging or consult a qualified Ayurvedic physician (B.A.M.S.) for full composition, usage instructions, and suitability.",
+      "keyBenefits": [
+        "Authentic Kanti Veda Pure Herbs formulation",
+        "Standardized 80 gm sealed pack",
+        "15% discount applied on original MRP",
+        "Refer to product packaging or a B.A.M.S. physician for usage guidance"
+      ],
+      "ingredients": [],
+      "dosageGuideline": "Refer to the printed product packaging or use as directed by a qualified Ayurvedic physician (B.A.M.S.).",
+      "storage": "Store in a cool, dry place away from direct sunlight and moisture. Keep the container tightly closed after each use and out of reach of children.",
+      "precautions": [
+        "Consult a qualified Ayurvedic physician (B.A.M.S.) before use, especially if pregnant, lactating, or taking other medications.",
+        "Refer to the product label for batch, manufacturing, and expiry details prior to use."
+      ],
+      "faqs": [
+        {
+          "question": "What is the pack size and price of Badi Harad Powder?",
+          "answer": "Badi Harad Powder is available in a 80 gm pack at an original price of ₹132 with 15% OFF, making the final selling price ₹112."
+        },
+        {
+          "question": "Where can I check detailed usage and ingredient information?",
+          "answer": "Please refer to the printed label on the sealed Kanti Veda product packaging, or reach out to our team at +91 9896565400 for assistance."
+        }
+      ],
+      "featured": false,
+      "bestseller": false,
+      "accentColor": "#24452D",
+      "illustrationType": "churna-jar"
+    },
+    {
+      "id": "kv-s2-026",
+      "slug": "baheda-powder",
+      "name": "Baheda Powder",
+      "category": "Pure Herbs",
+      "categorySlug": "pure-herbs",
+      "subtitle": "Pure Herbs · 80 gm pack by Kanti Veda",
+      "mrp": 133,
+      "discountPercentage": 15,
+      "price": 113,
+      "inStock": true,
+      "stockCount": 50,
+      "packSize": "80 gm",
+      "form": "Churna",
+      "imageUrl": "/Images/Baheda Powder.png",
+      "shortDesc": "Kanti Veda Baheda Powder (80 gm) — Pure Herbs. Flat 15% OFF.",
+      "fullDesc": "Baheda Powder is an authentic Kanti Veda pure herbs offering available in a 80 gm pack. Please refer to the printed product label on the sealed packaging or consult a qualified Ayurvedic physician (B.A.M.S.) for full composition, usage instructions, and suitability.",
+      "keyBenefits": [
+        "Authentic Kanti Veda Pure Herbs formulation",
+        "Standardized 80 gm sealed pack",
+        "15% discount applied on original MRP",
+        "Refer to product packaging or a B.A.M.S. physician for usage guidance"
+      ],
+      "ingredients": [],
+      "dosageGuideline": "Refer to the printed product packaging or use as directed by a qualified Ayurvedic physician (B.A.M.S.).",
+      "storage": "Store in a cool, dry place away from direct sunlight and moisture. Keep the container tightly closed after each use and out of reach of children.",
+      "precautions": [
+        "Consult a qualified Ayurvedic physician (B.A.M.S.) before use, especially if pregnant, lactating, or taking other medications.",
+        "Refer to the product label for batch, manufacturing, and expiry details prior to use."
+      ],
+      "faqs": [
+        {
+          "question": "What is the pack size and price of Baheda Powder?",
+          "answer": "Baheda Powder is available in a 80 gm pack at an original price of ₹133 with 15% OFF, making the final selling price ₹113."
+        },
+        {
+          "question": "Where can I check detailed usage and ingredient information?",
+          "answer": "Please refer to the printed label on the sealed Kanti Veda product packaging, or reach out to our team at +91 9896565400 for assistance."
+        }
+      ],
+      "featured": false,
+      "bestseller": false,
+      "accentColor": "#24452D",
+      "illustrationType": "churna-jar"
+    },
+    {
+      "id": "kv-s2-027",
+      "slug": "brahmi-powder",
+      "name": "Brahmi Powder",
+      "category": "Pure Herbs",
+      "categorySlug": "pure-herbs",
+      "subtitle": "Pure Herbs · 80 gm pack by Kanti Veda",
+      "mrp": 148,
+      "discountPercentage": 15,
+      "price": 126,
+      "inStock": true,
+      "stockCount": 50,
+      "packSize": "80 gm",
+      "form": "Churna",
+      "imageUrl": "/Images/Brahmi Powder.png",
+      "shortDesc": "Kanti Veda Brahmi Powder (80 gm) — Pure Herbs. Flat 15% OFF.",
+      "fullDesc": "Brahmi Powder is an authentic Kanti Veda pure herbs offering available in a 80 gm pack. Please refer to the printed product label on the sealed packaging or consult a qualified Ayurvedic physician (B.A.M.S.) for full composition, usage instructions, and suitability.",
+      "keyBenefits": [
+        "Authentic Kanti Veda Pure Herbs formulation",
+        "Standardized 80 gm sealed pack",
+        "15% discount applied on original MRP",
+        "Refer to product packaging or a B.A.M.S. physician for usage guidance"
+      ],
+      "ingredients": [],
+      "dosageGuideline": "Refer to the printed product packaging or use as directed by a qualified Ayurvedic physician (B.A.M.S.).",
+      "storage": "Store in a cool, dry place away from direct sunlight and moisture. Keep the container tightly closed after each use and out of reach of children.",
+      "precautions": [
+        "Consult a qualified Ayurvedic physician (B.A.M.S.) before use, especially if pregnant, lactating, or taking other medications.",
+        "Refer to the product label for batch, manufacturing, and expiry details prior to use."
+      ],
+      "faqs": [
+        {
+          "question": "What is the pack size and price of Brahmi Powder?",
+          "answer": "Brahmi Powder is available in a 80 gm pack at an original price of ₹148 with 15% OFF, making the final selling price ₹126."
+        },
+        {
+          "question": "Where can I check detailed usage and ingredient information?",
+          "answer": "Please refer to the printed label on the sealed Kanti Veda product packaging, or reach out to our team at +91 9896565400 for assistance."
+        }
+      ],
+      "featured": false,
+      "bestseller": false,
+      "accentColor": "#24452D",
+      "illustrationType": "churna-jar"
+    },
+    {
+      "id": "kv-s2-028",
+      "slug": "dev-ortho-granules",
+      "name": "Dev Ortho Granules",
+      "category": "Granules",
+      "categorySlug": "granules",
+      "subtitle": "Granules · 100 gm pack by Kanti Veda",
+      "mrp": 499,
+      "discountPercentage": 15,
+      "price": 424,
+      "inStock": true,
+      "stockCount": 50,
+      "packSize": "100 gm",
+      "form": "Granules",
+      "shortDesc": "Kanti Veda Dev Ortho Granules (100 gm) — Granules. Flat 15% OFF.",
+      "fullDesc": "Dev Ortho Granules is an authentic Kanti Veda granules offering available in a 100 gm pack. Please refer to the printed product label on the sealed packaging or consult a qualified Ayurvedic physician (B.A.M.S.) for full composition, usage instructions, and suitability.",
+      "keyBenefits": [
+        "Authentic Kanti Veda Granules formulation",
+        "Standardized 100 gm sealed pack",
+        "15% discount applied on original MRP",
+        "Refer to product packaging or a B.A.M.S. physician for usage guidance"
+      ],
+      "ingredients": [],
+      "dosageGuideline": "Refer to the printed product packaging or use as directed by a qualified Ayurvedic physician (B.A.M.S.).",
+      "storage": "Store in a cool, dry place away from direct sunlight and moisture. Keep the container tightly closed after each use and out of reach of children.",
+      "precautions": [
+        "Consult a qualified Ayurvedic physician (B.A.M.S.) before use, especially if pregnant, lactating, or taking other medications.",
+        "Refer to the product label for batch, manufacturing, and expiry details prior to use."
+      ],
+      "faqs": [
+        {
+          "question": "What is the pack size and price of Dev Ortho Granules?",
+          "answer": "Dev Ortho Granules is available in a 100 gm pack at an original price of ₹499 with 15% OFF, making the final selling price ₹424."
+        },
+        {
+          "question": "Where can I check detailed usage and ingredient information?",
+          "answer": "Please refer to the printed label on the sealed Kanti Veda product packaging, or reach out to our team at +91 9896565400 for assistance."
+        }
+      ],
+      "featured": false,
+      "bestseller": false,
+      "accentColor": "#24452D",
+      "illustrationType": "churna-jar"
+    },
+    {
+      "id": "kv-s2-029",
+      "slug": "gokharu-powder",
+      "name": "Gokharu Powder",
+      "category": "Pure Herbs",
+      "categorySlug": "pure-herbs",
+      "subtitle": "Pure Herbs · 80 gm pack by Kanti Veda",
+      "mrp": 136,
+      "discountPercentage": 15,
+      "price": 116,
+      "inStock": true,
+      "stockCount": 50,
+      "packSize": "80 gm",
+      "form": "Churna",
+      "imageUrl": "/Images/Gokharu Powder.png",
+      "shortDesc": "Kanti Veda Gokharu Powder (80 gm) — Pure Herbs. Flat 15% OFF.",
+      "fullDesc": "Gokharu Powder is an authentic Kanti Veda pure herbs offering available in a 80 gm pack. Please refer to the printed product label on the sealed packaging or consult a qualified Ayurvedic physician (B.A.M.S.) for full composition, usage instructions, and suitability.",
+      "keyBenefits": [
+        "Authentic Kanti Veda Pure Herbs formulation",
+        "Standardized 80 gm sealed pack",
+        "15% discount applied on original MRP",
+        "Refer to product packaging or a B.A.M.S. physician for usage guidance"
+      ],
+      "ingredients": [],
+      "dosageGuideline": "Refer to the printed product packaging or use as directed by a qualified Ayurvedic physician (B.A.M.S.).",
+      "storage": "Store in a cool, dry place away from direct sunlight and moisture. Keep the container tightly closed after each use and out of reach of children.",
+      "precautions": [
+        "Consult a qualified Ayurvedic physician (B.A.M.S.) before use, especially if pregnant, lactating, or taking other medications.",
+        "Refer to the product label for batch, manufacturing, and expiry details prior to use."
+      ],
+      "faqs": [
+        {
+          "question": "What is the pack size and price of Gokharu Powder?",
+          "answer": "Gokharu Powder is available in a 80 gm pack at an original price of ₹136 with 15% OFF, making the final selling price ₹116."
+        },
+        {
+          "question": "Where can I check detailed usage and ingredient information?",
+          "answer": "Please refer to the printed label on the sealed Kanti Veda product packaging, or reach out to our team at +91 9896565400 for assistance."
+        }
+      ],
+      "featured": false,
+      "bestseller": false,
+      "accentColor": "#24452D",
+      "illustrationType": "churna-jar"
+    },
+    {
+      "id": "kv-s2-030",
+      "slug": "gudhal-powder",
+      "name": "Gudhal Powder",
+      "category": "Pure Herbs",
+      "categorySlug": "pure-herbs",
+      "subtitle": "Pure Herbs · 80 gm pack by Kanti Veda",
+      "mrp": 220,
+      "discountPercentage": 15,
+      "price": 187,
+      "inStock": true,
+      "stockCount": 50,
+      "packSize": "80 gm",
+      "form": "Churna",
+      "imageUrl": "/Images/Gudhal Powder.png",
+      "shortDesc": "Kanti Veda Gudhal Powder (80 gm) — Pure Herbs. Flat 15% OFF.",
+      "fullDesc": "Gudhal Powder is an authentic Kanti Veda pure herbs offering available in a 80 gm pack. Please refer to the printed product label on the sealed packaging or consult a qualified Ayurvedic physician (B.A.M.S.) for full composition, usage instructions, and suitability.",
+      "keyBenefits": [
+        "Authentic Kanti Veda Pure Herbs formulation",
+        "Standardized 80 gm sealed pack",
+        "15% discount applied on original MRP",
+        "Refer to product packaging or a B.A.M.S. physician for usage guidance"
+      ],
+      "ingredients": [],
+      "dosageGuideline": "Refer to the printed product packaging or use as directed by a qualified Ayurvedic physician (B.A.M.S.).",
+      "storage": "Store in a cool, dry place away from direct sunlight and moisture. Keep the container tightly closed after each use and out of reach of children.",
+      "precautions": [
+        "Consult a qualified Ayurvedic physician (B.A.M.S.) before use, especially if pregnant, lactating, or taking other medications.",
+        "Refer to the product label for batch, manufacturing, and expiry details prior to use."
+      ],
+      "faqs": [
+        {
+          "question": "What is the pack size and price of Gudhal Powder?",
+          "answer": "Gudhal Powder is available in a 80 gm pack at an original price of ₹220 with 15% OFF, making the final selling price ₹187."
+        },
+        {
+          "question": "Where can I check detailed usage and ingredient information?",
+          "answer": "Please refer to the printed label on the sealed Kanti Veda product packaging, or reach out to our team at +91 9896565400 for assistance."
+        }
+      ],
+      "featured": false,
+      "bestseller": false,
+      "accentColor": "#24452D",
+      "illustrationType": "churna-jar"
+    },
+    {
+      "id": "kv-s2-031",
+      "slug": "kulanjan-powder",
+      "name": "Kulanjan Powder",
+      "category": "Pure Herbs",
+      "categorySlug": "pure-herbs",
+      "subtitle": "Pure Herbs · 80 gm pack by Kanti Veda",
+      "mrp": 148,
+      "discountPercentage": 15,
+      "price": 126,
+      "inStock": true,
+      "stockCount": 50,
+      "packSize": "80 gm",
+      "form": "Churna",
+      "imageUrl": "/Images/Kulanjan Powder.png",
+      "shortDesc": "Kanti Veda Kulanjan Powder (80 gm) — Pure Herbs. Flat 15% OFF.",
+      "fullDesc": "Kulanjan Powder is an authentic Kanti Veda pure herbs offering available in a 80 gm pack. Please refer to the printed product label on the sealed packaging or consult a qualified Ayurvedic physician (B.A.M.S.) for full composition, usage instructions, and suitability.",
+      "keyBenefits": [
+        "Authentic Kanti Veda Pure Herbs formulation",
+        "Standardized 80 gm sealed pack",
+        "15% discount applied on original MRP",
+        "Refer to product packaging or a B.A.M.S. physician for usage guidance"
+      ],
+      "ingredients": [],
+      "dosageGuideline": "Refer to the printed product packaging or use as directed by a qualified Ayurvedic physician (B.A.M.S.).",
+      "storage": "Store in a cool, dry place away from direct sunlight and moisture. Keep the container tightly closed after each use and out of reach of children.",
+      "precautions": [
+        "Consult a qualified Ayurvedic physician (B.A.M.S.) before use, especially if pregnant, lactating, or taking other medications.",
+        "Refer to the product label for batch, manufacturing, and expiry details prior to use."
+      ],
+      "faqs": [
+        {
+          "question": "What is the pack size and price of Kulanjan Powder?",
+          "answer": "Kulanjan Powder is available in a 80 gm pack at an original price of ₹148 with 15% OFF, making the final selling price ₹126."
+        },
+        {
+          "question": "Where can I check detailed usage and ingredient information?",
+          "answer": "Please refer to the printed label on the sealed Kanti Veda product packaging, or reach out to our team at +91 9896565400 for assistance."
+        }
+      ],
+      "featured": false,
+      "bestseller": false,
+      "accentColor": "#24452D",
+      "illustrationType": "churna-jar"
+    },
+    {
+      "id": "kv-s2-032",
+      "slug": "kutki-powder",
+      "name": "Kutki Powder",
+      "category": "Pure Herbs",
+      "categorySlug": "pure-herbs",
+      "subtitle": "Pure Herbs · 80 gm pack by Kanti Veda",
+      "mrp": 440,
+      "discountPercentage": 15,
+      "price": 374,
+      "inStock": true,
+      "stockCount": 50,
+      "packSize": "80 gm",
+      "form": "Churna",
+      "imageUrl": "/Images/Kutki Powder.png",
+      "shortDesc": "Kanti Veda Kutki Powder (80 gm) — Pure Herbs. Flat 15% OFF.",
+      "fullDesc": "Kutki Powder is an authentic Kanti Veda pure herbs offering available in a 80 gm pack. Please refer to the printed product label on the sealed packaging or consult a qualified Ayurvedic physician (B.A.M.S.) for full composition, usage instructions, and suitability.",
+      "keyBenefits": [
+        "Authentic Kanti Veda Pure Herbs formulation",
+        "Standardized 80 gm sealed pack",
+        "15% discount applied on original MRP",
+        "Refer to product packaging or a B.A.M.S. physician for usage guidance"
+      ],
+      "ingredients": [],
+      "dosageGuideline": "Refer to the printed product packaging or use as directed by a qualified Ayurvedic physician (B.A.M.S.).",
+      "storage": "Store in a cool, dry place away from direct sunlight and moisture. Keep the container tightly closed after each use and out of reach of children.",
+      "precautions": [
+        "Consult a qualified Ayurvedic physician (B.A.M.S.) before use, especially if pregnant, lactating, or taking other medications.",
+        "Refer to the product label for batch, manufacturing, and expiry details prior to use."
+      ],
+      "faqs": [
+        {
+          "question": "What is the pack size and price of Kutki Powder?",
+          "answer": "Kutki Powder is available in a 80 gm pack at an original price of ₹440 with 15% OFF, making the final selling price ₹374."
+        },
+        {
+          "question": "Where can I check detailed usage and ingredient information?",
+          "answer": "Please refer to the printed label on the sealed Kanti Veda product packaging, or reach out to our team at +91 9896565400 for assistance."
+        }
+      ],
+      "featured": false,
+      "bestseller": false,
+      "accentColor": "#24452D",
+      "illustrationType": "churna-jar"
+    },
+    {
+      "id": "kv-s2-034",
+      "slug": "makoy-powder",
+      "name": "Makoy Powder",
+      "category": "Pure Herbs",
+      "categorySlug": "pure-herbs",
+      "subtitle": "Pure Herbs · 80 gm pack by Kanti Veda",
+      "mrp": 136,
+      "discountPercentage": 15,
+      "price": 116,
+      "inStock": true,
+      "stockCount": 50,
+      "packSize": "80 gm",
+      "form": "Churna",
+      "imageUrl": "/Images/Makoy Powder.png",
+      "shortDesc": "Kanti Veda Makoy Powder (80 gm) — Pure Herbs. Flat 15% OFF.",
+      "fullDesc": "Makoy Powder is an authentic Kanti Veda pure herbs offering available in a 80 gm pack. Please refer to the printed product label on the sealed packaging or consult a qualified Ayurvedic physician (B.A.M.S.) for full composition, usage instructions, and suitability.",
+      "keyBenefits": [
+        "Authentic Kanti Veda Pure Herbs formulation",
+        "Standardized 80 gm sealed pack",
+        "15% discount applied on original MRP",
+        "Refer to product packaging or a B.A.M.S. physician for usage guidance"
+      ],
+      "ingredients": [],
+      "dosageGuideline": "Refer to the printed product packaging or use as directed by a qualified Ayurvedic physician (B.A.M.S.).",
+      "storage": "Store in a cool, dry place away from direct sunlight and moisture. Keep the container tightly closed after each use and out of reach of children.",
+      "precautions": [
+        "Consult a qualified Ayurvedic physician (B.A.M.S.) before use, especially if pregnant, lactating, or taking other medications.",
+        "Refer to the product label for batch, manufacturing, and expiry details prior to use."
+      ],
+      "faqs": [
+        {
+          "question": "What is the pack size and price of Makoy Powder?",
+          "answer": "Makoy Powder is available in a 80 gm pack at an original price of ₹136 with 15% OFF, making the final selling price ₹116."
+        },
+        {
+          "question": "Where can I check detailed usage and ingredient information?",
+          "answer": "Please refer to the printed label on the sealed Kanti Veda product packaging, or reach out to our team at +91 9896565400 for assistance."
+        }
+      ],
+      "featured": false,
+      "bestseller": false,
+      "accentColor": "#24452D",
+      "illustrationType": "churna-jar"
+    },
+    {
+      "id": "kv-s2-035",
+      "slug": "mulethi-powder",
+      "name": "Mulethi Powder",
+      "category": "Pure Herbs",
+      "categorySlug": "pure-herbs",
+      "subtitle": "Pure Herbs · 80 gm pack by Kanti Veda",
+      "mrp": 148,
+      "discountPercentage": 15,
+      "price": 126,
+      "inStock": true,
+      "stockCount": 50,
+      "packSize": "80 gm",
+      "form": "Churna",
+      "imageUrl": "/Images/Mulethi Powder.png",
+      "shortDesc": "Kanti Veda Mulethi Powder (80 gm) — Pure Herbs. Flat 15% OFF.",
+      "fullDesc": "Mulethi Powder is an authentic Kanti Veda pure herbs offering available in a 80 gm pack. Please refer to the printed product label on the sealed packaging or consult a qualified Ayurvedic physician (B.A.M.S.) for full composition, usage instructions, and suitability.",
+      "keyBenefits": [
+        "Authentic Kanti Veda Pure Herbs formulation",
+        "Standardized 80 gm sealed pack",
+        "15% discount applied on original MRP",
+        "Refer to product packaging or a B.A.M.S. physician for usage guidance"
+      ],
+      "ingredients": [],
+      "dosageGuideline": "Refer to the printed product packaging or use as directed by a qualified Ayurvedic physician (B.A.M.S.).",
+      "storage": "Store in a cool, dry place away from direct sunlight and moisture. Keep the container tightly closed after each use and out of reach of children.",
+      "precautions": [
+        "Consult a qualified Ayurvedic physician (B.A.M.S.) before use, especially if pregnant, lactating, or taking other medications.",
+        "Refer to the product label for batch, manufacturing, and expiry details prior to use."
+      ],
+      "faqs": [
+        {
+          "question": "What is the pack size and price of Mulethi Powder?",
+          "answer": "Mulethi Powder is available in a 80 gm pack at an original price of ₹148 with 15% OFF, making the final selling price ₹126."
+        },
+        {
+          "question": "Where can I check detailed usage and ingredient information?",
+          "answer": "Please refer to the printed label on the sealed Kanti Veda product packaging, or reach out to our team at +91 9896565400 for assistance."
+        }
+      ],
+      "featured": false,
+      "bestseller": false,
+      "accentColor": "#24452D",
+      "illustrationType": "churna-jar"
+    },
+    {
+      "id": "kv-s2-036",
+      "slug": "nagkesar-powder",
+      "name": "Nagkesar Powder",
+      "category": "Pure Herbs",
+      "categorySlug": "pure-herbs",
+      "subtitle": "Pure Herbs · 80 gm pack by Kanti Veda",
+      "mrp": 320,
+      "discountPercentage": 15,
+      "price": 272,
+      "inStock": true,
+      "stockCount": 50,
+      "packSize": "80 gm",
+      "form": "Churna",
+      "imageUrl": "/Images/Nagkesar Powder.png",
+      "shortDesc": "Kanti Veda Nagkesar Powder (80 gm) — Pure Herbs. Flat 15% OFF.",
+      "fullDesc": "Nagkesar Powder is an authentic Kanti Veda pure herbs offering available in a 80 gm pack. Please refer to the printed product label on the sealed packaging or consult a qualified Ayurvedic physician (B.A.M.S.) for full composition, usage instructions, and suitability.",
+      "keyBenefits": [
+        "Authentic Kanti Veda Pure Herbs formulation",
+        "Standardized 80 gm sealed pack",
+        "15% discount applied on original MRP",
+        "Refer to product packaging or a B.A.M.S. physician for usage guidance"
+      ],
+      "ingredients": [],
+      "dosageGuideline": "Refer to the printed product packaging or use as directed by a qualified Ayurvedic physician (B.A.M.S.).",
+      "storage": "Store in a cool, dry place away from direct sunlight and moisture. Keep the container tightly closed after each use and out of reach of children.",
+      "precautions": [
+        "Consult a qualified Ayurvedic physician (B.A.M.S.) before use, especially if pregnant, lactating, or taking other medications.",
+        "Refer to the product label for batch, manufacturing, and expiry details prior to use."
+      ],
+      "faqs": [
+        {
+          "question": "What is the pack size and price of Nagkesar Powder?",
+          "answer": "Nagkesar Powder is available in a 80 gm pack at an original price of ₹320 with 15% OFF, making the final selling price ₹272."
+        },
+        {
+          "question": "Where can I check detailed usage and ingredient information?",
+          "answer": "Please refer to the printed label on the sealed Kanti Veda product packaging, or reach out to our team at +91 9896565400 for assistance."
+        }
+      ],
+      "featured": false,
+      "bestseller": false,
+      "accentColor": "#24452D",
+      "illustrationType": "churna-jar"
+    },
+    {
+      "id": "kv-s2-037",
+      "slug": "pippli-powder",
+      "name": "Pippli Powder",
+      "category": "Pure Herbs",
+      "categorySlug": "pure-herbs",
+      "subtitle": "Pure Herbs · 80 gm pack by Kanti Veda",
+      "mrp": 288,
+      "discountPercentage": 15,
+      "price": 245,
+      "inStock": true,
+      "stockCount": 50,
+      "packSize": "80 gm",
+      "form": "Churna",
+      "imageUrl": "/Images/Pippli Powder.png",
+      "shortDesc": "Kanti Veda Pippli Powder (80 gm) — Pure Herbs. Flat 15% OFF.",
+      "fullDesc": "Pippli Powder is an authentic Kanti Veda pure herbs offering available in a 80 gm pack. Please refer to the printed product label on the sealed packaging or consult a qualified Ayurvedic physician (B.A.M.S.) for full composition, usage instructions, and suitability.",
+      "keyBenefits": [
+        "Authentic Kanti Veda Pure Herbs formulation",
+        "Standardized 80 gm sealed pack",
+        "15% discount applied on original MRP",
+        "Refer to product packaging or a B.A.M.S. physician for usage guidance"
+      ],
+      "ingredients": [],
+      "dosageGuideline": "Refer to the printed product packaging or use as directed by a qualified Ayurvedic physician (B.A.M.S.).",
+      "storage": "Store in a cool, dry place away from direct sunlight and moisture. Keep the container tightly closed after each use and out of reach of children.",
+      "precautions": [
+        "Consult a qualified Ayurvedic physician (B.A.M.S.) before use, especially if pregnant, lactating, or taking other medications.",
+        "Refer to the product label for batch, manufacturing, and expiry details prior to use."
+      ],
+      "faqs": [
+        {
+          "question": "What is the pack size and price of Pippli Powder?",
+          "answer": "Pippli Powder is available in a 80 gm pack at an original price of ₹288 with 15% OFF, making the final selling price ₹245."
+        },
+        {
+          "question": "Where can I check detailed usage and ingredient information?",
+          "answer": "Please refer to the printed label on the sealed Kanti Veda product packaging, or reach out to our team at +91 9896565400 for assistance."
+        }
+      ],
+      "featured": false,
+      "bestseller": false,
+      "accentColor": "#24452D",
+      "illustrationType": "churna-jar"
+    },
+    {
+      "id": "kv-s2-038",
+      "slug": "punarnava-powder",
+      "name": "Punarnava Powder",
+      "category": "Pure Herbs",
+      "categorySlug": "pure-herbs",
+      "subtitle": "Pure Herbs · 80 gm pack by Kanti Veda",
+      "mrp": 148,
+      "discountPercentage": 15,
+      "price": 126,
+      "inStock": true,
+      "stockCount": 50,
+      "packSize": "80 gm",
+      "form": "Churna",
+      "imageUrl": "/Images/Punarnava Powder.png",
+      "shortDesc": "Kanti Veda Punarnava Powder (80 gm) — Pure Herbs. Flat 15% OFF.",
+      "fullDesc": "Punarnava Powder is an authentic Kanti Veda pure herbs offering available in a 80 gm pack. Please refer to the printed product label on the sealed packaging or consult a qualified Ayurvedic physician (B.A.M.S.) for full composition, usage instructions, and suitability.",
+      "keyBenefits": [
+        "Authentic Kanti Veda Pure Herbs formulation",
+        "Standardized 80 gm sealed pack",
+        "15% discount applied on original MRP",
+        "Refer to product packaging or a B.A.M.S. physician for usage guidance"
+      ],
+      "ingredients": [],
+      "dosageGuideline": "Refer to the printed product packaging or use as directed by a qualified Ayurvedic physician (B.A.M.S.).",
+      "storage": "Store in a cool, dry place away from direct sunlight and moisture. Keep the container tightly closed after each use and out of reach of children.",
+      "precautions": [
+        "Consult a qualified Ayurvedic physician (B.A.M.S.) before use, especially if pregnant, lactating, or taking other medications.",
+        "Refer to the product label for batch, manufacturing, and expiry details prior to use."
+      ],
+      "faqs": [
+        {
+          "question": "What is the pack size and price of Punarnava Powder?",
+          "answer": "Punarnava Powder is available in a 80 gm pack at an original price of ₹148 with 15% OFF, making the final selling price ₹126."
+        },
+        {
+          "question": "Where can I check detailed usage and ingredient information?",
+          "answer": "Please refer to the printed label on the sealed Kanti Veda product packaging, or reach out to our team at +91 9896565400 for assistance."
+        }
+      ],
+      "featured": false,
+      "bestseller": false,
+      "accentColor": "#24452D",
+      "illustrationType": "churna-jar"
+    },
+    {
+      "id": "kv-s2-039",
+      "slug": "ratanjot-powder",
+      "name": "Ratanjot Powder",
+      "category": "Pure Herbs",
+      "categorySlug": "pure-herbs",
+      "subtitle": "Pure Herbs · 80 gm pack by Kanti Veda",
+      "mrp": 320,
+      "discountPercentage": 15,
+      "price": 272,
+      "inStock": true,
+      "stockCount": 50,
+      "packSize": "80 gm",
+      "form": "Churna",
+      "imageUrl": "/Images/Ratanjot Powder.png",
+      "shortDesc": "Kanti Veda Ratanjot Powder (80 gm) — Pure Herbs. Flat 15% OFF.",
+      "fullDesc": "Ratanjot Powder is an authentic Kanti Veda pure herbs offering available in a 80 gm pack. Please refer to the printed product label on the sealed packaging or consult a qualified Ayurvedic physician (B.A.M.S.) for full composition, usage instructions, and suitability.",
+      "keyBenefits": [
+        "Authentic Kanti Veda Pure Herbs formulation",
+        "Standardized 80 gm sealed pack",
+        "15% discount applied on original MRP",
+        "Refer to product packaging or a B.A.M.S. physician for usage guidance"
+      ],
+      "ingredients": [],
+      "dosageGuideline": "Refer to the printed product packaging or use as directed by a qualified Ayurvedic physician (B.A.M.S.).",
+      "storage": "Store in a cool, dry place away from direct sunlight and moisture. Keep the container tightly closed after each use and out of reach of children.",
+      "precautions": [
+        "Consult a qualified Ayurvedic physician (B.A.M.S.) before use, especially if pregnant, lactating, or taking other medications.",
+        "Refer to the product label for batch, manufacturing, and expiry details prior to use."
+      ],
+      "faqs": [
+        {
+          "question": "What is the pack size and price of Ratanjot Powder?",
+          "answer": "Ratanjot Powder is available in a 80 gm pack at an original price of ₹320 with 15% OFF, making the final selling price ₹272."
+        },
+        {
+          "question": "Where can I check detailed usage and ingredient information?",
+          "answer": "Please refer to the printed label on the sealed Kanti Veda product packaging, or reach out to our team at +91 9896565400 for assistance."
+        }
+      ],
+      "featured": false,
+      "bestseller": false,
+      "accentColor": "#24452D",
+      "illustrationType": "churna-jar"
+    },
+    {
+      "id": "kv-s2-040",
+      "slug": "shatavari-powder",
+      "name": "Shatavari Powder",
+      "category": "Pure Herbs",
+      "categorySlug": "pure-herbs",
+      "subtitle": "Pure Herbs · 80 gm pack by Kanti Veda",
+      "mrp": 288,
+      "discountPercentage": 15,
+      "price": 245,
+      "inStock": true,
+      "stockCount": 50,
+      "packSize": "80 gm",
+      "form": "Churna",
+      "imageUrl": "/Images/Shatavari Powder.png",
+      "shortDesc": "Kanti Veda Shatavari Powder (80 gm) — Pure Herbs. Flat 15% OFF.",
+      "fullDesc": "Shatavari Powder is an authentic Kanti Veda pure herbs offering available in a 80 gm pack. Please refer to the printed product label on the sealed packaging or consult a qualified Ayurvedic physician (B.A.M.S.) for full composition, usage instructions, and suitability.",
+      "keyBenefits": [
+        "Authentic Kanti Veda Pure Herbs formulation",
+        "Standardized 80 gm sealed pack",
+        "15% discount applied on original MRP",
+        "Refer to product packaging or a B.A.M.S. physician for usage guidance"
+      ],
+      "ingredients": [],
+      "dosageGuideline": "Refer to the printed product packaging or use as directed by a qualified Ayurvedic physician (B.A.M.S.).",
+      "storage": "Store in a cool, dry place away from direct sunlight and moisture. Keep the container tightly closed after each use and out of reach of children.",
+      "precautions": [
+        "Consult a qualified Ayurvedic physician (B.A.M.S.) before use, especially if pregnant, lactating, or taking other medications.",
+        "Refer to the product label for batch, manufacturing, and expiry details prior to use."
+      ],
+      "faqs": [
+        {
+          "question": "What is the pack size and price of Shatavari Powder?",
+          "answer": "Shatavari Powder is available in a 80 gm pack at an original price of ₹288 with 15% OFF, making the final selling price ₹245."
+        },
+        {
+          "question": "Where can I check detailed usage and ingredient information?",
+          "answer": "Please refer to the printed label on the sealed Kanti Veda product packaging, or reach out to our team at +91 9896565400 for assistance."
+        }
+      ],
+      "featured": false,
+      "bestseller": false,
+      "accentColor": "#24452D",
+      "illustrationType": "churna-jar"
+    },
+    {
+      "id": "kv-s2-041",
+      "slug": "suranjan-mithi-powder",
+      "name": "Suranjan Mithi Powder",
+      "category": "Pure Herbs",
+      "categorySlug": "pure-herbs",
+      "subtitle": "Pure Herbs · 80 gm pack by Kanti Veda",
+      "mrp": 400,
+      "discountPercentage": 15,
+      "price": 340,
+      "inStock": true,
+      "stockCount": 50,
+      "packSize": "80 gm",
+      "form": "Churna",
+      "imageUrl": "/Images/Suranjan Mithi Powder.png",
+      "shortDesc": "Kanti Veda Suranjan Mithi Powder (80 gm) — Pure Herbs. Flat 15% OFF.",
+      "fullDesc": "Suranjan Mithi Powder is an authentic Kanti Veda pure herbs offering available in a 80 gm pack. Please refer to the printed product label on the sealed packaging or consult a qualified Ayurvedic physician (B.A.M.S.) for full composition, usage instructions, and suitability.",
+      "keyBenefits": [
+        "Authentic Kanti Veda Pure Herbs formulation",
+        "Standardized 80 gm sealed pack",
+        "15% discount applied on original MRP",
+        "Refer to product packaging or a B.A.M.S. physician for usage guidance"
+      ],
+      "ingredients": [],
+      "dosageGuideline": "Refer to the printed product packaging or use as directed by a qualified Ayurvedic physician (B.A.M.S.).",
+      "storage": "Store in a cool, dry place away from direct sunlight and moisture. Keep the container tightly closed after each use and out of reach of children.",
+      "precautions": [
+        "Consult a qualified Ayurvedic physician (B.A.M.S.) before use, especially if pregnant, lactating, or taking other medications.",
+        "Refer to the product label for batch, manufacturing, and expiry details prior to use."
+      ],
+      "faqs": [
+        {
+          "question": "What is the pack size and price of Suranjan Mithi Powder?",
+          "answer": "Suranjan Mithi Powder is available in a 80 gm pack at an original price of ₹400 with 15% OFF, making the final selling price ₹340."
+        },
+        {
+          "question": "Where can I check detailed usage and ingredient information?",
+          "answer": "Please refer to the printed label on the sealed Kanti Veda product packaging, or reach out to our team at +91 9896565400 for assistance."
+        }
+      ],
+      "featured": false,
+      "bestseller": false,
+      "accentColor": "#24452D",
+      "illustrationType": "churna-jar"
+    },
+    {
+      "id": "kv-s2-042",
+      "slug": "tulsi-patra-powder",
+      "name": "Tulsi Patra Powder",
+      "category": "Pure Herbs",
+      "categorySlug": "pure-herbs",
+      "subtitle": "Pure Herbs · 80 gm pack by Kanti Veda",
+      "mrp": 148,
+      "discountPercentage": 15,
+      "price": 126,
+      "inStock": true,
+      "stockCount": 50,
+      "packSize": "80 gm",
+      "form": "Churna",
+      "imageUrl": "/Images/Tulsi Patra Powder.png",
+      "shortDesc": "Kanti Veda Tulsi Patra Powder (80 gm) — Pure Herbs. Flat 15% OFF.",
+      "fullDesc": "Tulsi Patra Powder is an authentic Kanti Veda pure herbs offering available in a 80 gm pack. Please refer to the printed product label on the sealed packaging or consult a qualified Ayurvedic physician (B.A.M.S.) for full composition, usage instructions, and suitability.",
+      "keyBenefits": [
+        "Authentic Kanti Veda Pure Herbs formulation",
+        "Standardized 80 gm sealed pack",
+        "15% discount applied on original MRP",
+        "Refer to product packaging or a B.A.M.S. physician for usage guidance"
+      ],
+      "ingredients": [],
+      "dosageGuideline": "Refer to the printed product packaging or use as directed by a qualified Ayurvedic physician (B.A.M.S.).",
+      "storage": "Store in a cool, dry place away from direct sunlight and moisture. Keep the container tightly closed after each use and out of reach of children.",
+      "precautions": [
+        "Consult a qualified Ayurvedic physician (B.A.M.S.) before use, especially if pregnant, lactating, or taking other medications.",
+        "Refer to the product label for batch, manufacturing, and expiry details prior to use."
+      ],
+      "faqs": [
+        {
+          "question": "What is the pack size and price of Tulsi Patra Powder?",
+          "answer": "Tulsi Patra Powder is available in a 80 gm pack at an original price of ₹148 with 15% OFF, making the final selling price ₹126."
+        },
+        {
+          "question": "Where can I check detailed usage and ingredient information?",
+          "answer": "Please refer to the printed label on the sealed Kanti Veda product packaging, or reach out to our team at +91 9896565400 for assistance."
+        }
+      ],
+      "featured": false,
+      "bestseller": false,
+      "accentColor": "#24452D",
+      "illustrationType": "churna-jar"
+    },
+    {
+      "id": "kv-s2-043",
+      "slug": "vacha-powder",
+      "name": "Vacha Powder",
+      "category": "Pure Herbs",
+      "categorySlug": "pure-herbs",
+      "subtitle": "Pure Herbs · 80 gm pack by Kanti Veda",
+      "mrp": 148,
+      "discountPercentage": 15,
+      "price": 126,
+      "inStock": true,
+      "stockCount": 50,
+      "packSize": "80 gm",
+      "form": "Churna",
+      "imageUrl": "/Images/Vacha Powder.png",
+      "shortDesc": "Kanti Veda Vacha Powder (80 gm) — Pure Herbs. Flat 15% OFF.",
+      "fullDesc": "Vacha Powder is an authentic Kanti Veda pure herbs offering available in a 80 gm pack. Please refer to the printed product label on the sealed packaging or consult a qualified Ayurvedic physician (B.A.M.S.) for full composition, usage instructions, and suitability.",
+      "keyBenefits": [
+        "Authentic Kanti Veda Pure Herbs formulation",
+        "Standardized 80 gm sealed pack",
+        "15% discount applied on original MRP",
+        "Refer to product packaging or a B.A.M.S. physician for usage guidance"
+      ],
+      "ingredients": [],
+      "dosageGuideline": "Refer to the printed product packaging or use as directed by a qualified Ayurvedic physician (B.A.M.S.).",
+      "storage": "Store in a cool, dry place away from direct sunlight and moisture. Keep the container tightly closed after each use and out of reach of children.",
+      "precautions": [
+        "Consult a qualified Ayurvedic physician (B.A.M.S.) before use, especially if pregnant, lactating, or taking other medications.",
+        "Refer to the product label for batch, manufacturing, and expiry details prior to use."
+      ],
+      "faqs": [
+        {
+          "question": "What is the pack size and price of Vacha Powder?",
+          "answer": "Vacha Powder is available in a 80 gm pack at an original price of ₹148 with 15% OFF, making the final selling price ₹126."
+        },
+        {
+          "question": "Where can I check detailed usage and ingredient information?",
+          "answer": "Please refer to the printed label on the sealed Kanti Veda product packaging, or reach out to our team at +91 9896565400 for assistance."
+        }
+      ],
+      "featured": false,
+      "bestseller": false,
+      "accentColor": "#24452D",
+      "illustrationType": "churna-jar"
+    },
+    {
+      "id": "kv-s2-044",
+      "slug": "wheatgrass-powder",
+      "name": "Wheatgrass Powder",
+      "category": "Pure Herbs",
+      "categorySlug": "pure-herbs",
+      "subtitle": "Pure Herbs · 80 gm pack by Kanti Veda",
+      "mrp": 320,
+      "discountPercentage": 15,
+      "price": 272,
+      "inStock": true,
+      "stockCount": 50,
+      "packSize": "80 gm",
+      "form": "Churna",
+      "imageUrl": "/Images/Wheatgrass Powder.png",
+      "shortDesc": "Kanti Veda Wheatgrass Powder (80 gm) — Pure Herbs. Flat 15% OFF.",
+      "fullDesc": "Wheatgrass Powder is an authentic Kanti Veda pure herbs offering available in a 80 gm pack. Please refer to the printed product label on the sealed packaging or consult a qualified Ayurvedic physician (B.A.M.S.) for full composition, usage instructions, and suitability.",
+      "keyBenefits": [
+        "Authentic Kanti Veda Pure Herbs formulation",
+        "Standardized 80 gm sealed pack",
+        "15% discount applied on original MRP",
+        "Refer to product packaging or a B.A.M.S. physician for usage guidance"
+      ],
+      "ingredients": [],
+      "dosageGuideline": "Refer to the printed product packaging or use as directed by a qualified Ayurvedic physician (B.A.M.S.).",
+      "storage": "Store in a cool, dry place away from direct sunlight and moisture. Keep the container tightly closed after each use and out of reach of children.",
+      "precautions": [
+        "Consult a qualified Ayurvedic physician (B.A.M.S.) before use, especially if pregnant, lactating, or taking other medications.",
+        "Refer to the product label for batch, manufacturing, and expiry details prior to use."
+      ],
+      "faqs": [
+        {
+          "question": "What is the pack size and price of Wheatgrass Powder?",
+          "answer": "Wheatgrass Powder is available in a 80 gm pack at an original price of ₹320 with 15% OFF, making the final selling price ₹272."
+        },
+        {
+          "question": "Where can I check detailed usage and ingredient information?",
+          "answer": "Please refer to the printed label on the sealed Kanti Veda product packaging, or reach out to our team at +91 9896565400 for assistance."
+        }
+      ],
+      "featured": false,
+      "bestseller": false,
+      "accentColor": "#24452D",
+      "illustrationType": "churna-jar"
+    },
+    {
+      "id": "kv-s2-045",
+      "slug": "vidhara-powder",
+      "name": "Vidhara Powder",
+      "category": "Pure Herbs",
+      "categorySlug": "pure-herbs",
+      "subtitle": "Pure Herbs · 80 gm pack by Kanti Veda",
+      "mrp": 148,
+      "discountPercentage": 15,
+      "price": 126,
+      "inStock": true,
+      "stockCount": 50,
+      "packSize": "80 gm",
+      "form": "Churna",
+      "imageUrl": "/Images/Vidhara Powder.png",
+      "shortDesc": "Kanti Veda Vidhara Powder (80 gm) — Pure Herbs. Flat 15% OFF.",
+      "fullDesc": "Vidhara Powder is an authentic Kanti Veda pure herbs offering available in a 80 gm pack. Please refer to the printed product label on the sealed packaging or consult a qualified Ayurvedic physician (B.A.M.S.) for full composition, usage instructions, and suitability.",
+      "keyBenefits": [
+        "Authentic Kanti Veda Pure Herbs formulation",
+        "Standardized 80 gm sealed pack",
+        "15% discount applied on original MRP",
+        "Refer to product packaging or a B.A.M.S. physician for usage guidance"
+      ],
+      "ingredients": [],
+      "dosageGuideline": "Refer to the printed product packaging or use as directed by a qualified Ayurvedic physician (B.A.M.S.).",
+      "storage": "Store in a cool, dry place away from direct sunlight and moisture. Keep the container tightly closed after each use and out of reach of children.",
+      "precautions": [
+        "Consult a qualified Ayurvedic physician (B.A.M.S.) before use, especially if pregnant, lactating, or taking other medications.",
+        "Refer to the product label for batch, manufacturing, and expiry details prior to use."
+      ],
+      "faqs": [
+        {
+          "question": "What is the pack size and price of Vidhara Powder?",
+          "answer": "Vidhara Powder is available in a 80 gm pack at an original price of ₹148 with 15% OFF, making the final selling price ₹126."
+        },
+        {
+          "question": "Where can I check detailed usage and ingredient information?",
+          "answer": "Please refer to the printed label on the sealed Kanti Veda product packaging, or reach out to our team at +91 9896565400 for assistance."
+        }
+      ],
+      "featured": false,
+      "bestseller": false,
+      "accentColor": "#24452D",
+      "illustrationType": "churna-jar"
+    },
+    {
+      "id": "kv-s2-046",
+      "slug": "vidharikand-powder",
+      "name": "Vidharikand Powder",
+      "category": "Pure Herbs",
+      "categorySlug": "pure-herbs",
+      "subtitle": "Pure Herbs · 80 gm pack by Kanti Veda",
+      "mrp": 176,
+      "discountPercentage": 15,
+      "price": 150,
+      "inStock": true,
+      "stockCount": 50,
+      "packSize": "80 gm",
+      "form": "Churna",
+      "imageUrl": "/Images/Vidharikand Powder.png",
+      "shortDesc": "Kanti Veda Vidharikand Powder (80 gm) — Pure Herbs. Flat 15% OFF.",
+      "fullDesc": "Vidharikand Powder is an authentic Kanti Veda pure herbs offering available in a 80 gm pack. Please refer to the printed product label on the sealed packaging or consult a qualified Ayurvedic physician (B.A.M.S.) for full composition, usage instructions, and suitability.",
+      "keyBenefits": [
+        "Authentic Kanti Veda Pure Herbs formulation",
+        "Standardized 80 gm sealed pack",
+        "15% discount applied on original MRP",
+        "Refer to product packaging or a B.A.M.S. physician for usage guidance"
+      ],
+      "ingredients": [],
+      "dosageGuideline": "Refer to the printed product packaging or use as directed by a qualified Ayurvedic physician (B.A.M.S.).",
+      "storage": "Store in a cool, dry place away from direct sunlight and moisture. Keep the container tightly closed after each use and out of reach of children.",
+      "precautions": [
+        "Consult a qualified Ayurvedic physician (B.A.M.S.) before use, especially if pregnant, lactating, or taking other medications.",
+        "Refer to the product label for batch, manufacturing, and expiry details prior to use."
+      ],
+      "faqs": [
+        {
+          "question": "What is the pack size and price of Vidharikand Powder?",
+          "answer": "Vidharikand Powder is available in a 80 gm pack at an original price of ₹176 with 15% OFF, making the final selling price ₹150."
+        },
+        {
+          "question": "Where can I check detailed usage and ingredient information?",
+          "answer": "Please refer to the printed label on the sealed Kanti Veda product packaging, or reach out to our team at +91 9896565400 for assistance."
+        }
+      ],
+      "featured": false,
+      "bestseller": false,
+      "accentColor": "#24452D",
+      "illustrationType": "churna-jar"
     }
   ],
   "categories": [
+    {
+      "id": "cat-8",
+      "name": "Tablets",
+      "slug": "tablets",
+      "tagline": "Classical Bati & compressed Ayurvedic tablets",
+      "description": "Traditional compressed Ayurvedic tablets and classical Bati (Vati / Gutika) formulations crafted with concentrated botanical extracts for precise dosage and therapeutic efficacy.",
+      "icon": "CircleDot",
+      "productCount": 24
+    },
+    {
+      "id": "cat-7",
+      "name": "Pure Herbs",
+      "slug": "pure-herbs",
+      "tagline": "Single-herb powders & whole botanical extracts",
+      "description": "Unadulterated single-herb powders and whole botanical preparations such as Ashwagandha, Amla, Brahmi, Shatavari, and Safed Musli delivering the full therapeutic spectrum of nature.",
+      "icon": "Leaf",
+      "productCount": 27
+    },
     {
       "id": "cat-1",
       "name": "Granules",
@@ -1184,25 +3197,25 @@
       "tagline": "Herbal coarse powders & palatable granules",
       "description": "Classical Ayurvedic granule formulations and churnas prepared through time-tested botanical processing, blending fine herbs for digestive balance, gut ease, and systemic nourishment.",
       "icon": "Sparkles",
-      "productCount": 6
+      "productCount": 8
     },
     {
-      "id": "cat-2",
-      "name": "Bhasma",
-      "slug": "bhasma",
-      "tagline": "Classical calcined herbo-mineral preparations",
-      "description": "Traditional micro-fine calcined preparations prepared via rigorous classical Puta incineration cycles, renowned in Rasashastra for high bio-potency and cellular absorption.",
+      "id": "cat-9",
+      "name": "Syrup",
+      "slug": "syrup",
+      "tagline": "Liquid Ayurvedic herbal syrup formulations",
+      "description": "Authentic Kanti Veda Ayurvedic liquid syrup formulations in sealed bottles. Refer to product packaging or consult a qualified B.A.M.S. physician for dosage guidance.",
+      "icon": "Droplets",
+      "productCount": 1
+    },
+    {
+      "id": "cat-10",
+      "name": "Rasayan",
+      "slug": "rasayan",
+      "tagline": "Traditional Ayurvedic Rasayan rejuvenative preparations",
+      "description": "Classical Kanti Veda Rasayan formulations prepared in measured packs to support holistic vitality. Refer to product packaging or consult a qualified B.A.M.S. physician for usage guidance.",
       "icon": "Flame",
-      "productCount": 2
-    },
-    {
-      "id": "cat-3",
-      "name": "Guggulu",
-      "slug": "guggulu",
-      "tagline": "Purified Commiphora mukul formulations",
-      "description": "Classical resin-based formulations incorporating Shuddha Guggulu processed in herbal decoctions to detoxify tissues, clear Ama, and support joint mobility and lipid balance.",
-      "icon": "Shield",
-      "productCount": 0
+      "productCount": 1
     },
     {
       "id": "cat-4",
@@ -1214,13 +3227,13 @@
       "productCount": 1
     },
     {
-      "id": "cat-5",
-      "name": "Mandur",
-      "slug": "mandur",
-      "tagline": "Purified ferric oxide herbo-mineral kalpanas",
-      "description": "Classical Mandura preparations processed in triphala and herbal decoctions, traditionally indicated for liver tonicity, red blood cell synthesis, and fluid balance.",
-      "icon": "Droplets",
-      "productCount": 0
+      "id": "cat-2",
+      "name": "Bhasma",
+      "slug": "bhasma",
+      "tagline": "Classical calcined herbo-mineral preparations",
+      "description": "Traditional micro-fine calcined preparations prepared via rigorous classical Puta incineration cycles, renowned in Rasashastra for high bio-potency and cellular absorption.",
+      "icon": "Flame",
+      "productCount": 2
     },
     {
       "id": "cat-6",
@@ -1232,22 +3245,22 @@
       "productCount": 1
     },
     {
-      "id": "cat-7",
-      "name": "Pure Herbs",
-      "slug": "pure-herbs",
-      "tagline": "Single and synergistic whole botanical extracts",
-      "description": "Unadulterated single-herb and polyherbal extracts such as Ashwagandha, Shilajit, Shatavari, and Vasaka to deliver the full therapeutic spectrum of nature.",
-      "icon": "Leaf",
-      "productCount": 3
+      "id": "cat-3",
+      "name": "Guggulu",
+      "slug": "guggulu",
+      "tagline": "Purified Commiphora mukul formulations",
+      "description": "Classical resin-based formulations incorporating Shuddha Guggulu processed in herbal decoctions to detoxify tissues, clear Ama, and support joint mobility and lipid balance.",
+      "icon": "Shield",
+      "productCount": 0
     },
     {
-      "id": "cat-8",
-      "name": "Bati",
-      "slug": "bati",
-      "tagline": "Hand-rolled & compressed Ayurvedic tablets & pills",
-      "description": "Traditional compressed herbal tablets (Vati / Gutika) formulated with concentrated herbal extracts and powders for precise dosage, long shelf life, and optimal therapeutic efficacy.",
-      "icon": "CircleDot",
-      "productCount": 7
+      "id": "cat-5",
+      "name": "Mandur",
+      "slug": "mandur",
+      "tagline": "Purified ferric oxide herbo-mineral kalpanas",
+      "description": "Classical Mandura preparations processed in triphala and herbal decoctions, traditionally indicated for liver tonicity, red blood cell synthesis, and fluid balance.",
+      "icon": "Droplets",
+      "productCount": 0
     }
   ],
   "orders": [
@@ -1757,5 +3770,6 @@
       }
     ]
   },
-  "activeSessions": []
+  "activeSessions": [],
+  "catalogSyncVersion": "categories-v2"
 }

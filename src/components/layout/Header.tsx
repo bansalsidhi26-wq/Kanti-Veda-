@@ -52,8 +52,8 @@ export const Header: React.FC = () => {
   // Image logo error fallback tracker
   const [logoImageError, setLogoImageError] = useState(false);
 
-  // Mutually-exclusive Navigation Item Key matching SDL India structure
-  type NavKey = 'home' | 'about' | 'shop' | 'categories' | 'wellness' | 'quality' | 'blogs' | 'contact' | 'none';
+  // Mutually-exclusive Navigation Item Key
+  type NavKey = 'home' | 'about' | 'shop' | 'categories' | 'wellness' | 'quality' | 'blogs' | 'faq' | 'contact' | 'none';
 
   // Strict mutually exclusive active navigation resolution:
   // ONLY ONE navigation item can ever receive the active state at any time.
@@ -85,7 +85,10 @@ export const Header: React.FC = () => {
     // 7. BLOGS: /blog or /blogs
     if (currentPath === '/blog' || currentPath.startsWith('/blog/') || currentPath === '/blogs' || currentPath.startsWith('/blogs/')) return 'blogs';
 
-    // 8. CONTACT US: /contact
+    // 8. FAQ: /faq
+    if (currentPath === '/faq' || currentPath.startsWith('/faq/')) return 'faq';
+
+    // 9. CONTACT US: /contact
     if (currentPath === '/contact' || currentPath.startsWith('/contact/')) return 'contact';
 
     return 'none';
@@ -744,7 +747,15 @@ export const Header: React.FC = () => {
               {isHindi ? 'ब्लॉग' : 'BLOGS'}
             </button>
 
-            {/* 8. CONTACT US (No dropdown arrow) */}
+            {/* 8. FAQ (No dropdown arrow) */}
+            <button
+              onClick={() => handleLinkClick('/faq')}
+              className={getNavItemClass('faq')}
+            >
+              {isHindi ? 'सामान्य प्रश्न' : 'FAQ'}
+            </button>
+
+            {/* 9. CONTACT US (No dropdown arrow) */}
             <button
               onClick={() => handleLinkClick('/contact')}
               className={getNavItemClass('contact')}
@@ -934,7 +945,20 @@ export const Header: React.FC = () => {
                   <ChevronRight className="w-3.5 h-3.5 opacity-60" />
                 </button>
 
-                {/* 8. CONTACT US */}
+                {/* 8. FAQ */}
+                <button
+                  onClick={() => handleLinkClick('/faq')}
+                  className={`text-left px-3 py-2.5 rounded-xl transition-colors flex items-center justify-between font-bold ${
+                    activeNav === 'faq' 
+                      ? 'bg-[#293B27] text-white dark:bg-[#1E2E1B] dark:text-[#87E64C]' 
+                      : 'hover:bg-[#F2F9EC] dark:hover:bg-[#2A2A2A] text-[#1F1F1F] dark:text-[#F5F5F5]'
+                  }`}
+                >
+                  <span>{isHindi ? 'सामान्य प्रश्न' : 'FAQ'}</span>
+                  <ChevronRight className="w-3.5 h-3.5 opacity-60" />
+                </button>
+
+                {/* 9. CONTACT US */}
                 <button
                   onClick={() => handleLinkClick('/contact')}
                   className={`text-left px-3 py-2.5 rounded-xl transition-colors flex items-center justify-between font-bold ${

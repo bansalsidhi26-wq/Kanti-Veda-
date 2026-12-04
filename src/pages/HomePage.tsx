@@ -28,6 +28,7 @@ import {
   Clock,
   FlaskConical,
   Stethoscope,
+  Droplets,
 } from 'lucide-react';
 
 export const HomePage: React.FC = () => {
@@ -263,8 +264,8 @@ export const HomePage: React.FC = () => {
               </h2>
               <p className="text-xs sm:text-sm text-[#556857] dark:text-[#A3B1A5] mt-1.5 max-w-2xl">
                 {isHindi
-                  ? 'पारंपरिक संहिताओं के अनुसार तैयार 8 प्रामाणिक आयुर्वेदिक श्रेणियों का अन्वेषण करें।'
-                  : 'Explore 8 authentic Ayurvedic dosage categories crafted according to classical Samhita traditions.'}
+                  ? `पारंपरिक संहिताओं के अनुसार तैयार ${categories.length} प्रामाणिक आयुर्वेदिक श्रेणियों का अन्वेषण करें।`
+                  : `Explore ${categories.length} authentic Ayurvedic dosage categories crafted according to classical Samhita traditions.`}
               </p>
             </div>
             <button
@@ -277,7 +278,7 @@ export const HomePage: React.FC = () => {
             </button>
           </div>
 
-          {/* 8 Classical Categories Grid */}
+          {/* Unified Categories Grid */}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
             {categories.map((cat, index) => {
               const catProducts = products.filter(
@@ -287,13 +288,14 @@ export const HomePage: React.FC = () => {
                 .slice(0, 2)
                 .map((p) => getProductName(p))
                 .join(' · ');
-              const productTotal = catProducts.length || cat.productCount || 0;
+              const productTotal = catProducts.length;
 
               const renderIcon = () => {
                 switch (cat.slug) {
                   case 'granules':
                     return <Sparkles className="w-5 h-5" />;
                   case 'bhasma':
+                  case 'rasayan':
                     return <Flame className="w-5 h-5" />;
                   case 'guggulu':
                     return <ShieldCheck className="w-5 h-5" />;
@@ -301,10 +303,13 @@ export const HomePage: React.FC = () => {
                     return <Zap className="w-5 h-5" />;
                   case 'mandur':
                     return <Compass className="w-5 h-5" />;
+                  case 'syrup':
+                    return <Droplets className="w-5 h-5" />;
                   case 'parpati':
                     return <Layers className="w-5 h-5" />;
                   case 'pure-herbs':
                     return <Leaf className="w-5 h-5" />;
+                  case 'tablets':
                   case 'bati':
                     return <CircleDot className="w-5 h-5" />;
                   default:
@@ -316,7 +321,7 @@ export const HomePage: React.FC = () => {
                 <div
                   key={cat.id}
                   onClick={() => navigate(`/categories/${cat.slug}`)}
-                  className="group relative p-5 sm:p-6 rounded-2xl bg-white dark:bg-[#222422] border border-[#DFEBDA] dark:border-[#343B35] hover:border-[#24452D]/45 dark:hover:border-[#87E64C]/75 hover:shadow-[0_18px_40px_-22px_rgba(36,69,45,0.22)] hover:-translate-y-1 transition-all duration-300 ease-out cursor-pointer flex flex-col justify-between"
+                  className="group relative p-5 sm:p-6 rounded-2xl bg-white dark:bg-[#222422] border border-[#DFEBDA] dark:border-[#343B35] hover:border-[#24452D]/45 dark:hover:border-[#87E64C]/75 hover:shadow-[0_18px_40px_-22px_rgba(36,69,45,0.22)] hover:-translate-y-1.5 transition-all duration-300 ease-out cursor-pointer flex flex-col justify-between"
                 >
                   <div>
                     <div className="flex items-center justify-between mb-4">
@@ -385,9 +390,9 @@ export const HomePage: React.FC = () => {
             <div className="mt-4 md:mt-0 inline-flex items-center gap-1 p-1 rounded-xl bg-[#F7FEF0] dark:bg-[#1A1E1B] border border-[#DFEBDA] dark:border-[#343B35] overflow-x-auto max-w-full [scrollbar-width:none]">
               {[
                 { id: 'all' as const, label: isHindi ? 'सभी लोकप्रिय' : 'All Best Sellers' },
-                { id: 'bati' as const, label: isHindi ? 'वटी एवं गोलियां' : 'Tablets & Bati' },
+                { id: 'bati' as const, label: isHindi ? 'गोलियाँ एवं वटी' : 'Tablets' },
                 { id: 'granules' as const, label: isHindi ? 'ग्रैन्यूल्स व चूर्ण' : 'Granules' },
-                { id: 'herbs' as const, label: isHindi ? 'भस्म व शुद्ध जड़ी-बूटियाँ' : 'Bhasma & Herbs' },
+                { id: 'herbs' as const, label: isHindi ? 'भस्म व शुद्ध जड़ी-बूटियाँ' : 'Pure Herbs & Bhasma' },
               ].map((tab) => (
                 <button
                   key={tab.id}
@@ -543,8 +548,8 @@ export const HomePage: React.FC = () => {
         <section id="home-quality-section" className="container mx-auto px-4 sm:px-6 scroll-mt-24">
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
             {/* Left Column: Bespoke Apothecary Quality Photograph */}
-            <div className="lg:col-span-5 space-y-4">
-              <div className="relative p-2 rounded-[26px] bg-[#F7FEF0] dark:bg-[#1B221C] border border-[#DFEBDA] dark:border-[#2E3C31] shadow-[0_20px_50px_-24px_rgba(36,69,45,0.24)]">
+            <ScrollReveal variant="slide-left" className="lg:col-span-5 space-y-4">
+              <div className="group relative p-2 rounded-[26px] bg-[#F7FEF0] dark:bg-[#1B221C] border border-[#DFEBDA] dark:border-[#2E3C31] shadow-[0_20px_50px_-24px_rgba(36,69,45,0.24)]">
                 <div className="relative aspect-[4/3] w-full rounded-[18px] overflow-hidden bg-[#EEF6E7] dark:bg-[#151C16]">
                   {!qualityImgError ? (
                     <img
@@ -557,7 +562,7 @@ export const HomePage: React.FC = () => {
                       referrerPolicy="no-referrer"
                       loading="lazy"
                       onError={() => setQualityImgError(true)}
-                      className="w-full h-full object-cover"
+                      className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
                     />
                   ) : (
                     <div className="w-full h-full flex flex-col items-center justify-center p-8 text-center bg-gradient-to-br from-[#F7FEF0] to-[#DCEFD0] dark:from-[#1B241C] dark:to-[#131A14]">
@@ -602,17 +607,17 @@ export const HomePage: React.FC = () => {
                 </div>
                 <div className="px-2">
                   <div className="text-base sm:text-lg font-serif font-bold text-[#24452D] dark:text-[#87E64C] tabular-nums">
-                    8 Forms
+                    {categories.length} Forms
                   </div>
                   <div className="text-[11px] text-[#556857] dark:text-[#A3B1A5]">
                     {isHindi ? 'शास्त्रीय श्रेणियाँ' : 'Classical Craft'}
                   </div>
                 </div>
               </div>
-            </div>
+            </ScrollReveal>
 
             {/* Right Column: 4-Stage Quality Assurance Protocol */}
-            <div className="lg:col-span-7 space-y-6">
+            <ScrollReveal variant="slide-right" delay={80} className="lg:col-span-7 space-y-6">
               <div className="space-y-2.5">
                 <div className="flex items-center gap-2.5 text-xs font-bold tracking-[0.14em] uppercase text-[#24452D] dark:text-[#87E64C]">
                   <span className="w-5 h-[2px] bg-[#87E64C]" aria-hidden="true" />
@@ -669,7 +674,7 @@ export const HomePage: React.FC = () => {
                   <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform duration-200" />
                 </button>
               </div>
-            </div>
+            </ScrollReveal>
           </div>
         </section>
       </ScrollReveal>
@@ -758,8 +763,8 @@ export const HomePage: React.FC = () => {
               </div>
 
               {/* Right Heritage Editorial Photography */}
-              <div className="lg:col-span-6">
-                <div className="p-2 rounded-[26px] bg-[#1B3522] border border-[#365F41] shadow-2xl">
+              <ScrollReveal variant="zoom-subtle" delay={100} className="lg:col-span-6">
+                <div className="group p-2 rounded-[26px] bg-[#1B3522] border border-[#365F41] shadow-2xl">
                   <div className="relative aspect-[4/3] w-full rounded-[18px] overflow-hidden bg-[#172D1D]">
                     {!heritageImgError ? (
                       <img
@@ -772,7 +777,7 @@ export const HomePage: React.FC = () => {
                         referrerPolicy="no-referrer"
                         loading="lazy"
                         onError={() => setHeritageImgError(true)}
-                        className="w-full h-full object-cover"
+                        className="w-full h-full object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
                       />
                     ) : (
                       <div className="w-full h-full flex flex-col items-center justify-center p-8 text-center">
@@ -799,7 +804,7 @@ export const HomePage: React.FC = () => {
                     </div>
                   </div>
                 </div>
-              </div>
+              </ScrollReveal>
             </div>
           </div>
         </section>

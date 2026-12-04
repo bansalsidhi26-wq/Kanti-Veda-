@@ -13,8 +13,8 @@ import {
   isCurrentUserFirebaseAdmin,
 } from './firebaseService';
 
-const PRODUCTS_STORAGE_KEY = 'kanti_veda_admin_products_v6';
-const CATEGORIES_STORAGE_KEY = 'kanti_veda_admin_categories_v6';
+const PRODUCTS_STORAGE_KEY = 'kanti_veda_admin_products_v7';
+const CATEGORIES_STORAGE_KEY = 'kanti_veda_admin_categories_v7';
 const BLOG_STORAGE_KEY = 'kanti_veda_admin_blog_v1';
 const INQUIRIES_STORAGE_KEY = 'kanti_veda_inquiries_v2';
 const ADMIN_TOKEN_KEY = 'kanti_veda_admin_token_v2';
@@ -84,11 +84,13 @@ export function clearAdminSession(): void {
 // ----------------------------------------------------------------
 export function getStoredProducts(): Product[] {
   try {
-    // Clean legacy v4/v5 cache so updated Sheet2 catalog loads immediately
+    // Clean legacy cache versions so organized categories & linked images load immediately
     localStorage.removeItem('kanti_veda_admin_products_v4');
     localStorage.removeItem('kanti_veda_admin_categories_v4');
     localStorage.removeItem('kanti_veda_admin_products_v5');
     localStorage.removeItem('kanti_veda_admin_categories_v5');
+    localStorage.removeItem('kanti_veda_admin_products_v6');
+    localStorage.removeItem('kanti_veda_admin_categories_v6');
     const raw = localStorage.getItem(PRODUCTS_STORAGE_KEY);
     if (raw) {
       const parsed = JSON.parse(raw);
@@ -198,8 +200,8 @@ export async function apiSaveProduct(productData: Partial<Product>, isNew = fals
     id: payload.id || `kv-prod-${Date.now()}`,
     slug: payload.slug || (payload.name || '').toLowerCase().replace(/[^a-z0-9]+/g, '-'),
     name: payload.name || 'Untitled Formulation',
-    category: payload.category || 'Bati',
-    categorySlug: payload.categorySlug || 'bati',
+    category: payload.category || 'Tablets',
+    categorySlug: payload.categorySlug || 'tablets',
     subtitle: payload.subtitle || '',
     price: normalizedPrice,
     mrp: normalizedMrp,

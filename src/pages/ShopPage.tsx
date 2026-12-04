@@ -46,7 +46,7 @@ export const ShopPage: React.FC<ShopPageProps> = ({
     return products.filter((product) => {
       // Curated filter when accessed from specific navigation link
       if (initialFilter === 'wellness' && selectedCategory === 'all' && !localSearch) {
-        const wellnessCategories = ['pure-herbs', 'granules', 'bati', 'guggulu'];
+        const wellnessCategories = ['pure-herbs', 'granules', 'tablets', 'bati', 'guggulu'];
         if (!wellnessCategories.includes(product.categorySlug) && !product.featured) {
           return false;
         }

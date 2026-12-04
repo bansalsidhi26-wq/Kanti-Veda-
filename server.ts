@@ -582,24 +582,69 @@ function loadDatabase(): StoreDatabase {
       if (!data.passwordResetRequests) data.passwordResetRequests = [];
       if (!data.activeSessions) data.activeSessions = [];
 
-      // One-time idempotent sync for Kanti Veda Sheet2 catalog & categories (prevents duplicates and respects future admin deletes)
-      const TARGET_CATALOG_SYNC_VERSION = 'sheet2-v1';
+      // One-time idempotent sync for Kanti Veda unified categories & newly uploaded product images
+      const TARGET_CATALOG_SYNC_VERSION = 'categories-v2';
       if (data.catalogSyncVersion !== TARGET_CATALOG_SYNC_VERSION) {
         const normalizeName = (val: unknown) =>
           String(val || '')
             .toLowerCase()
             .replace(/[^a-z0-9]/g, '');
 
-        const existingCatIds = new Set(data.categories.map((c: any) => c.id));
-        const existingCatSlugs = new Set(data.categories.map((c: any) => c.slug));
-        for (const cat of CATEGORIES) {
-          if (!existingCatIds.has(cat.id) && !existingCatSlugs.has(cat.slug)) {
-            data.categories.push(cat);
-            existingCatIds.add(cat.id);
-            existingCatSlugs.add(cat.slug);
-          }
-        }
+        const legacyCategorySlugs = new Set([
+          'bati',
+          'ayurvedic-tablets',
+          'ayurvedic-granules',
+          'ayurvedic-powders',
+          'ayurvedic-syrups',
+          'ayurvedic-rasayan',
+          'herbal-products',
+        ]);
+        const catalogCatIds = new Set(CATEGORIES.map((c) => c.id));
+        const catalogCatSlugs = new Set(CATEGORIES.map((c) => c.slug));
+        const customCategories = (Array.isArray(data.categories) ? data.categories : []).filter(
+          (c: any) =>
+            !legacyCategorySlugs.has(String(c.slug || '').toLowerCase()) &&
+            !catalogCatIds.has(c.id) &&
+            !catalogCatSlugs.has(c.slug)
+        );
+        data.categories = [...CATEGORIES, ...customCategories];
 
+        const catalogById = new Map(PRODUCTS.map((p) => [p.id, p]));
+        const catalogBySlug = new Map(PRODUCTS.map((p) => [p.slug, p]));
+        const catalogByNormName = new Map(PRODUCTS.map((p) => [normalizeName(p.name), p]));
+
+        // Update categories and newly linked official /Images/* photos on existing catalog records
+        data.products = (Array.isArray(data.products) ? data.products : []).map((stored: any) => {
+          const match =
+            catalogById.get(stored.id) ||
+            catalogBySlug.get(stored.slug) ||
+            catalogByNormName.get(normalizeName(stored.name));
+          if (!match) return stored;
+
+          const hasCustomUploadedImage =
+            typeof stored.imageUrl === 'string' && stored.imageUrl.startsWith('/uploads/');
+          const nextImageUrl = hasCustomUploadedImage
+            ? stored.imageUrl
+            : match.imageUrl || stored.imageUrl;
+
+          const updatedRecord: any = {
+            ...stored,
+            category: match.category,
+            categorySlug: match.categorySlug,
+          };
+          if (nextImageUrl) {
+            updatedRecord.imageUrl = nextImageUrl;
+          }
+          if (String(stored.id || '').startsWith('kv-s2-')) {
+            updatedRecord.subtitle = match.subtitle;
+            updatedRecord.shortDesc = match.shortDesc;
+            updatedRecord.fullDesc = match.fullDesc;
+            updatedRecord.keyBenefits = match.keyBenefits;
+          }
+          return updatedRecord;
+        });
+
+        // Add any missing catalog products without creating duplicates
         const existingProdIds = new Set(data.products.map((p: any) => p.id));
         const existingProdSlugs = new Set(data.products.map((p: any) => p.slug));
         const existingProdNames = new Set(data.products.map((p: any) => normalizeName(p.name)));
@@ -617,7 +662,7 @@ function loadDatabase(): StoreDatabase {
         try {
           fs.writeFileSync(DB_FILE, JSON.stringify(data, null, 2), 'utf-8');
         } catch (syncWriteErr) {
-          console.error('Failed to persist synced Sheet2 catalog:', syncWriteErr);
+          console.error('Failed to persist synced catalog categories:', syncWriteErr);
         }
       }
 
@@ -653,7 +698,7 @@ function loadDatabase(): StoreDatabase {
     orders: INITIAL_ORDERS,
     inquiries: INITIAL_INQUIRIES,
     inventoryLogs: INITIAL_INVENTORY_LOGS,
-    catalogSyncVersion: 'sheet2-v1',
+    catalogSyncVersion: 'categories-v2',
     siteContent: INITIAL_SITE_CONTENT,
   };
 

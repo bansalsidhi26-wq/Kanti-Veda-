@@ -1,8 +1,12 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { useNavigation } from '../../context/NavigationContext';
 import { useWebsiteTour } from '../../context/WebsiteTourContext';
 import { useLanguage } from '../../context/LanguageContext';
-import heroBotanicalImage from '../../assets/images/hero_ayurvedic_botanical_composition_1795931294813.jpg';
+import {
+  HERO_SLIDES,
+  HERO_AUTOPLAY_INTERVAL_MS,
+  type HeroSlideAnimationStyle,
+} from '../../data/heroSlides';
 import {
   ArrowRight,
   MessageSquare,
@@ -11,13 +15,241 @@ import {
   Compass,
   Truck,
   Award,
+  ChevronLeft,
+  ChevronRight,
 } from 'lucide-react';
+
+type SlideBrightness = 'bright' | 'balanced' | 'dark';
+
+const ANIMATION_CLASS_MAP: Record<HeroSlideAnimationStyle, string> = {
+  fade: 'hero-anim-fade',
+  'zoom-in': 'hero-anim-zoom-in',
+  'zoom-out': 'hero-anim-zoom-out',
+  'slide-horizontal': 'hero-anim-slide-horizontal',
+  'ken-burns': 'hero-anim-ken-burns',
+  parallax: 'hero-anim-parallax',
+  crossfade: 'hero-anim-crossfade',
+  reveal: 'hero-anim-reveal',
+  drift: 'hero-anim-drift',
+  'scale-opacity': 'hero-anim-scale-opacity',
+};
+
+const SWIPE_THRESHOLD_PX = 40;
+
+/**
+ * Estimates perceived luminance (0..255) on the left-to-center region of a loaded
+ * same-origin hero slide so the botanical-white readability gradient adapts gently
+ * without obscuring the background photography.
+ */
+function sampleSlideBrightness(img: HTMLImageElement): SlideBrightness {
+  try {
+    const canvas = document.createElement('canvas');
+    const sampleW = 24;
+    const sampleH = 16;
+    canvas.width = sampleW;
+    canvas.height = sampleH;
+    const ctx = canvas.getContext('2d', { willReadFrequently: true });
+    if (!ctx) return 'balanced';
+
+    ctx.drawImage(img, 0, 0, sampleW, sampleH);
+    // Focus luminance check on left 60% where the hero typography sits
+    const data = ctx.getImageData(0, 0, Math.floor(sampleW * 0.6), sampleH).data;
+    let totalLum = 0;
+    const pixelCount = data.length / 4;
+    for (let i = 0; i < data.length; i += 4) {
+      totalLum += 0.2126 * data[i] + 0.7152 * data[i + 1] + 0.0722 * data[i + 2];
+    }
+    const avgLum = pixelCount > 0 ? totalLum / pixelCount : 150;
+    if (avgLum >= 195) return 'bright';
+    if (avgLum <= 105) return 'dark';
+    return 'balanced';
+  } catch {
+    return 'balanced';
+  }
+}
 
 export const AyurvedicHeroSplit: React.FC = () => {
   const { navigate } = useNavigation();
   const { startTour } = useWebsiteTour();
   const { isHindi } = useLanguage();
-  const [imageError, setImageError] = useState(false);
+
+  const totalSlides = HERO_SLIDES.length; // Exactly 10 slides
+
+  const [sliderState, setSliderState] = useState({
+    activeIndex: 0,
+    previousIndex: 0,
+    transitionCount: 0,
+    timerResetTick: 0,
+  });
+  const { activeIndex, previousIndex, transitionCount, timerResetTick } = sliderState;
+
+  const [failedSlides, setFailedSlides] = useState<Record<number, boolean>>({});
+  const [slideBrightness, setSlideBrightness] = useState<Record<number, SlideBrightness>>({});
+
+  // Touch swipe tracking refs (kept out of state to prevent re-renders during drag)
+  const touchStartXRef = useRef<number | null>(null);
+  const touchStartYRef = useRef<number | null>(null);
+  const touchDeltaXRef = useRef<number>(0);
+  const isHorizontalSwipeRef = useRef<boolean>(false);
+
+  const goToSlide = useCallback(
+    (targetIndex: number) => {
+      const normalizedIndex = ((targetIndex % totalSlides) + totalSlides) % totalSlides;
+      setSliderState((prev) => {
+        if (prev.activeIndex === normalizedIndex) {
+          return { ...prev, timerResetTick: prev.timerResetTick + 1 };
+        }
+        return {
+          activeIndex: normalizedIndex,
+          previousIndex: prev.activeIndex,
+          transitionCount: prev.transitionCount + 1,
+          timerResetTick: prev.timerResetTick + 1,
+        };
+      });
+    },
+    [totalSlides]
+  );
+
+  const goToNext = useCallback(() => {
+    setSliderState((prev) => ({
+      activeIndex: (prev.activeIndex + 1) % totalSlides,
+      previousIndex: prev.activeIndex,
+      transitionCount: prev.transitionCount + 1,
+      timerResetTick: prev.timerResetTick + 1,
+    }));
+  }, [totalSlides]);
+
+  const goToPrev = useCallback(() => {
+    setSliderState((prev) => ({
+      activeIndex: (prev.activeIndex - 1 + totalSlides) % totalSlides,
+      previousIndex: prev.activeIndex,
+      transitionCount: prev.transitionCount + 1,
+      timerResetTick: prev.timerResetTick + 1,
+    }));
+  }, [totalSlides]);
+
+  // Mandatory automatic infinite background slider:
+  // Single chained timeout ensures autoplay starts immediately on mount,
+  // advances every 4.5s through all 10 slides infinitely, never creates
+  // duplicate intervals, and resets cleanly after any manual interaction.
+  useEffect(() => {
+    const timerId = window.setTimeout(() => {
+      setSliderState((prev) => ({
+        activeIndex: (prev.activeIndex + 1) % totalSlides,
+        previousIndex: prev.activeIndex,
+        transitionCount: prev.transitionCount + 1,
+        timerResetTick: prev.timerResetTick + 1,
+      }));
+    }, HERO_AUTOPLAY_INTERVAL_MS);
+
+    return () => {
+      window.clearTimeout(timerId);
+    };
+  }, [activeIndex, timerResetTick, totalSlides]);
+
+  // Preload the next background slide ahead of time to prevent loading delays
+  useEffect(() => {
+    const nextIdx = (activeIndex + 1) % totalSlides;
+    const nextSlide = HERO_SLIDES[nextIdx];
+    if (!nextSlide || failedSlides[nextSlide.id]) return;
+
+    const preloader = new Image();
+    preloader.decoding = 'async';
+    preloader.src = nextSlide.src;
+  }, [activeIndex, totalSlides, failedSlides]);
+
+  // Mobile & tablet touch swipe handlers
+  const handleTouchStart = useCallback((e: React.TouchEvent<HTMLElement>) => {
+    if (e.touches.length !== 1) return;
+    touchStartXRef.current = e.touches[0].clientX;
+    touchStartYRef.current = e.touches[0].clientY;
+    touchDeltaXRef.current = 0;
+    isHorizontalSwipeRef.current = false;
+  }, []);
+
+  const handleTouchMove = useCallback((e: React.TouchEvent<HTMLElement>) => {
+    if (touchStartXRef.current === null || touchStartYRef.current === null) return;
+    const dx = e.touches[0].clientX - touchStartXRef.current;
+    const dy = e.touches[0].clientY - touchStartYRef.current;
+
+    if (!isHorizontalSwipeRef.current && Math.abs(dx) > 10 && Math.abs(dx) > Math.abs(dy)) {
+      isHorizontalSwipeRef.current = true;
+    }
+    if (isHorizontalSwipeRef.current) {
+      touchDeltaXRef.current = dx;
+    }
+  }, []);
+
+  const handleTouchEnd = useCallback(() => {
+    if (isHorizontalSwipeRef.current && Math.abs(touchDeltaXRef.current) >= SWIPE_THRESHOLD_PX) {
+      if (touchDeltaXRef.current < 0) {
+        goToNext();
+      } else {
+        goToPrev();
+      }
+    }
+    touchStartXRef.current = null;
+    touchStartYRef.current = null;
+    touchDeltaXRef.current = 0;
+    isHorizontalSwipeRef.current = false;
+  }, [goToNext, goToPrev]);
+
+  // Keyboard navigation on the hero carousel region
+  const handleSliderKeyDown = useCallback(
+    (e: React.KeyboardEvent<HTMLElement>) => {
+      const target = e.target as HTMLElement | null;
+      if (target && (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA')) return;
+
+      if (e.key === 'ArrowRight') {
+        e.preventDefault();
+        goToNext();
+      } else if (e.key === 'ArrowLeft') {
+        e.preventDefault();
+        goToPrev();
+      } else if (e.key === 'Home') {
+        e.preventDefault();
+        goToSlide(0);
+      } else if (e.key === 'End') {
+        e.preventDefault();
+        goToSlide(totalSlides - 1);
+      }
+    },
+    [goToNext, goToPrev, goToSlide, totalSlides]
+  );
+
+  const handleImageError = useCallback((slideId: number) => {
+    setFailedSlides((prev) => (prev[slideId] ? prev : { ...prev, [slideId]: true }));
+  }, []);
+
+  const handleImageLoad = useCallback(
+    (slideId: number, e: React.SyntheticEvent<HTMLImageElement>) => {
+      setFailedSlides((prev) => {
+        if (!prev[slideId]) return prev;
+        const next = { ...prev };
+        delete next[slideId];
+        return next;
+      });
+      const detected = sampleSlideBrightness(e.currentTarget);
+      setSlideBrightness((prev) => (prev[slideId] === detected ? prev : { ...prev, [slideId]: detected }));
+    },
+    []
+  );
+
+  const activeSlide = HERO_SLIDES[activeIndex];
+  const activeSlideHasError = Boolean(failedSlides[activeSlide.id]);
+  const currentBrightness: SlideBrightness = activeSlideHasError
+    ? 'bright'
+    : slideBrightness[activeSlide.id] || 'balanced';
+
+  // Adaptive botanical-white directional gradient:
+  // Keeps the background image clearly visible across the hero while ensuring
+  // #24452D deep botanical text remains high-contrast and effortless to read.
+  const adaptiveOverlayClasses =
+    currentBrightness === 'bright'
+      ? 'bg-gradient-to-r from-[#F7FEF0]/72 via-[#F7FEF0]/42 to-[#F7FEF0]/10 dark:from-[#121713]/82 dark:via-[#121713]/56 dark:to-[#121713]/20'
+      : currentBrightness === 'dark'
+        ? 'bg-gradient-to-r from-[#F7FEF0]/90 via-[#F7FEF0]/68 to-[#F7FEF0]/28 dark:from-[#121713]/88 dark:via-[#121713]/65 dark:to-[#121713]/28'
+        : 'bg-gradient-to-r from-[#F7FEF0]/82 via-[#F7FEF0]/54 to-[#F7FEF0]/16 dark:from-[#121713]/84 dark:via-[#121713]/60 dark:to-[#121713]/24';
 
   const trustHighlights = [
     {
@@ -50,217 +282,369 @@ export const AyurvedicHeroSplit: React.FC = () => {
     },
   ];
 
+  const currentSlideNumber = String(activeIndex + 1).padStart(2, '0');
+  const totalSlideNumber = String(totalSlides).padStart(2, '0');
+
   return (
-    <section className="relative w-full bg-gradient-to-b from-[#F7FEF0] via-[#FAFDF7] to-[#FFFFFF] dark:from-[#121212] dark:via-[#151814] dark:to-[#121212] border-b border-[#DFEBDA] dark:border-[#2E382F] overflow-hidden">
-      {/* Measured ambient botanical aura */}
+    <section
+      aria-label="Kanti Veda Hero Showcase"
+      className="relative w-full border-b border-[#E2FAD3] dark:border-[#2E382F] bg-[#F7FEF0] dark:bg-[#121212]"
+    >
+      {/* ================================================================= */}
+      {/* FULL-BACKGROUND 10-IMAGE AUTOMATIC HERO SLIDER STAGE              */}
+      {/* Covers 100% width & height of the hero section behind all content */}
+      {/* ================================================================= */}
       <div
-        className="absolute top-0 right-0 w-[520px] h-[520px] bg-[#87E64C]/10 rounded-full blur-3xl pointer-events-none -mr-36 -mt-36"
-        aria-hidden="true"
-      />
-      <div
-        className="absolute bottom-0 left-0 w-[420px] h-[420px] bg-[#24452D]/6 dark:bg-[#87E64C]/4 rounded-full blur-3xl pointer-events-none -ml-32 -mb-32"
-        aria-hidden="true"
-      />
+        role="region"
+        aria-roledescription="carousel"
+        aria-label={
+          isHindi
+            ? 'कांतिवेदा 10-चित्र पूर्ण-पृष्ठभूमि स्वचालित स्लाइडर'
+            : 'Kanti Veda 10-image full-background automatic hero slider'
+        }
+        tabIndex={0}
+        onKeyDown={handleSliderKeyDown}
+        onTouchStart={handleTouchStart}
+        onTouchMove={handleTouchMove}
+        onTouchEnd={handleTouchEnd}
+        className="relative w-full min-h-[580px] sm:min-h-[630px] lg:min-h-[690px] flex flex-col justify-between overflow-hidden touch-pan-y focus-visible:outline-2 focus-visible:outline-[#87E64C] focus-visible:outline-offset-[-2px]"
+      >
+        {/* Screen-reader live region announcing active background slide */}
+        <span className="sr-only" aria-live="polite" aria-atomic="true">
+          {`Slide ${activeIndex + 1} of ${totalSlides}: ${isHindi ? activeSlide.altHi : activeSlide.alt}`}
+        </span>
 
-      <div className="container mx-auto px-4 sm:px-6 lg:px-8 pt-10 sm:pt-14 lg:pt-16 pb-10 lg:pb-12">
-        {/* Editorial Asymmetric Split: Left ~45% Brand Typography, Right ~55% Botanical Photography */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-12 items-center">
-          {/* ========================================================= */}
-          {/* 1. LEFT SIDE – EDITORIAL BRAND CONTENT                    */}
-          {/* ========================================================= */}
-          <div
-            id="hero-brand-section"
-            className="lg:col-span-5 flex flex-col justify-center text-left space-y-5 lg:pr-4 z-10 scroll-mt-28"
-          >
-            {/* Unboxed Editorial Kicker with Hairline Accent */}
-            <div className="flex items-center gap-3 text-xs font-bold tracking-[0.16em] uppercase text-[#24452D] dark:text-[#87E64C]">
-              <span className="w-7 h-[2px] bg-[#87E64C] shrink-0" aria-hidden="true" />
-              <span>{isHindi ? 'प्रामाणिक शास्त्रीय आयुर्वेद' : 'Authentic Ayurvedic Heritage'}</span>
-            </div>
+        {/* --------------------------------------------------------------- */}
+        {/* LAYER 0: FULL-BLEED 10-IMAGE AUTOMATIC BACKGROUND SLIDES        */}
+        {/* --------------------------------------------------------------- */}
+        <div className="absolute inset-0 w-full h-full overflow-hidden bg-[#F7FEF0] dark:bg-[#121713] select-none pointer-events-none">
+          {HERO_SLIDES.map((slide, idx) => {
+            const isActive = idx === activeIndex;
+            const isPrevious = idx === previousIndex && previousIndex !== activeIndex;
+            const isNext = idx === (activeIndex + 1) % totalSlides;
+            const isPriority = isActive || isPrevious || isNext || idx === 0;
+            const hasError = Boolean(failedSlides[slide.id]);
+            const animClass = ANIMATION_CLASS_MAP[slide.animationStyle];
 
-            {/* Brand Name: KANTI VEDA */}
-            <div className="space-y-2.5">
-              <h1 className="text-[clamp(2.5rem,4.6vw,3.9rem)] font-serif font-bold text-[#1F1F1F] dark:text-white tracking-tight leading-[1.06] text-balance select-none">
-                {isHindi ? 'कांतिवेदा' : 'KANTI VEDA'}
-              </h1>
-
-              {/* Exact Brand Tagline */}
-              <p className="text-xl sm:text-2xl lg:text-[26px] font-serif italic text-[#24452D] dark:text-[#87E64C] font-semibold tracking-wide leading-snug">
-                “Ayurveda ka Anmol Khazana”
-              </p>
-            </div>
-
-            {/* Supporting Editorial Description */}
-            <p className="text-sm sm:text-[15px] text-[#3B4E3E] dark:text-[#CFE0D1] leading-[1.7] font-normal max-w-xl">
-              {isHindi
-                ? 'प्रकृति और प्राचीन आयुर्वेदिक संहिताओं से प्रेरित शुद्ध वनौषधि योगों के माध्यम से समग्र दैनिक स्वास्थ्य का अनुभव करें। अनुभवी वैद्यों एवं बी.ए.एम.एस. चिकित्सकों के मार्गदर्शन में निर्मित।'
-                : 'Experience the timeless heritage of Indian Ayurveda through thoughtfully prepared classical herbal formulations—guided by experienced Acharyas and qualified B.A.M.S. doctors for everyday wellness.'}
-            </p>
-
-            {/* Unboxed Architectural Credential Line */}
-            <div className="pt-1 flex flex-wrap items-center gap-x-5 gap-y-2 text-xs font-semibold text-[#24452D] dark:text-[#CFE0D1] border-y border-[#DFEBDA] dark:border-[#2E382F] py-3">
-              <span className="inline-flex items-center gap-1.5">
-                <ShieldCheck className="w-4 h-4 text-[#24452D] dark:text-[#87E64C] shrink-0" />
-                {isHindi ? 'बी.ए.एम.एस. डॉक्टरों द्वारा निर्देशित' : 'Guided by B.A.M.S. Doctors'}
-              </span>
-              <span className="text-[#BDD3B7] dark:text-[#3A4A3D]" aria-hidden="true">
-                ·
-              </span>
-              <span className="inline-flex items-center gap-1.5">
-                <Leaf className="w-4 h-4 text-[#24452D] dark:text-[#87E64C] shrink-0" />
-                {isHindi ? '100% शुद्ध वनौषधि घटक' : '100% Botanical Ingredients'}
-              </span>
-            </div>
-
-            {/* Primary & Secondary CTAs */}
-            <div className="pt-1 flex flex-row items-center gap-3 sm:gap-3.5 flex-wrap sm:flex-nowrap">
-              <button
-                type="button"
-                onClick={() => navigate('/shop')}
-                className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2.5 h-12 sm:h-[52px] px-6 sm:px-7 rounded-xl bg-[#87E64C] text-[#1F1F1F] font-bold text-xs sm:text-sm tracking-wide shadow-sm hover:bg-[#78d73d] hover:shadow-md hover:-translate-y-0.5 active:translate-y-0 transition-all duration-200 ease-out cursor-pointer select-none group"
-              >
-                <span>{isHindi ? 'औषधियाँ देखें' : 'Explore Products'}</span>
-                <ArrowRight className="w-4 h-4 text-[#1F1F1F] group-hover:translate-x-1 transition-transform duration-200" />
-              </button>
-
-              <button
-                type="button"
-                onClick={() => navigate('/contact')}
-                className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 h-12 sm:h-[52px] px-6 sm:px-7 rounded-xl bg-white/80 dark:bg-[#1A211B] border-[1.5px] border-[#24452D] dark:border-[#87E64C] text-[#24452D] dark:text-[#87E64C] font-bold text-xs sm:text-sm tracking-wide hover:bg-[#24452D] dark:hover:bg-[#87E64C] hover:text-[#FFFFFF] dark:hover:text-[#121212] hover:-translate-y-0.5 active:translate-y-0 transition-all duration-200 ease-out cursor-pointer select-none group"
-              >
-                <MessageSquare className="w-4 h-4 transition-transform duration-200 group-hover:scale-105" />
-                <span>{isHindi ? 'हमारी टीम से संपर्क करें' : 'Contact Our Team'}</span>
-              </button>
-            </div>
-
-            {/* Clean Editorial Guided Tour Link (zero pill clutter) */}
-            <div className="pt-0.5">
-              <button
-                type="button"
-                onClick={startTour}
-                id="hero-tour-btn"
-                className="inline-flex items-center gap-2 text-xs font-bold text-[#24452D] dark:text-[#87E64C] hover:text-[#193220] dark:hover:text-[#A4F072] transition-colors duration-200 group cursor-pointer py-1"
-                aria-label="Take an interactive website tour of Kanti Veda"
-              >
-                <Compass className="w-4 h-4 text-[#24452D] dark:text-[#87E64C] group-hover:rotate-45 transition-transform duration-300 ease-out" />
-                <span className="border-b border-[#24452D]/35 dark:border-[#87E64C]/40 group-hover:border-[#24452D] dark:group-hover:border-[#87E64C] pb-0.5">
-                  {isHindi ? 'संवादात्मक वेबसाइट परिचय देखें' : 'Take a Guided Website Tour'}
-                </span>
-                <ArrowRight className="w-3.5 h-3.5 opacity-70 group-hover:translate-x-0.5 transition-transform duration-200" />
-              </button>
-            </div>
-          </div>
-
-          {/* ========================================================= */}
-          {/* 2. RIGHT SIDE – ART-DIRECTED AYURVEDIC BOTANICAL VISUAL   */}
-          {/* ========================================================= */}
-          <div className="lg:col-span-7 relative flex items-center justify-center z-10 w-full lg:pl-2">
-            <div className="relative w-full max-w-2xl lg:max-w-none mx-auto">
-              {/* Architectural offset matte plate */}
+            return (
               <div
-                className="hidden sm:block absolute inset-0 translate-x-2.5 translate-y-2.5 lg:translate-x-3 lg:translate-y-3 rounded-[28px] bg-[#F7FEF0] dark:bg-[#19211B] border border-[#87E64C]/45 dark:border-[#87E64C]/25 pointer-events-none"
-                aria-hidden="true"
-              />
-
-              {/* Main Gallery Frame */}
-              <div className="relative w-full p-2 sm:p-2.5 rounded-[28px] bg-[#F7FEF0] dark:bg-[#1B221C] border border-[#D8E7D2] dark:border-[#2E3C31] shadow-[0_24px_60px_-24px_rgba(36,69,45,0.26)] dark:shadow-[0_24px_60px_-22px_rgba(0,0,0,0.65)] group">
-                <div className="relative aspect-[4/3] w-full rounded-[20px] sm:rounded-[18px] overflow-hidden bg-[#EEF6E7] dark:bg-[#151C16]">
-                  {!imageError ? (
-                    <img
-                      src={heroBotanicalImage}
-                      alt={
-                        isHindi
-                          ? 'ताज़ी तुलसी, आंवला, नीम, हल्दी, अश्वगंधा और पारंपरिक पीतल के खलबत्ते के साथ प्रामाणिक भारतीय आयुर्वेदिक जड़ी-बूटियाँ'
-                          : 'Authentic Indian Ayurvedic botanical composition with fresh tulsi, amla, neem leaves, turmeric, ashwagandha roots, and a hammered antique brass mortar and pestle'
-                      }
-                      referrerPolicy="no-referrer"
-                      loading="eager"
-                      decoding="async"
-                      onError={() => setImageError(true)}
-                      className="w-full h-full object-cover object-center transform group-hover:scale-[1.02] transition-transform duration-700 ease-out"
+                key={isActive ? `${slide.id}-active-${transitionCount}` : `${slide.id}-layer`}
+                aria-hidden={!isActive}
+                className={`absolute inset-0 w-full h-full ${
+                  isActive
+                    ? 'z-[2] opacity-100'
+                    : isPrevious
+                      ? 'z-[1] opacity-100'
+                      : 'z-0 opacity-0'
+                }`}
+              >
+                {!hasError ? (
+                  <img
+                    src={slide.src}
+                    alt={isHindi ? slide.altHi : slide.alt}
+                    referrerPolicy="no-referrer"
+                    loading={isPriority ? 'eager' : 'lazy'}
+                    decoding="async"
+                    draggable={false}
+                    onLoad={(e) => handleImageLoad(slide.id, e)}
+                    onError={() => handleImageError(slide.id)}
+                    style={{ objectPosition: slide.objectPosition || 'center center' }}
+                    className={`w-full h-full object-cover ${isActive ? animClass : ''}`}
+                  />
+                ) : (
+                  /* Graceful full-bleed light botanical backdrop while slide image file awaits upload */
+                  <div
+                    className={`w-full h-full relative bg-gradient-to-br from-[#F7FEF0] via-[#FFFFFF] to-[#E2FAD3] dark:from-[#141C16] dark:via-[#172119] dark:to-[#111712] ${
+                      isActive ? animClass : ''
+                    }`}
+                  >
+                    <div
+                      className="absolute -top-24 right-[8%] w-[520px] h-[520px] rounded-full bg-[#E2FAD3]/80 dark:bg-[#87E64C]/8 blur-3xl"
+                      aria-hidden="true"
                     />
-                  ) : (
-                    <div className="w-full h-full flex flex-col items-center justify-center gap-3 p-8 text-center bg-gradient-to-br from-[#F7FEF0] via-[#E8F6DC] to-[#D6ECC4] dark:from-[#1B241C] dark:to-[#131A14]">
-                      <Leaf className="w-10 h-10 text-[#24452D] dark:text-[#87E64C]" />
-                      <p className="font-serif text-lg font-semibold text-[#24452D] dark:text-[#F7FEF0]">
-                        {isHindi ? 'शुद्ध भारतीय आयुर्वेदिक वनौषधियाँ' : 'Pure Indian Ayurvedic Botanicals'}
-                      </p>
-                      <p className="text-xs text-[#4A5E4D] dark:text-[#B9CCB5] max-w-xs">
-                        {isHindi
-                          ? 'तुलसी · आंवला · नीम · हल्दी · अश्वगंधा'
-                          : 'Tulsi · Amla · Neem · Turmeric · Ashwagandha'}
-                      </p>
-                    </div>
-                  )}
-
-                  {/* Measured bottom editorial scrim preserving 85%+ sunlit photography */}
-                  <div
-                    className="absolute inset-x-0 bottom-0 h-28 sm:h-32 bg-gradient-to-t from-[#162B1C]/82 via-[#162B1C]/34 to-transparent pointer-events-none"
-                    aria-hidden="true"
-                  />
-
-                  {/* Subtle top-right botanical corner frame */}
-                  <div
-                    className="absolute top-4 right-4 w-9 h-9 border-t border-r border-[#F7FEF0]/65 rounded-tr-lg pointer-events-none"
-                    aria-hidden="true"
-                  />
-
-                  {/* Unboxed Editorial Caption & Direct Catalog Link */}
-                  <div className="absolute inset-x-0 bottom-0 px-4 sm:px-6 pb-4 sm:pb-5 pt-6 flex flex-wrap sm:flex-nowrap items-end justify-between gap-x-4 gap-y-2">
-                    <div className="min-w-0 space-y-0.5 sm:space-y-1">
-                      <div className="flex items-center gap-2">
-                        <span
-                          className="w-4 sm:w-5 h-[2px] rounded-full bg-[#87E64C] shrink-0"
-                          aria-hidden="true"
-                        />
-                        <p className="text-[11px] sm:text-xs font-semibold tracking-wide text-[#F7FEF0]">
-                          {isHindi
-                            ? 'तुलसी · आंवला · नीम · हल्दी · अश्वगंधा'
-                            : 'Tulsi · Amla · Neem · Haldi · Ashwagandha'}
-                        </p>
-                      </div>
-                      <p className="text-[11px] sm:text-xs text-[#E7F3DF]/90 font-serif italic pl-6 sm:pl-7">
-                        {isHindi
-                          ? 'पारंपरिक भारतीय आयुर्वेदिक संहिताओं से प्रेरित शुद्ध वनौषधियाँ'
-                          : 'Rooted in classical Indian Ayurvedic botanicals & preparation'}
-                      </p>
-                    </div>
-
-                    <button
-                      type="button"
-                      onClick={() => navigate('/shop')}
-                      className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#F7FEF0] hover:text-[#87E64C] transition-colors duration-200 whitespace-nowrap shrink-0 pb-0.5 border-b border-[#87E64C]/75 hover:border-[#87E64C] cursor-pointer"
+                    <div
+                      className="absolute -bottom-24 left-[15%] w-[440px] h-[440px] rounded-full bg-[#87E64C]/12 dark:bg-[#87E64C]/5 blur-3xl"
+                      aria-hidden="true"
+                    />
+                    <svg
+                      viewBox="0 0 360 360"
+                      fill="none"
+                      aria-hidden="true"
+                      className="absolute right-[6%] top-1/2 -translate-y-1/2 w-[320px] sm:w-[400px] lg:w-[460px] h-auto text-[#24452D]/[0.07] dark:text-[#87E64C]/[0.08]"
                     >
-                      <span>{isHindi ? 'संग्रह देखें' : 'Explore Collection'}</span>
-                      <ArrowRight className="w-3.5 h-3.5 transition-transform duration-200 group-hover:translate-x-0.5" />
-                    </button>
+                      <path
+                        d="M52 308C64 196 154 94 294 52C270 186 184 282 52 308Z"
+                        stroke="currentColor"
+                        strokeWidth="1.6"
+                      />
+                      <path
+                        d="M52 308C134 218 208 142 294 52"
+                        stroke="currentColor"
+                        strokeWidth="1.3"
+                        strokeLinecap="round"
+                      />
+                      <path
+                        d="M136 222C158 198 188 188 214 188M102 258C126 248 152 245 176 248M178 176C196 156 220 146 244 143"
+                        stroke="currentColor"
+                        strokeWidth="1.1"
+                        strokeLinecap="round"
+                      />
+                    </svg>
                   </div>
-                </div>
+                )}
+              </div>
+            );
+          })}
+        </div>
+
+        {/* --------------------------------------------------------------- */}
+        {/* LAYER 1: SUBTLE ADAPTIVE LIGHT BOTANICAL-WHITE READABILITY VEIL */}
+        {/* Preserves crisp background visibility while keeping text clear  */}
+        {/* --------------------------------------------------------------- */}
+        <div
+          className={`absolute inset-0 z-10 pointer-events-none transition-colors duration-500 ${adaptiveOverlayClasses}`}
+          aria-hidden="true"
+        />
+        <div
+          className="absolute inset-0 z-10 pointer-events-none bg-gradient-to-t from-[#F7FEF0]/65 via-transparent to-[#F7FEF0]/20 dark:from-[#121713]/75 dark:via-transparent dark:to-[#121713]/25"
+          aria-hidden="true"
+        />
+
+        {/* --------------------------------------------------------------- */}
+        {/* LAYER 2: FOREGROUND KANTI VEDA HERO CONTENT (ABOVE SLIDER)      */}
+        {/* Full-width layout with branding, tagline, copy, CTAs & tour     */}
+        {/* --------------------------------------------------------------- */}
+        <div className="relative z-20 flex-1 flex items-center w-full">
+          <div className="container mx-auto px-4 sm:px-6 md:px-16 lg:px-20 pt-14 sm:pt-16 lg:pt-20 pb-8 sm:pb-10">
+            <div
+              id="hero-brand-section"
+              className="max-w-2xl flex flex-col justify-center text-left space-y-5 scroll-mt-28"
+            >
+              {/* Unboxed Editorial Kicker */}
+              <div
+                className="animate-hero-fade-up flex items-center gap-3 text-xs font-bold tracking-[0.16em] uppercase text-[#24452D] dark:text-[#87E64C]"
+                style={{ animationDelay: '0ms' }}
+              >
+                <span className="w-8 h-[2px] bg-[#87E64C] shrink-0" aria-hidden="true" />
+                <span>
+                  {isHindi ? 'प्रामाणिक शास्त्रीय आयुर्वेद' : 'Authentic Ayurvedic Heritage'}
+                </span>
+              </div>
+
+              {/* Brand Name & Exact Tagline */}
+              <div
+                className="animate-hero-fade-up space-y-2.5"
+                style={{ animationDelay: '80ms' }}
+              >
+                <h1 className="text-[clamp(2.6rem,5.2vw,4.35rem)] font-serif font-bold text-[#24452D] dark:text-white tracking-tight leading-[1.05] text-balance drop-shadow-[0_1px_12px_rgba(255,255,255,0.65)] dark:drop-shadow-none">
+                  {isHindi ? 'कांतिवेदा' : 'KANTI VEDA'}
+                </h1>
+
+                <p className="text-xl sm:text-2xl lg:text-[28px] font-serif italic text-[#24452D] dark:text-[#87E64C] font-semibold tracking-wide leading-snug">
+                  Ayurveda Ka Anmol Khazana.
+                </p>
+              </div>
+
+              {/* Preserved Supporting Description */}
+              <p
+                className="animate-hero-fade-up text-sm sm:text-base text-[#24452D]/90 dark:text-[#E1ECE3] leading-[1.72] font-normal max-w-xl"
+                style={{ animationDelay: '150ms' }}
+              >
+                {isHindi
+                  ? 'प्रकृति और प्राचीन आयुर्वेदिक संहिताओं से प्रेरित शुद्ध वनौषधि योगों के माध्यम से समग्र दैनिक स्वास्थ्य का अनुभव करें। अनुभवी वैद्यों एवं बी.ए.एम.एस. चिकित्सकों के मार्गदर्शन में निर्मित।'
+                  : 'Experience the timeless heritage of Indian Ayurveda through thoughtfully prepared classical herbal formulations—guided by experienced Acharyas and qualified B.A.M.S. doctors for everyday wellness.'}
+              </p>
+
+              {/* Unboxed Architectural Credential Line */}
+              <div
+                className="animate-hero-fade-up flex flex-wrap items-center gap-x-4 gap-y-2 text-xs font-semibold text-[#24452D] dark:text-[#DCE9DE] border-y border-[#24452D]/15 dark:border-[#87E64C]/25 py-3 max-w-lg"
+                style={{ animationDelay: '210ms' }}
+              >
+                <span className="inline-flex items-center gap-1.5">
+                  <ShieldCheck className="w-4 h-4 text-[#24452D] dark:text-[#87E64C] shrink-0" />
+                  {isHindi ? 'बी.ए.एम.एस. डॉक्टरों द्वारा निर्देशित' : 'Guided by B.A.M.S. Doctors'}
+                </span>
+                <span className="text-[#87E64C]" aria-hidden="true">
+                  ·
+                </span>
+                <span className="inline-flex items-center gap-1.5">
+                  <Leaf className="w-4 h-4 text-[#24452D] dark:text-[#87E64C] shrink-0" />
+                  {isHindi ? '100% शुद्ध वनौषधि घटक' : '100% Botanical Ingredients'}
+                </span>
+              </div>
+
+              {/* Primary & Secondary CTA Buttons */}
+              <div
+                className="animate-hero-fade-up pt-1 flex flex-row items-center gap-3 sm:gap-3.5 flex-wrap sm:flex-nowrap"
+                style={{ animationDelay: '270ms' }}
+              >
+                <button
+                  type="button"
+                  onClick={() => navigate('/shop')}
+                  className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2.5 h-12 sm:h-[52px] px-6 sm:px-7 rounded-xl bg-[#87E64C] text-[#24452D] font-bold text-xs sm:text-sm tracking-wide shadow-[0_12px_28px_-10px_rgba(36,69,45,0.35)] hover:bg-[#76D83B] hover:shadow-[0_18px_32px_-12px_rgba(36,69,45,0.4)] hover:-translate-y-0.5 active:translate-y-0 transition-all duration-200 ease-out cursor-pointer select-none whitespace-nowrap group"
+                >
+                  <span>{isHindi ? 'औषधियाँ देखें' : 'Explore Products'}</span>
+                  <ArrowRight className="w-4 h-4 text-[#24452D] group-hover:translate-x-1 transition-transform duration-200" />
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() => navigate('/contact')}
+                  className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 h-12 sm:h-[52px] px-6 sm:px-7 rounded-xl bg-[#FFFFFF]/90 dark:bg-[#1A211B]/90 backdrop-blur-sm border-[1.5px] border-[#24452D] dark:border-[#87E64C] text-[#24452D] dark:text-[#87E64C] font-bold text-xs sm:text-sm tracking-wide hover:bg-[#24452D] dark:hover:bg-[#87E64C] hover:text-[#FFFFFF] dark:hover:text-[#121212] hover:shadow-md hover:-translate-y-0.5 active:translate-y-0 transition-all duration-200 ease-out cursor-pointer select-none whitespace-nowrap group"
+                >
+                  <MessageSquare className="w-4 h-4 transition-transform duration-200 group-hover:scale-105" />
+                  <span>{isHindi ? 'हमारी टीम से संपर्क करें' : 'Contact Our Team'}</span>
+                </button>
+              </div>
+
+              {/* Preserved Guided Website Tour Link */}
+              <div
+                className="animate-hero-fade-up pt-0.5"
+                style={{ animationDelay: '330ms' }}
+              >
+                <button
+                  type="button"
+                  onClick={startTour}
+                  id="hero-tour-btn"
+                  className="inline-flex items-center gap-2 text-xs font-bold text-[#24452D] dark:text-[#87E64C] hover:text-[#193220] dark:hover:text-[#A4F072] transition-colors duration-200 group cursor-pointer py-1"
+                  aria-label="Take an interactive website tour of Kanti Veda"
+                >
+                  <Compass className="w-4 h-4 text-[#24452D] dark:text-[#87E64C] group-hover:rotate-45 transition-transform duration-300 ease-out" />
+                  <span className="border-b border-[#24452D]/40 dark:border-[#87E64C]/45 group-hover:border-[#24452D] dark:group-hover:border-[#87E64C] pb-0.5">
+                    {isHindi ? 'संवादात्मक वेबसाइट परिचय देखें' : 'Take a Guided Website Tour'}
+                  </span>
+                  <ArrowRight className="w-3.5 h-3.5 opacity-75 group-hover:translate-x-0.5 transition-transform duration-200" />
+                </button>
               </div>
             </div>
           </div>
         </div>
 
-        {/* ========================================================================= */}
-        {/* 3. ARCHITECTURAL HAIRLINE-DIVIDED TRUST BAR                               */}
-        {/* ========================================================================= */}
-        <div className="mt-12 lg:mt-14 pt-8 border-t border-[#DFEBDA] dark:border-[#2E382F]">
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 lg:divide-x divide-[#DFEBDA] dark:divide-[#2E382F]">
+        {/* --------------------------------------------------------------- */}
+        {/* LAYER 3: DESKTOP LEFT / RIGHT ARROW CONTROLS                    */}
+        {/* --------------------------------------------------------------- */}
+        <button
+          type="button"
+          onClick={goToPrev}
+          aria-label={isHindi ? 'पिछली पृष्ठभूमि स्लाइड देखें' : 'Previous slide'}
+          className="hidden md:flex absolute left-4 lg:left-6 top-1/2 -translate-y-1/2 z-30 w-11 h-11 rounded-full bg-[#FFFFFF]/88 dark:bg-[#19221B]/88 backdrop-blur-sm text-[#24452D] dark:text-[#F7FEF0] border border-[#E2FAD3] dark:border-[#2E3C31] shadow-[0_8px_22px_-6px_rgba(36,69,45,0.28)] items-center justify-center hover:bg-[#87E64C] hover:text-[#24452D] hover:border-[#87E64C] hover:scale-105 active:scale-95 transition-all duration-200 cursor-pointer"
+        >
+          <ChevronLeft className="w-5 h-5" />
+        </button>
+
+        <button
+          type="button"
+          onClick={goToNext}
+          aria-label={isHindi ? 'अगली पृष्ठभूमि स्लाइड देखें' : 'Next slide'}
+          className="hidden md:flex absolute right-4 lg:right-6 top-1/2 -translate-y-1/2 z-30 w-11 h-11 rounded-full bg-[#FFFFFF]/88 dark:bg-[#19221B]/88 backdrop-blur-sm text-[#24452D] dark:text-[#F7FEF0] border border-[#E2FAD3] dark:border-[#2E3C31] shadow-[0_8px_22px_-6px_rgba(36,69,45,0.28)] items-center justify-center hover:bg-[#87E64C] hover:text-[#24452D] hover:border-[#87E64C] hover:scale-105 active:scale-95 transition-all duration-200 cursor-pointer"
+        >
+          <ChevronRight className="w-5 h-5" />
+        </button>
+
+        {/* --------------------------------------------------------------- */}
+        {/* LAYER 3: BOTTOM NAVIGATION BAR (10 DOTS, COUNTER & MOBILE NAV)  */}
+        {/* --------------------------------------------------------------- */}
+        <div className="relative z-20 w-full pb-6 sm:pb-7">
+          <div className="container mx-auto px-4 sm:px-6 md:px-16 lg:px-20 flex items-center justify-between gap-4 flex-wrap">
+            {/* All 10 Navigation Dots */}
+            <div
+              role="tablist"
+              aria-label={isHindi ? 'स्लाइड चुनें' : 'Choose hero background slide'}
+              className="flex items-center gap-1.5 sm:gap-2"
+            >
+              {HERO_SLIDES.map((slide, idx) => {
+                const isCurrent = idx === activeIndex;
+                return (
+                  <button
+                    key={slide.id}
+                    type="button"
+                    role="tab"
+                    aria-selected={isCurrent}
+                    aria-current={isCurrent ? 'true' : undefined}
+                    aria-label={
+                      isHindi
+                        ? `स्लाइड ${slide.id} पर जाएँ (कुल ${totalSlides})`
+                        : `Go to slide ${slide.id} of ${totalSlides}`
+                    }
+                    onClick={() => goToSlide(idx)}
+                    className="group py-2 px-0.5 flex items-center justify-center cursor-pointer focus-visible:outline-2 focus-visible:outline-[#87E64C] rounded-full"
+                  >
+                    <span
+                      className={`block h-2 rounded-full transition-all duration-300 ease-out ${
+                        isCurrent
+                          ? 'w-7 sm:w-9 bg-[#24452D] dark:bg-[#87E64C] shadow-xs'
+                          : 'w-2 bg-[#24452D]/30 dark:bg-white/35 group-hover:bg-[#87E64C] dark:group-hover:bg-[#87E64C]/80'
+                      }`}
+                    />
+                  </button>
+                );
+              })}
+            </div>
+
+            {/* Right-side Slide Counter + Mobile Prev/Next Arrows */}
+            <div className="flex items-center gap-3">
+              <div className="text-xs font-bold tabular-nums tracking-wider text-[#24452D]/85 dark:text-[#CFE0D1] whitespace-nowrap shrink-0">
+                <span className="text-[#24452D] dark:text-[#87E64C]">{currentSlideNumber}</span>
+                <span className="mx-1 text-[#24452D]/40 dark:text-white/35">/</span>
+                <span>{totalSlideNumber}</span>
+              </div>
+
+              {/* Mobile Arrow Controls (so arrows never overlap hero text on small screens) */}
+              <div className="flex md:hidden items-center gap-2">
+                <button
+                  type="button"
+                  onClick={goToPrev}
+                  aria-label={isHindi ? 'पिछली स्लाइड' : 'Previous slide'}
+                  className="w-10 h-10 rounded-full bg-[#FFFFFF]/90 dark:bg-[#19221B]/90 text-[#24452D] dark:text-[#F7FEF0] border border-[#E2FAD3] dark:border-[#2E3C31] shadow-sm flex items-center justify-center hover:bg-[#87E64C] hover:text-[#24452D] active:scale-95 transition-all duration-200 cursor-pointer"
+                >
+                  <ChevronLeft className="w-4 h-4" />
+                </button>
+                <button
+                  type="button"
+                  onClick={goToNext}
+                  aria-label={isHindi ? 'अगली स्लाइड' : 'Next slide'}
+                  className="w-10 h-10 rounded-full bg-[#FFFFFF]/90 dark:bg-[#19221B]/90 text-[#24452D] dark:text-[#F7FEF0] border border-[#E2FAD3] dark:border-[#2E3C31] shadow-sm flex items-center justify-center hover:bg-[#87E64C] hover:text-[#24452D] active:scale-95 transition-all duration-200 cursor-pointer"
+                >
+                  <ChevronRight className="w-4 h-4" />
+                </button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Hairline Autoplay Progress Bar along Bottom Edge of Full-Background Hero */}
+        <div
+          className="absolute bottom-0 inset-x-0 z-30 h-[3px] bg-[#24452D]/12 dark:bg-white/10 pointer-events-none overflow-hidden"
+          aria-hidden="true"
+        >
+          <div
+            key={`progress-${activeIndex}-${timerResetTick}`}
+            className="h-full w-full bg-[#87E64C] hero-progress-bar"
+          />
+        </div>
+      </div>
+
+      {/* ================================================================= */}
+      {/* ARCHITECTURAL HAIRLINE-DIVIDED TRUST BAR BELOW HERO CANVAS        */}
+      {/* ================================================================= */}
+      <div className="w-full bg-[#FFFFFF] dark:bg-[#161B17] border-t border-[#E2FAD3] dark:border-[#2E382F]">
+        <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-6 lg:py-7">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 divide-y sm:divide-y-0 lg:divide-x divide-[#E2FAD3] dark:divide-[#2E382F]">
             {trustHighlights.map((item, idx) => {
               const IconComp = item.icon;
               return (
                 <div
                   key={idx}
-                  className="flex items-start gap-3.5 py-4 sm:py-3 lg:py-1 sm:px-4 first:sm:pl-0 last:lg:pr-0"
+                  className="group flex items-start gap-3.5 py-4 sm:py-3 lg:py-1 sm:px-4 first:sm:pl-0 last:lg:pr-0 transition-colors duration-200"
                 >
-                  <div className="w-10 h-10 rounded-xl bg-[#24452D]/6 dark:bg-[#1E2A21] border border-[#DFEBDA] dark:border-[#2E3E31] text-[#24452D] dark:text-[#87E64C] flex items-center justify-center shrink-0 mt-0.5">
+                  <div className="w-10 h-10 rounded-xl bg-[#E2FAD3]/75 dark:bg-[#1E2A21] border border-[#E2FAD3] dark:border-[#2E3E31] text-[#24452D] dark:text-[#87E64C] group-hover:bg-[#24452D] dark:group-hover:bg-[#87E64C] group-hover:text-[#87E64C] dark:group-hover:text-[#121212] flex items-center justify-center shrink-0 mt-0.5 transition-all duration-200">
                     <IconComp className="w-4 h-4" />
                   </div>
                   <div className="min-w-0">
-                    <h4 className="text-xs sm:text-[13px] font-bold font-sans text-[#1F1F1F] dark:text-white tracking-normal">
+                    <h4 className="text-xs sm:text-[13px] font-bold font-sans text-[#24452D] dark:text-white tracking-normal">
                       {item.title}
                     </h4>
-                    <p className="text-[11px] sm:text-xs text-[#556857] dark:text-[#A3B1A5] mt-0.5 leading-snug">
+                    <p className="text-[11px] sm:text-xs text-[#24452D]/75 dark:text-[#A3B1A5] mt-0.5 leading-snug">
                       {item.subtitle}
                     </p>
                   </div>

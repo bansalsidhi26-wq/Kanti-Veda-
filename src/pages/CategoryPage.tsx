@@ -13,8 +13,26 @@ export const CategoryPage: React.FC<CategoryPageProps> = ({ categorySlug }) => {
   const { navigate } = useNavigation();
   const { categories, products } = useCatalog();
 
-  const category = categories.find((c) => c.slug === categorySlug || c.name.toLowerCase() === categorySlug.toLowerCase());
-  const categoryProducts = products.filter((p) => p.categorySlug === categorySlug || (category && p.category === category.name));
+  const slugAliases: Record<string, string> = {
+    bati: 'tablets',
+    'ayurvedic-tablets': 'tablets',
+    'herbal-products': 'tablets',
+    'ayurvedic-powders': 'pure-herbs',
+    powder: 'pure-herbs',
+    powders: 'pure-herbs',
+    'ayurvedic-granules': 'granules',
+    'ayurvedic-syrups': 'syrup',
+    syrups: 'syrup',
+    'ayurvedic-rasayan': 'rasayan',
+  };
+  const resolvedSlug = slugAliases[categorySlug.toLowerCase()] || categorySlug;
+
+  const category = categories.find(
+    (c) => c.slug === resolvedSlug || c.name.toLowerCase() === resolvedSlug.toLowerCase()
+  );
+  const categoryProducts = products.filter(
+    (p) => p.categorySlug === resolvedSlug || (category && (p.categorySlug === category.slug || p.category === category.name))
+  );
 
   if (!category) {
     return (
