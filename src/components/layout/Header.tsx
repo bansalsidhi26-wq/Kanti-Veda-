@@ -104,10 +104,10 @@ export const Header: React.FC = () => {
   // - Text subtly changes to primary brand forest green ('hover:text-[#293B27]')
   const getNavItemClass = (key: NavKey) => {
     const isActive = activeNav === key;
-    return `relative font-bold font-[700] text-xs xl:text-sm tracking-wider uppercase whitespace-nowrap py-2.5 transition-colors duration-200 ease-in-out cursor-pointer select-none after:content-[''] after:absolute after:bottom-0 after:left-0 after:h-[2.5px] after:bg-[#87E64C] after:rounded-full after:transition-all after:duration-250 after:ease-in-out ${
+    return `relative font-bold font-[700] text-xs xl:text-sm tracking-wider uppercase whitespace-nowrap py-2.5 transition-colors duration-250 ease-out cursor-pointer select-none after:content-[''] after:absolute after:bottom-0 after:left-0 after:w-full after:h-[2.5px] after:bg-[#87E64C] after:rounded-full after:origin-left after:transition-transform after:duration-300 after:ease-[cubic-bezier(0.22,1,0.36,1)] ${
       isActive
-        ? 'text-[#293B27] dark:text-[#87E64C] after:w-full'
-        : 'text-[#1F1F1F] dark:text-[#E0E0E0] hover:text-[#293B27] dark:hover:text-[#87E64C] after:w-0 hover:after:w-full'
+        ? 'text-[#293B27] dark:text-[#87E64C] after:scale-x-100'
+        : 'text-[#1F1F1F] dark:text-[#E0E0E0] hover:text-[#293B27] dark:hover:text-[#87E64C] after:scale-x-0 hover:after:scale-x-100 focus-visible:after:scale-x-100'
     }`;
   };
 

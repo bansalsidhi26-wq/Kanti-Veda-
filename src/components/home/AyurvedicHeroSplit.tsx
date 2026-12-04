@@ -2,6 +2,7 @@ import React, { useState, useEffect, useCallback, useRef } from 'react';
 import { useNavigation } from '../../context/NavigationContext';
 import { useWebsiteTour } from '../../context/WebsiteTourContext';
 import { useLanguage } from '../../context/LanguageContext';
+import { ScrollReveal } from '../common/ScrollReveal';
 import {
   HERO_SLIDES,
   HERO_AUTOPLAY_INTERVAL_MS,
@@ -431,16 +432,19 @@ export const AyurvedicHeroSplit: React.FC = () => {
                 </span>
               </div>
 
-              {/* Brand Name & Exact Tagline */}
-              <div
-                className="animate-hero-fade-up space-y-2.5"
-                style={{ animationDelay: '80ms' }}
-              >
-                <h1 className="text-[clamp(2.6rem,5.2vw,4.35rem)] font-serif font-bold text-[#24452D] dark:text-white tracking-tight leading-[1.05] text-balance drop-shadow-[0_1px_12px_rgba(255,255,255,0.65)] dark:drop-shadow-none">
+              {/* Brand Name & Exact Tagline (distinct staggered entrances) */}
+              <div className="space-y-2.5">
+                <h1
+                  className="animate-hero-fade-up text-[clamp(2.6rem,5.2vw,4.35rem)] font-serif font-bold text-[#24452D] dark:text-white tracking-tight leading-[1.05] text-balance drop-shadow-[0_1px_12px_rgba(255,255,255,0.65)] dark:drop-shadow-none"
+                  style={{ animationDelay: '70ms' }}
+                >
                   {isHindi ? 'कांतिवेदा' : 'KANTI VEDA'}
                 </h1>
 
-                <p className="text-xl sm:text-2xl lg:text-[28px] font-serif italic text-[#24452D] dark:text-[#87E64C] font-semibold tracking-wide leading-snug">
+                <p
+                  className="animate-hero-fade-up text-xl sm:text-2xl lg:text-[28px] font-serif italic text-[#24452D] dark:text-[#87E64C] font-semibold tracking-wide leading-snug"
+                  style={{ animationDelay: '150ms' }}
+                >
                   Ayurveda Ka Anmol Khazana.
                 </p>
               </div>
@@ -448,7 +452,7 @@ export const AyurvedicHeroSplit: React.FC = () => {
               {/* Preserved Supporting Description */}
               <p
                 className="animate-hero-fade-up text-sm sm:text-base text-[#24452D]/90 dark:text-[#E1ECE3] leading-[1.72] font-normal max-w-xl"
-                style={{ animationDelay: '150ms' }}
+                style={{ animationDelay: '220ms' }}
               >
                 {isHindi
                   ? 'प्रकृति और प्राचीन आयुर्वेदिक संहिताओं से प्रेरित शुद्ध वनौषधि योगों के माध्यम से समग्र दैनिक स्वास्थ्य का अनुभव करें। अनुभवी वैद्यों एवं बी.ए.एम.एस. चिकित्सकों के मार्गदर्शन में निर्मित।'
@@ -458,7 +462,7 @@ export const AyurvedicHeroSplit: React.FC = () => {
               {/* Unboxed Architectural Credential Line */}
               <div
                 className="animate-hero-fade-up flex flex-wrap items-center gap-x-4 gap-y-2 text-xs font-semibold text-[#24452D] dark:text-[#DCE9DE] border-y border-[#24452D]/15 dark:border-[#87E64C]/25 py-3 max-w-lg"
-                style={{ animationDelay: '210ms' }}
+                style={{ animationDelay: '280ms' }}
               >
                 <span className="inline-flex items-center gap-1.5">
                   <ShieldCheck className="w-4 h-4 text-[#24452D] dark:text-[#87E64C] shrink-0" />
@@ -476,12 +480,12 @@ export const AyurvedicHeroSplit: React.FC = () => {
               {/* Primary & Secondary CTA Buttons */}
               <div
                 className="animate-hero-fade-up pt-1 flex flex-row items-center gap-3 sm:gap-3.5 flex-wrap sm:flex-nowrap"
-                style={{ animationDelay: '270ms' }}
+                style={{ animationDelay: '340ms' }}
               >
                 <button
                   type="button"
                   onClick={() => navigate('/shop')}
-                  className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2.5 h-12 sm:h-[52px] px-6 sm:px-7 rounded-xl bg-[#87E64C] text-[#24452D] font-bold text-xs sm:text-sm tracking-wide shadow-[0_12px_28px_-10px_rgba(36,69,45,0.35)] hover:bg-[#76D83B] hover:shadow-[0_18px_32px_-12px_rgba(36,69,45,0.4)] hover:-translate-y-0.5 active:translate-y-0 transition-all duration-200 ease-out cursor-pointer select-none whitespace-nowrap group"
+                  className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2.5 h-12 sm:h-[52px] px-6 sm:px-7 rounded-xl bg-[#87E64C] text-[#24452D] font-bold text-xs sm:text-sm tracking-wide shadow-[0_12px_28px_-10px_rgba(36,69,45,0.35)] hover:bg-[#76D83B] hover:shadow-[0_18px_34px_-12px_rgba(36,69,45,0.42)] hover:-translate-y-0.5 hover:scale-[1.015] active:translate-y-0 active:scale-[0.99] transition-all duration-200 ease-out cursor-pointer select-none whitespace-nowrap group"
                 >
                   <span>{isHindi ? 'औषधियाँ देखें' : 'Explore Products'}</span>
                   <ArrowRight className="w-4 h-4 text-[#24452D] group-hover:translate-x-1 transition-transform duration-200" />
@@ -490,7 +494,7 @@ export const AyurvedicHeroSplit: React.FC = () => {
                 <button
                   type="button"
                   onClick={() => navigate('/contact')}
-                  className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 h-12 sm:h-[52px] px-6 sm:px-7 rounded-xl bg-[#FFFFFF]/90 dark:bg-[#1A211B]/90 backdrop-blur-sm border-[1.5px] border-[#24452D] dark:border-[#87E64C] text-[#24452D] dark:text-[#87E64C] font-bold text-xs sm:text-sm tracking-wide hover:bg-[#24452D] dark:hover:bg-[#87E64C] hover:text-[#FFFFFF] dark:hover:text-[#121212] hover:shadow-md hover:-translate-y-0.5 active:translate-y-0 transition-all duration-200 ease-out cursor-pointer select-none whitespace-nowrap group"
+                  className="flex-1 sm:flex-initial inline-flex items-center justify-center gap-2 h-12 sm:h-[52px] px-6 sm:px-7 rounded-xl bg-[#FFFFFF]/90 dark:bg-[#1A211B]/90 backdrop-blur-sm border-[1.5px] border-[#24452D] dark:border-[#87E64C] text-[#24452D] dark:text-[#87E64C] font-bold text-xs sm:text-sm tracking-wide hover:bg-[#24452D] dark:hover:bg-[#87E64C] hover:text-[#FFFFFF] dark:hover:text-[#121212] hover:shadow-md hover:-translate-y-0.5 hover:scale-[1.015] active:translate-y-0 active:scale-[0.99] transition-all duration-200 ease-out cursor-pointer select-none whitespace-nowrap group"
                 >
                   <MessageSquare className="w-4 h-4 transition-transform duration-200 group-hover:scale-105" />
                   <span>{isHindi ? 'हमारी टीम से संपर्क करें' : 'Contact Our Team'}</span>
@@ -500,7 +504,7 @@ export const AyurvedicHeroSplit: React.FC = () => {
               {/* Preserved Guided Website Tour Link */}
               <div
                 className="animate-hero-fade-up pt-0.5"
-                style={{ animationDelay: '330ms' }}
+                style={{ animationDelay: '400ms' }}
               >
                 <button
                   type="button"
@@ -633,11 +637,13 @@ export const AyurvedicHeroSplit: React.FC = () => {
             {trustHighlights.map((item, idx) => {
               const IconComp = item.icon;
               return (
-                <div
+                <ScrollReveal
                   key={idx}
+                  variant="fade-up"
+                  delay={idx * 90}
                   className="group flex items-start gap-3.5 py-4 sm:py-3 lg:py-1 sm:px-4 first:sm:pl-0 last:lg:pr-0 transition-colors duration-200"
                 >
-                  <div className="w-10 h-10 rounded-xl bg-[#E2FAD3]/75 dark:bg-[#1E2A21] border border-[#E2FAD3] dark:border-[#2E3E31] text-[#24452D] dark:text-[#87E64C] group-hover:bg-[#24452D] dark:group-hover:bg-[#87E64C] group-hover:text-[#87E64C] dark:group-hover:text-[#121212] flex items-center justify-center shrink-0 mt-0.5 transition-all duration-200">
+                  <div className="w-10 h-10 rounded-xl bg-[#E2FAD3]/75 dark:bg-[#1E2A21] border border-[#E2FAD3] dark:border-[#2E3E31] text-[#24452D] dark:text-[#87E64C] group-hover:bg-[#24452D] dark:group-hover:bg-[#87E64C] group-hover:text-[#87E64C] dark:group-hover:text-[#121212] group-hover:scale-105 flex items-center justify-center shrink-0 mt-0.5 transition-all duration-200">
                     <IconComp className="w-4 h-4" />
                   </div>
                   <div className="min-w-0">
@@ -648,7 +654,7 @@ export const AyurvedicHeroSplit: React.FC = () => {
                       {item.subtitle}
                     </p>
                   </div>
-                </div>
+                </ScrollReveal>
               );
             })}
           </div>

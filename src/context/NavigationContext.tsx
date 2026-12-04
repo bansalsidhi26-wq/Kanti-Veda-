@@ -40,18 +40,45 @@ export const NavigationProvider: React.FC<{ children: React.ReactNode }> = ({ ch
 
   const navigate = (path: string, options?: { replace?: boolean }) => {
     const target = normalizePath(path);
+    const hashIndex = path.indexOf('#');
+    const hashId = hashIndex !== -1 ? path.slice(hashIndex + 1) : '';
+    const queryIndex = path.indexOf('?');
+    const queryPart =
+      queryIndex !== -1
+        ? path.slice(queryIndex, hashIndex !== -1 && hashIndex > queryIndex ? hashIndex : undefined)
+        : '';
+    const historyUrl = `${target}${queryPart}${hashId ? `#${hashId}` : ''}`;
+
     try {
       if (options?.replace) {
-        window.history.replaceState({}, '', target);
+        window.history.replaceState({}, '', historyUrl);
       } else {
-        window.history.pushState({}, '', target);
+        window.history.pushState({}, '', historyUrl);
       }
     } catch (e) {
       console.warn('Navigation history update failed:', e);
     }
+
     setCurrentPath(target);
+
+    const prefersReducedMotion =
+      typeof window !== 'undefined' &&
+      window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    const scrollBehavior: ScrollBehavior = prefersReducedMotion ? 'auto' : 'smooth';
+
     try {
-      window.scrollTo({ top: 0, behavior: 'smooth' });
+      if (hashId) {
+        window.requestAnimationFrame(() => {
+          const anchorEl = document.getElementById(hashId);
+          if (anchorEl) {
+            anchorEl.scrollIntoView({ behavior: scrollBehavior, block: 'start' });
+          } else {
+            window.scrollTo({ top: 0, behavior: scrollBehavior });
+          }
+        });
+      } else {
+        window.scrollTo({ top: 0, behavior: scrollBehavior });
+      }
     } catch {}
   };
 

@@ -3,6 +3,7 @@ import { useNavigation } from '../context/NavigationContext';
 import { useCatalog } from '../context/CatalogContext';
 import { ProductCard } from '../components/shop/ProductCard';
 import { BackToHome } from '../components/common/BackToHome';
+import { ScrollReveal } from '../components/common/ScrollReveal';
 import { ChevronRight, ArrowLeft, ShieldAlert } from 'lucide-react';
 
 interface CategoryPageProps {
@@ -64,30 +65,32 @@ export const CategoryPage: React.FC<CategoryPageProps> = ({ categorySlug }) => {
       </div>
 
       {/* Category Header */}
-      <div className="bg-white border border-[#E2EBDC] rounded-3xl p-6 sm:p-10 shadow-sm relative overflow-hidden">
-        <div className="max-w-2xl space-y-3">
-          <span className="text-xs font-semibold tracking-wider uppercase text-[#293B27]">
-            Ayurvedic Healthcare Domain
-          </span>
-          <h1 className="text-3xl sm:text-4xl font-serif font-bold text-[#1F1F1F]">
-            {category.name}
-          </h1>
-          <p className="text-xs font-medium text-[#293B27]">
-            {category.tagline}
-          </p>
-          <p className="text-xs sm:text-sm text-[#5C6E5A] leading-relaxed">
-            {category.description}
-          </p>
-        </div>
+      <ScrollReveal variant="zoom-subtle">
+        <div className="bg-white border border-[#E2EBDC] rounded-3xl p-6 sm:p-10 shadow-sm relative overflow-hidden">
+          <div className="max-w-2xl space-y-3">
+            <span className="text-xs font-semibold tracking-wider uppercase text-[#293B27]">
+              Ayurvedic Healthcare Domain
+            </span>
+            <h1 className="text-3xl sm:text-4xl font-serif font-bold text-[#1F1F1F]">
+              {category.name}
+            </h1>
+            <p className="text-xs font-medium text-[#293B27]">
+              {category.tagline}
+            </p>
+            <p className="text-xs sm:text-sm text-[#5C6E5A] leading-relaxed">
+              {category.description}
+            </p>
+          </div>
 
-        {/* Responsible Medical Note */}
-        <div className="mt-6 pt-4 border-t border-[#E2EBDC] flex items-start gap-2.5 text-[11px] text-[#5C6E5A] max-w-2xl">
-          <ShieldAlert className="w-4 h-4 text-[#293B27] flex-shrink-0 mt-0.5" />
-          <span>
-            Formulations in this category are classical and proprietary Ayurvedic preparations meant to support natural physiological balance. Always consult a qualified Ayurvedic physician (B.A.M.S.) for specific clinical concerns.
-          </span>
+          {/* Responsible Medical Note */}
+          <div className="mt-6 pt-4 border-t border-[#E2EBDC] flex items-start gap-2.5 text-[11px] text-[#5C6E5A] max-w-2xl">
+            <ShieldAlert className="w-4 h-4 text-[#293B27] flex-shrink-0 mt-0.5" />
+            <span>
+              Formulations in this category are classical and proprietary Ayurvedic preparations meant to support natural physiological balance. Always consult a qualified Ayurvedic physician (B.A.M.S.) for specific clinical concerns.
+            </span>
+          </div>
         </div>
-      </div>
+      </ScrollReveal>
 
       {/* Category Products */}
       <div className="space-y-4">
@@ -118,30 +121,39 @@ export const CategoryPage: React.FC<CategoryPageProps> = ({ categorySlug }) => {
           </div>
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6">
-            {categoryProducts.map((product) => (
-              <ProductCard key={product.id} product={product} />
+            {categoryProducts.map((product, idx) => (
+              <ScrollReveal
+                key={product.id}
+                variant="fade-up"
+                delay={(idx % 4) * 80}
+                className="h-full"
+              >
+                <ProductCard product={product} />
+              </ScrollReveal>
             ))}
           </div>
         )}
       </div>
 
       {/* Other Categories Explorer */}
-      <div className="pt-8 border-t border-[#E2EBDC]">
-        <h3 className="text-base font-serif font-bold text-[#1F1F1F] mb-4">
-          Explore Other Wellness Categories
-        </h3>
-        <div className="flex flex-wrap gap-2">
-          {categories.filter((c) => c.slug !== categorySlug).map((c) => (
-            <button
-              key={c.id}
-              onClick={() => navigate(`/categories/${c.slug}`)}
-              className="px-3 py-1.5 rounded-lg border border-[#E2EBDC] bg-white text-xs text-[#1F1F1F] hover:border-[#87E64C] hover:bg-[#F2F9EC] transition-colors"
-            >
-              {c.name}
-            </button>
-          ))}
+      <ScrollReveal variant="fade-up">
+        <div className="pt-8 border-t border-[#E2EBDC]">
+          <h3 className="text-base font-serif font-bold text-[#1F1F1F] mb-4">
+            Explore Other Wellness Categories
+          </h3>
+          <div className="flex flex-wrap gap-2">
+            {categories.filter((c) => c.slug !== categorySlug).map((c) => (
+              <button
+                key={c.id}
+                onClick={() => navigate(`/categories/${c.slug}`)}
+                className="px-3 py-1.5 rounded-lg border border-[#E2EBDC] bg-white text-xs text-[#1F1F1F] hover:border-[#87E64C] hover:bg-[#F2F9EC] hover:-translate-y-0.5 transition-all duration-200"
+              >
+                {c.name}
+              </button>
+            ))}
+          </div>
         </div>
-      </div>
+      </ScrollReveal>
     </div>
   );
 };

@@ -3,6 +3,7 @@ import { useNavigation } from '../../context/NavigationContext';
 import { BRAND_INFO } from '../../data/catalog';
 import { useCatalog } from '../../context/CatalogContext';
 import { useLanguage } from '../../context/LanguageContext';
+import { ScrollReveal } from '../common/ScrollReveal';
 import { Phone, Mail, Instagram, MessageCircle, ShieldCheck, HeartHandshake, Compass } from 'lucide-react';
 
 export const Footer: React.FC = () => {
@@ -15,8 +16,8 @@ export const Footer: React.FC = () => {
       {/* Upper botanical trust banner */}
       <div className="border-b border-[#374E34]/80 dark:border-[#2A3628] py-8 px-4 bg-[#233321] dark:bg-[#0E140D]">
         <div className="container mx-auto grid grid-cols-1 md:grid-cols-3 gap-6 text-center md:text-left">
-          <div className="flex items-center gap-4 justify-center md:justify-start">
-            <div className="w-12 h-12 rounded-xl bg-[#87E64C]/15 text-[#87E64C] flex items-center justify-center flex-shrink-0">
+          <ScrollReveal variant="fade-up" delay={0} className="flex items-center gap-4 justify-center md:justify-start group">
+            <div className="w-12 h-12 rounded-xl bg-[#87E64C]/15 text-[#87E64C] flex items-center justify-center flex-shrink-0 group-hover:scale-105 transition-transform duration-200">
               <ShieldCheck className="w-6 h-6" />
             </div>
             <div>
@@ -27,10 +28,10 @@ export const Footer: React.FC = () => {
                 {isHindi ? 'अनुभवी वैद्यों व बी.ए.एम.एस. डॉक्टरों का मार्गदर्शन' : 'Guidance of Ayurveda Acharyas & B.A.M.S. doctors'}
               </p>
             </div>
-          </div>
+          </ScrollReveal>
 
-          <div className="flex items-center gap-4 justify-center md:justify-start">
-            <div className="w-12 h-12 rounded-xl bg-[#87E64C]/15 text-[#87E64C] flex items-center justify-center flex-shrink-0">
+          <ScrollReveal variant="fade-up" delay={100} className="flex items-center gap-4 justify-center md:justify-start group">
+            <div className="w-12 h-12 rounded-xl bg-[#87E64C]/15 text-[#87E64C] flex items-center justify-center flex-shrink-0 group-hover:scale-105 transition-transform duration-200">
               <Compass className="w-6 h-6" />
             </div>
             <div>
@@ -41,10 +42,10 @@ export const Footer: React.FC = () => {
                 {isHindi ? 'पारंपरिक ज्ञान एवं आधुनिक दैनिक स्वास्थ्य का समन्वय' : 'Traditional knowledge for modern daily wellness'}
               </p>
             </div>
-          </div>
+          </ScrollReveal>
 
-          <div className="flex items-center gap-4 justify-center md:justify-start">
-            <div className="w-12 h-12 rounded-xl bg-[#87E64C]/15 text-[#87E64C] flex items-center justify-center flex-shrink-0">
+          <ScrollReveal variant="fade-up" delay={200} className="flex items-center gap-4 justify-center md:justify-start group">
+            <div className="w-12 h-12 rounded-xl bg-[#87E64C]/15 text-[#87E64C] flex items-center justify-center flex-shrink-0 group-hover:scale-105 transition-transform duration-200">
               <HeartHandshake className="w-6 h-6" />
             </div>
             <div>
@@ -55,12 +56,12 @@ export const Footer: React.FC = () => {
                 {isHindi ? 'व्हाट्सएप एवं फोन द्वारा व्यक्तिगत मार्गदर्शन' : 'Direct phone & WhatsApp guidance for real customers'}
               </p>
             </div>
-          </div>
+          </ScrollReveal>
         </div>
       </div>
 
       {/* Main Footer Links */}
-      <div className="container mx-auto px-4 sm:px-6 py-12">
+      <ScrollReveal variant="fade-up" className="container mx-auto px-4 sm:px-6 py-12">
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-10">
           {/* Brand Column (2 cols wide on desktop) */}
           <div className="lg:col-span-2 space-y-4">
@@ -319,7 +320,7 @@ export const Footer: React.FC = () => {
             }
           </div>
         </div>
-      </div>
+      </ScrollReveal>
     </footer>
   );
 };

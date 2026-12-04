@@ -3,6 +3,7 @@ import { useNavigation } from '../context/NavigationContext';
 import { useLanguage } from '../context/LanguageContext';
 import { BRAND_INFO } from '../data/catalog';
 import { BackToHome } from '../components/common/BackToHome';
+import { ScrollReveal } from '../components/common/ScrollReveal';
 import { saveInquiryToSupabase } from '../services/supabase';
 import { safeStorage } from '../utils/safeStorage';
 import { 
@@ -104,7 +105,7 @@ export const ContactUsPage: React.FC = () => {
       </div>
 
       {/* Header */}
-      <div className="border-b border-[#E2EBDC] dark:border-[#3A3A3A] pb-6 max-w-2xl space-y-2">
+      <ScrollReveal variant="fade-up" className="border-b border-[#E2EBDC] dark:border-[#3A3A3A] pb-6 max-w-2xl space-y-2">
         <span className="text-xs font-semibold tracking-wider uppercase text-[#293B27] dark:text-[#87E64C]">
           {isHindi ? 'हम आपकी सेवा में उपस्थित हैं' : 'We Are Here to Assist You'}
         </span>
@@ -116,11 +117,11 @@ export const ContactUsPage: React.FC = () => {
             ? 'उत्पाद मार्गदर्शन, ऑर्डर सहायता या आयुर्वेदिक प्रश्नों के लिए संपर्क करें। हमारी टीम फोन, व्हाट्सएप और ईमेल द्वारा सीधे उपलब्ध है।'
             : 'Reach out for product guidance, order support, or Ayurvedic queries. Our care team is directly reachable via Phone, WhatsApp, and Email.'}
         </p>
-      </div>
+      </ScrollReveal>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-start">
         {/* SECTION A: Official Contact Information */}
-        <div className="lg:col-span-5 space-y-6">
+        <ScrollReveal variant="slide-left" className="lg:col-span-5 space-y-6">
           <div className="p-6 rounded-2xl bg-white dark:bg-[#242424] border border-[#E2EBDC] dark:border-[#3A3A3A] shadow-sm space-y-6">
             <h2 className="text-base font-serif font-bold text-[#1F1F1F] dark:text-[#FFFFFF] border-b border-[#E2EBDC] dark:border-[#3A3A3A] pb-3">
               {isHindi ? 'आधिकारिक संपर्क विवरण' : 'Official Brand Contact Details'}
@@ -229,10 +230,10 @@ export const ContactUsPage: React.FC = () => {
                 : 'Official entity: Kantiveda Ayurved. Authentic Ayurvedic medicines, herbal wellness, and personal care.'}
             </p>
           </div>
-        </div>
+        </ScrollReveal>
 
         {/* SECTION B: Contact Form */}
-        <div className="lg:col-span-7">
+        <ScrollReveal variant="slide-right" delay={100} className="lg:col-span-7">
           <div className="p-6 sm:p-8 rounded-2xl bg-white dark:bg-[#242424] border border-[#E2EBDC] dark:border-[#3A3A3A] shadow-sm space-y-5">
             <h2 className="text-base font-serif font-bold text-[#1F1F1F] dark:text-[#FFFFFF] border-b border-[#E2EBDC] dark:border-[#3A3A3A] pb-3">
               {isHindi ? 'ऑनलाइन संदेश भेजें' : 'Send an Online Inquiry'}
@@ -374,7 +375,7 @@ export const ContactUsPage: React.FC = () => {
               </form>
             )}
           </div>
-        </div>
+        </ScrollReveal>
       </div>
     </div>
   );

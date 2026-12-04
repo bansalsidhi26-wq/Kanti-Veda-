@@ -4,6 +4,7 @@ import { useCatalog } from '../context/CatalogContext';
 import { useLanguage } from '../context/LanguageContext';
 import { ProductCard } from '../components/shop/ProductCard';
 import { BackToHome } from '../components/common/BackToHome';
+import { ScrollReveal } from '../components/common/ScrollReveal';
 import { Search, Filter, RotateCcw, ChevronRight } from 'lucide-react';
 
 export interface ShopPageProps {
@@ -126,7 +127,7 @@ export const ShopPage: React.FC<ShopPageProps> = ({
       </div>
 
       {/* Page Header */}
-      <div className="border-b border-[#E2EBDC] dark:border-[#3A3A3A] pb-6">
+      <ScrollReveal variant="fade-up" className="border-b border-[#E2EBDC] dark:border-[#3A3A3A] pb-6">
         <span className="text-xs font-semibold tracking-wider uppercase text-[#293B27] dark:text-[#87E64C]">
           {badge || (isHindi ? 'कांतिवेदा स्टोर' : 'Kanti Veda Store')}
         </span>
@@ -138,12 +139,13 @@ export const ShopPage: React.FC<ShopPageProps> = ({
             ? 'अनुभवी आयुर्वेद आचार्यों एवं बी.ए.एम.एस. डॉक्टरों के मार्गदर्शन में तैयार शास्त्रीय औषधियाँ, वटियाँ, औषधीय तैल एवं रस रसायन।'
             : 'Explore our range of classical herbal preparations, tablets, medicated oils, and revitalizing rasayanas developed under the guidance of Ayurveda Acharyas and B.A.M.S. doctors.')}
         </p>
-      </div>
+      </ScrollReveal>
 
       {/* Main Grid: Filters Sidebar + Products Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-4 gap-8 items-start">
         {/* Filters Sidebar */}
-        <aside className="lg:col-span-1 bg-white dark:bg-[#242424] border border-[#E2EBDC] dark:border-[#3A3A3A] rounded-2xl p-5 space-y-6 shadow-sm sticky top-24">
+        <ScrollReveal variant="slide-left" className="lg:col-span-1 lg:sticky lg:top-24">
+          <aside className="bg-white dark:bg-[#242424] border border-[#E2EBDC] dark:border-[#3A3A3A] rounded-2xl p-5 space-y-6 shadow-sm">
           <div className="flex items-center justify-between border-b border-[#E2EBDC] dark:border-[#3A3A3A] pb-3">
             <div className="flex items-center gap-2 text-sm font-serif font-bold text-[#1F1F1F] dark:text-[#FFFFFF]">
               <Filter className="w-4 h-4 text-[#293B27] dark:text-[#87E64C]" />
@@ -242,7 +244,8 @@ export const ShopPage: React.FC<ShopPageProps> = ({
               <span>{isHindi ? 'केवल उपलब्ध उत्पाद' : 'Available Items Only'}</span>
             </label>
           </div>
-        </aside>
+          </aside>
+        </ScrollReveal>
 
         {/* Products Grid Area */}
         <div className="lg:col-span-3 space-y-6">
@@ -291,9 +294,16 @@ export const ShopPage: React.FC<ShopPageProps> = ({
               </button>
             </div>
           ) : (
-            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6 animate-fade-in">
-              {displayedProducts.map((product) => (
-                <ProductCard key={product.id} product={product} />
+            <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6">
+              {displayedProducts.map((product, idx) => (
+                <ScrollReveal
+                  key={product.id}
+                  variant="fade-up"
+                  delay={(idx % 3) * 80}
+                  className="h-full"
+                >
+                  <ProductCard product={product} />
+                </ScrollReveal>
               ))}
             </div>
           )}

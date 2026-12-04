@@ -78,12 +78,12 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, className = '
   return (
     <article
       onClick={() => navigate(`/products/${product.slug}`)}
-      className={`group relative flex flex-col justify-between rounded-2xl bg-white dark:bg-[#222422] text-[#1F1F1F] dark:text-[#F5F5F5] border border-[#DFEBDA] dark:border-[#343B35] hover:border-[#24452D]/45 dark:hover:border-[#87E64C]/75 p-4 transition-all duration-300 ease-out hover:-translate-y-1.5 hover:shadow-[0_20px_42px_-20px_rgba(36,69,45,0.24)] dark:hover:shadow-[0_20px_42px_-20px_rgba(0,0,0,0.65)] cursor-pointer ${className}`}
+      className={`group relative h-full flex flex-col justify-between rounded-2xl bg-white dark:bg-[#222422] text-[#1F1F1F] dark:text-[#F5F5F5] border border-[#DFEBDA] dark:border-[#343B35] hover:border-[#24452D]/45 dark:hover:border-[#87E64C]/75 focus-within:border-[#24452D]/50 dark:focus-within:border-[#87E64C]/75 focus-within:shadow-[0_18px_38px_-18px_rgba(36,69,45,0.22)] p-4 transition-all duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] hover:-translate-y-1.5 hover:shadow-[0_22px_44px_-20px_rgba(36,69,45,0.26)] dark:hover:shadow-[0_22px_44px_-20px_rgba(0,0,0,0.68)] cursor-pointer ${className}`}
     >
       <div>
         {/* Visual Box with Floating Wishlist, Discount & Stock Status */}
         <div className="cursor-pointer overflow-hidden rounded-xl border border-[#DFEBDA]/80 dark:border-[#343B35] bg-[#F7FEF0] dark:bg-[#191C1A] mb-3.5 relative">
-          <div className="transition-transform duration-500 ease-out group-hover:scale-[1.04]">
+          <div className="transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.05]">
             <ProductVisual
               type={product.illustrationType}
               productName={product.name}

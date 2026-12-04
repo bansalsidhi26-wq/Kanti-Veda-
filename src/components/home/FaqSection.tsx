@@ -2,6 +2,7 @@ import React, { useState, useMemo } from 'react';
 import { useNavigation } from '../../context/NavigationContext';
 import { useLanguage } from '../../context/LanguageContext';
 import { GENERAL_FAQS, BRAND_INFO } from '../../data/catalog';
+import { ScrollReveal } from '../common/ScrollReveal';
 import { 
   ChevronDown, 
   Search, 
@@ -107,7 +108,7 @@ export const FaqSection: React.FC<FaqSectionProps> = ({
         {/* ========================================================================= */}
         {/* 1. SECTION HEADER                                                         */}
         {/* ========================================================================= */}
-        <div className="text-center space-y-3">
+        <ScrollReveal variant="fade-up" className="text-center space-y-3">
           <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#F2F9EC] dark:bg-[#1E1E1E] border border-[#E2EBDC] dark:border-[#3A3A3A] text-[#293B27] dark:text-[#87E64C] text-xs font-semibold tracking-wider uppercase">
             <HelpCircle className="w-3.5 h-3.5 text-[#293B27] dark:text-[#87E64C]" />
             <span>{isHindi ? 'ग्राहक ज्ञान केंद्र' : 'Customer Knowledge Base'}</span>
@@ -122,12 +123,12 @@ export const FaqSection: React.FC<FaqSectionProps> = ({
               ? 'कांतिवेदा, हमारे शास्त्रीय उत्पादों और खरीदारी प्रक्रिया से संबंधित सामान्य प्रश्नों के उत्तर पाएँ।'
               : 'Find answers to common questions about Kanti Veda, our products and your shopping experience.'}
           </p>
-        </div>
+        </ScrollReveal>
 
         {/* ========================================================================= */}
         {/* 2. SEARCH BAR & CONTROLS                                                  */}
         {/* ========================================================================= */}
-        <div className="space-y-4">
+        <ScrollReveal variant="fade-up" delay={90} className="space-y-4">
           <div className="relative max-w-xl mx-auto">
             <input
               type="text"
@@ -203,13 +204,13 @@ export const FaqSection: React.FC<FaqSectionProps> = ({
               </button>
             </div>
           </div>
-        </div>
+        </ScrollReveal>
 
         {/* ========================================================================= */}
         {/* 3. ACCORDION LIST                                                         */}
         {/* ========================================================================= */}
         {filteredFaqs.length === 0 ? (
-          <div className="p-8 text-center bg-white dark:bg-[#242424] rounded-2xl border border-[#E2EBDC] dark:border-[#3A3A3A] space-y-3">
+          <div className="p-8 text-center bg-white dark:bg-[#242424] rounded-2xl border border-[#E2EBDC] dark:border-[#3A3A3A] space-y-3 animate-fade-in">
             <p className="text-sm font-semibold text-[#1F1F1F] dark:text-[#F5F5F5]">
               {isHindi ? 'कोई संबंधित प्रश्न नहीं मिला' : 'No matching questions found'}
             </p>
@@ -221,54 +222,63 @@ export const FaqSection: React.FC<FaqSectionProps> = ({
                 setSearchQuery('');
                 setSelectedCategory('All');
               }}
-              className="px-4 py-2 rounded-xl bg-[#293B27] dark:bg-[#87E64C] text-white dark:text-[#1F1F1F] text-xs font-semibold hover:bg-[#374E34] dark:hover:bg-[#78d73d] transition-colors"
+              className="px-4 py-2 rounded-xl bg-[#293B27] dark:bg-[#87E64C] text-white dark:text-[#1F1F1F] text-xs font-semibold hover:bg-[#374E34] dark:hover:bg-[#78d73d] hover:-translate-y-0.5 transition-all duration-200 cursor-pointer"
             >
               {isHindi ? 'फ़िल्टर रीसेट करें' : 'Reset Filters'}
             </button>
           </div>
         ) : (
           <div className="space-y-3">
-            {filteredFaqs.map((faq) => {
+            {filteredFaqs.map((faq, idx) => {
               const isOpen = !!openItems[faq.key];
               return (
-                <div
+                <ScrollReveal
                   key={faq.key}
-                  className="rounded-2xl border border-[#E2EBDC] dark:border-[#3A3A3A] bg-white dark:bg-[#242424] overflow-hidden shadow-2xs hover:border-[#87E64C]/70 transition-all duration-200"
+                  variant="fade-up"
+                  delay={Math.min(idx, 5) * 70}
                 >
-                  <button
-                    onClick={() => toggleAccordion(faq.key)}
-                    className="w-full p-4 sm:p-5 text-left flex items-start justify-between gap-4 focus:outline-none hover:bg-[#FAFDF7] dark:hover:bg-[#1E1E1E] transition-colors"
-                    aria-expanded={isOpen}
-                  >
-                    <div className="space-y-1">
-                      <span className="text-[10px] font-bold text-[#87E64C] bg-[#293B27] px-2 py-0.5 rounded-md uppercase tracking-wider inline-block">
-                        {faq.category}
-                      </span>
-                      <h3 className="text-sm sm:text-base font-serif font-bold text-[#1F1F1F] dark:text-[#F5F5F5] leading-snug pt-0.5">
-                        {faq.question}
-                      </h3>
-                    </div>
+                  <div className="rounded-2xl border border-[#E2EBDC] dark:border-[#3A3A3A] bg-white dark:bg-[#242424] overflow-hidden shadow-2xs hover:border-[#87E64C]/70 hover:shadow-sm transition-all duration-250">
+                    <button
+                      onClick={() => toggleAccordion(faq.key)}
+                      className="w-full p-4 sm:p-5 text-left flex items-start justify-between gap-4 focus:outline-none hover:bg-[#FAFDF7] dark:hover:bg-[#1E1E1E] transition-colors cursor-pointer"
+                      aria-expanded={isOpen}
+                    >
+                      <div className="space-y-1">
+                        <span className="text-[10px] font-bold text-[#87E64C] bg-[#293B27] px-2 py-0.5 rounded-md uppercase tracking-wider inline-block">
+                          {faq.category}
+                        </span>
+                        <h3 className="text-sm sm:text-base font-serif font-bold text-[#1F1F1F] dark:text-[#F5F5F5] leading-snug pt-0.5">
+                          {faq.question}
+                        </h3>
+                      </div>
 
-                    <div className={`w-8 h-8 rounded-full bg-[#F7FEF0] dark:bg-[#1E1E1E] border border-[#E2EBDC] dark:border-[#3A3A3A] flex items-center justify-center shrink-0 text-[#293B27] dark:text-[#87E64C] transition-transform duration-200 mt-1 ${
-                      isOpen ? 'rotate-180 bg-[#87E64C]/20 border-[#87E64C]' : ''
-                    }`}>
-                      <ChevronDown className="w-4 h-4" />
-                    </div>
-                  </button>
+                      <div className={`w-8 h-8 rounded-full bg-[#F7FEF0] dark:bg-[#1E1E1E] border border-[#E2EBDC] dark:border-[#3A3A3A] flex items-center justify-center shrink-0 text-[#293B27] dark:text-[#87E64C] transition-all duration-300 ease-out mt-1 ${
+                        isOpen ? 'rotate-180 bg-[#87E64C]/20 border-[#87E64C]' : ''
+                      }`}>
+                        <ChevronDown className="w-4 h-4" />
+                      </div>
+                    </button>
 
-                  {isOpen && (
-                    <div className="px-4 sm:px-5 pb-5 text-xs sm:text-sm text-[#3A4D38] dark:text-[#D4E4CF] leading-relaxed border-t border-[#E2EBDC]/60 dark:border-[#3A3A3A] pt-3.5 bg-[#FAFDF7]/40 dark:bg-[#1E1E1E]/40 animate-in fade-in duration-150">
-                      <p>{faq.answer}</p>
+                    <div
+                      className={`grid transition-[grid-template-rows,opacity] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+                        isOpen ? 'grid-rows-[1fr] opacity-100' : 'grid-rows-[0fr] opacity-0'
+                      }`}
+                    >
+                      <div className="overflow-hidden">
+                        <div className="px-4 sm:px-5 pb-5 text-xs sm:text-sm text-[#3A4D38] dark:text-[#D4E4CF] leading-relaxed border-t border-[#E2EBDC]/60 dark:border-[#3A3A3A] pt-3.5 bg-[#FAFDF7]/40 dark:bg-[#1E1E1E]/40">
+                          <p>{faq.answer}</p>
+                        </div>
+                      </div>
                     </div>
-                  )}
-                </div>
+                  </div>
+                </ScrollReveal>
               );
             })}
           </div>
         )}
 
         {/* Health Disclaimer Note */}
-        <div className="p-3.5 rounded-xl bg-[#F7FEF0] dark:bg-[#1E1E1E] border border-[#E2EBDC] dark:border-[#3A3A3A] text-[11px] text-[#5C6E5A] dark:text-[#A0AFA0] flex items-start gap-2.5">
+        <ScrollReveal variant="fade-up" className="p-3.5 rounded-xl bg-[#F7FEF0] dark:bg-[#1E1E1E] border border-[#E2EBDC] dark:border-[#3A3A3A] text-[11px] text-[#5C6E5A] dark:text-[#A0AFA0] flex items-start gap-2.5">
           <ShieldCheck className="w-4 h-4 text-[#293B27] dark:text-[#87E64C] shrink-0 mt-0.5" />
           <p>
             <strong>{isHindi ? 'आयुर्वेदिक चिकित्सीय परामर्श:' : 'Ayurvedic Medical Advisory:'}</strong>{' '}
@@ -276,12 +286,12 @@ export const FaqSection: React.FC<FaqSectionProps> = ({
               ? 'हमारे प्रश्नोत्तर में दी गई जानकारी शैक्षणिक व ग्राहक सुविधा के लिए है। कांतिवेदा के सभी योग बी.ए.एम.एस. डॉक्टरों की देखरेख में निर्मित हैं। विशिष्ट रोग निदान हेतु हमेशा योग्य वैद्य या चिकित्सक से परामर्श करें।'
               : 'The information provided in our FAQ is for educational and customer service purposes. Kanti Veda formulations are prepared under qualified B.A.M.S. doctor supervision. For specific medical diagnoses or health treatments, always consult a qualified healthcare physician.'}
           </p>
-        </div>
+        </ScrollReveal>
 
         {/* ========================================================================= */}
         {/* 4. "STILL HAVE QUESTIONS?" CONTACT SUPPORT CALLOUT                        */}
         {/* ========================================================================= */}
-        <div className="rounded-3xl bg-gradient-to-br from-[#293B27] to-[#1C281B] text-white p-6 sm:p-10 shadow-lg border border-[#374E34] text-center space-y-4">
+        <ScrollReveal variant="zoom-subtle" className="rounded-3xl bg-gradient-to-br from-[#293B27] to-[#1C281B] text-white p-6 sm:p-10 shadow-lg border border-[#374E34] text-center space-y-4">
           <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 text-[#87E64C] text-xs font-semibold tracking-wider uppercase">
             <span>{isHindi ? 'सीधा ग्राहक मार्गदर्शन' : 'Direct Customer Guidance'}</span>
           </div>
@@ -326,7 +336,7 @@ export const FaqSection: React.FC<FaqSectionProps> = ({
               <span>{isHindi ? 'कॉल करें:' : 'Call:'} +91 9896565400</span>
             </a>
           </div>
-        </div>
+        </ScrollReveal>
 
       </div>
     </section>
