@@ -164,10 +164,20 @@ if (!fs.existsSync(UPLOADS_DIR)) {
 // Serve public uploaded assets statically
 app.use('/uploads', express.static(UPLOADS_DIR));
 
-// Serve product images from both public/Images and root Images
+// Serve optimized product images from public/Images (with transparent .png -> .webp fallback)
 const PUBLIC_IMAGES_DIR = path.resolve(__dirname, 'public', 'Images');
 const ROOT_IMAGES_DIR = path.resolve(__dirname, 'Images');
 if (fs.existsSync(PUBLIC_IMAGES_DIR)) {
+  app.use('/Images', (req, res, next) => {
+    if (/\.png$/i.test(req.path)) {
+      const decodedRel = decodeURIComponent(req.path).replace(/^\/+/, '');
+      const webpCandidate = path.resolve(PUBLIC_IMAGES_DIR, decodedRel.replace(/\.png$/i, '.webp'));
+      if (webpCandidate.startsWith(PUBLIC_IMAGES_DIR) && fs.existsSync(webpCandidate)) {
+        return res.sendFile(webpCandidate);
+      }
+    }
+    return next();
+  });
   app.use('/Images', express.static(PUBLIC_IMAGES_DIR));
 }
 if (fs.existsSync(ROOT_IMAGES_DIR)) {
@@ -217,6 +227,22 @@ interface StoreDatabase {
   orders: any[];
   inquiries: any[];
   inventoryLogs: any[];
+  reviews?: Array<{
+    id: string;
+    productId: string;
+    productName: string;
+    reviewerName: string;
+    location?: string;
+    rating: number;
+    title: string;
+    comment: string;
+    verifiedPurchase: boolean;
+    createdAt: string;
+  }>;
+  newsletterSubscribers?: Array<{
+    email: string;
+    subscribedAt: string;
+  }>;
   catalogSyncVersion?: string;
   siteContent: {
     heroTitle: string;
@@ -583,7 +609,7 @@ function loadDatabase(): StoreDatabase {
       if (!data.activeSessions) data.activeSessions = [];
 
       // One-time idempotent sync for Kanti Veda unified categories & newly uploaded product images
-      const TARGET_CATALOG_SYNC_VERSION = 'categories-v3';
+      const TARGET_CATALOG_SYNC_VERSION = 'categories-v5';
       if (data.catalogSyncVersion !== TARGET_CATALOG_SYNC_VERSION) {
         const normalizeName = (val: unknown) =>
           String(val || '')
@@ -622,7 +648,9 @@ function loadDatabase(): StoreDatabase {
           if (!match) return stored;
 
           const hasCustomUploadedImage =
-            typeof stored.imageUrl === 'string' && stored.imageUrl.startsWith('/uploads/');
+            typeof stored.imageUrl === 'string' &&
+            (stored.imageUrl.startsWith('/uploads/') ||
+              /^https?:\/\//i.test(stored.imageUrl));
           const nextImageUrl = hasCustomUploadedImage
             ? stored.imageUrl
             : match.imageUrl || stored.imageUrl;
@@ -1244,6 +1272,38 @@ app.post('/api/admin/products', requireAdminAuth, (req, res) => {
   const price = hasExplicitPrice ? Math.round(rawPrice) : calculateFinalPrice(mrp, discountPercentage);
   const stockCount = Math.max(0, Math.round(Number(productData.stockCount ?? 50)));
 
+  const sanitizePermanentImageUrl = (raw: unknown): { value?: string; error?: string } => {
+    const trimmed = typeof raw === 'string' ? raw.trim() : '';
+    if (!trimmed) return { value: '' };
+    if (/^(blob|data|javascript|vbscript|file):/i.test(trimmed)) {
+      return {
+        error: 'Temporary blob/data URLs cannot be saved. Upload the image first to obtain a permanent URL.',
+      };
+    }
+    if (trimmed.length > 2048) {
+      return { error: 'Image URL is too long. Please upload the image or use a shorter permanent URL.' };
+    }
+    const normalized = /^https?:\/\//i.test(trimmed)
+      ? trimmed
+      : trimmed
+          .replace(/\\/g, '/')
+          .replace(/^\.\//, '')
+          .replace(/^\/?public\//i, '/')
+          .replace(/^\/?images\//i, '/Images/')
+          .replace(/^\/?uploads\//i, '/uploads/')
+          .replace(/^([^/])/, '/$1');
+    if (normalized.includes('..') || /[\u0000-\u001F\u007F]/.test(normalized)) {
+      return { error: 'Invalid image path.' };
+    }
+    return { value: normalized };
+  };
+
+  const imgCheck = sanitizePermanentImageUrl(productData.imageUrl);
+  if (imgCheck.error) {
+    return res.status(400).json({ error: imgCheck.error });
+  }
+  const normalizedImageUrl = imgCheck.value || '';
+
   const newProduct = {
     ...productData,
     name: String(productData.name).trim(),
@@ -1254,6 +1314,7 @@ app.post('/api/admin/products', requireAdminAuth, (req, res) => {
     price,
     stockCount,
     inStock: productData.inStock !== false && stockCount > 0,
+    imageUrl: normalizedImageUrl,
     createdAt: new Date().toISOString(),
   };
 
@@ -1331,10 +1392,40 @@ app.put('/api/admin/products/:id', requireAdminAuth, (req, res) => {
     ? Math.round(rawUpdatedPrice)
     : calculateFinalPrice(nextMrp, nextDiscountPercentage);
 
+  let nextImageUrl = oldProduct.imageUrl;
+  if (updates.imageUrl !== undefined) {
+    const rawUpdatedImg = typeof updates.imageUrl === 'string' ? updates.imageUrl.trim() : '';
+    if (rawUpdatedImg && /^(blob|data|javascript|vbscript|file):/i.test(rawUpdatedImg)) {
+      return res.status(400).json({
+        error: 'Temporary blob/data URLs cannot be saved. Upload the image first to obtain a permanent URL.',
+      });
+    }
+    if (rawUpdatedImg.length > 2048) {
+      return res.status(400).json({
+        error: 'Image URL is too long. Please upload the image or use a shorter permanent URL.',
+      });
+    }
+    nextImageUrl = rawUpdatedImg
+      ? /^https?:\/\//i.test(rawUpdatedImg)
+        ? rawUpdatedImg
+        : rawUpdatedImg
+            .replace(/\\/g, '/')
+            .replace(/^\.\//, '')
+            .replace(/^\/?public\//i, '/')
+            .replace(/^\/?images\//i, '/Images/')
+            .replace(/^\/?uploads\//i, '/uploads/')
+            .replace(/^([^/])/, '/$1')
+      : '';
+    if (nextImageUrl && (nextImageUrl.includes('..') || /[\u0000-\u001F\u007F]/.test(nextImageUrl))) {
+      return res.status(400).json({ error: 'Invalid image path.' });
+    }
+  }
+
   const updatedProduct = {
     ...oldProduct,
     ...updates,
     id: oldProduct.id,
+    imageUrl: nextImageUrl,
     mrp: nextMrp,
     discountPercentage: nextDiscountPercentage,
     price: nextPrice,
@@ -1765,39 +1856,260 @@ app.put('/api/admin/content', requireAdminAuth, (req, res) => {
 });
 
 // ----------------------------------------------------
-// 9. IMAGE UPLOAD HANDLER
+// 9. IMAGE UPLOAD HANDLER (Permanent storage in public/uploads/)
 // ----------------------------------------------------
+const ALLOWED_UPLOAD_EXTENSIONS: Record<string, string> = {
+  jpeg: 'jpg',
+  jpg: 'jpg',
+  png: 'png',
+  webp: 'webp',
+  gif: 'gif',
+};
+const MAX_UPLOAD_DECODED_BYTES = 5 * 1024 * 1024; // 5 MB
+
 app.post('/api/upload', requireAdminAuth, (req, res) => {
   try {
-    const { dataUrl, filename } = req.body;
-    if (!dataUrl || !dataUrl.startsWith('data:image/')) {
+    const { dataUrl, filename } = req.body || {};
+    if (typeof dataUrl !== 'string' || !dataUrl.startsWith('data:image/')) {
       return res.status(400).json({ error: 'Invalid image data URI' });
     }
 
-    const matches = dataUrl.match(/^data:image\/([A-Za-z-+\/]+);base64,(.+)$/);
+    const matches = dataUrl.match(/^data:image\/([a-zA-Z0-9]+);base64,([A-Za-z0-9+/=\s]+)$/);
     if (!matches || matches.length !== 3) {
-      return res.status(400).json({ error: 'Could not parse base64 image data' });
+      return res.status(400).json({ error: 'Unsupported or malformed image data URI' });
     }
 
-    const extension = matches[1].replace('jpeg', 'jpg').replace('svg+xml', 'svg');
-    const base64Data = matches[2];
-    const cleanFilename = (filename || 'product-image')
-      .replace(/[^a-zA-Z0-9-_]/g, '-')
-      .toLowerCase();
-    const finalFilename = `${cleanFilename}-${Date.now()}.${extension}`;
-    const filePath = path.join(UPLOADS_DIR, finalFilename);
+    const mimeSubtype = matches[1].toLowerCase();
+    const extension = ALLOWED_UPLOAD_EXTENSIONS[mimeSubtype];
+    if (!extension) {
+      return res.status(400).json({
+        error: 'Only JPG, PNG, WebP, and GIF raster images are allowed.',
+      });
+    }
 
-    fs.writeFileSync(filePath, Buffer.from(base64Data, 'base64'));
+    const buffer = Buffer.from(matches[2], 'base64');
+    if (buffer.length === 0) {
+      return res.status(400).json({ error: 'Uploaded image is empty' });
+    }
+    if (buffer.length > MAX_UPLOAD_DECODED_BYTES) {
+      return res.status(413).json({ error: 'Image exceeds the 5 MB maximum upload size.' });
+    }
+
+    if (!fs.existsSync(UPLOADS_DIR)) {
+      fs.mkdirSync(UPLOADS_DIR, { recursive: true });
+    }
+
+    const rawBase = String(filename || 'product-image').replace(/\.[^.]+$/, '');
+    const cleanFilename =
+      rawBase
+        .replace(/[^a-zA-Z0-9_-]+/g, '-')
+        .replace(/(^-|-$)+/g, '')
+        .toLowerCase()
+        .slice(0, 64) || 'product-image';
+    const finalFilename = `${cleanFilename}-${Date.now()}.${extension}`;
+    const resolvedUploadsDir = path.resolve(UPLOADS_DIR);
+    const resolvedFilePath = path.resolve(resolvedUploadsDir, finalFilename);
+
+    if (!resolvedFilePath.startsWith(resolvedUploadsDir + path.sep)) {
+      return res.status(400).json({ error: 'Invalid upload filename' });
+    }
+
+    fs.writeFileSync(resolvedFilePath, buffer);
     const publicUrl = `/uploads/${finalFilename}`;
 
     return res.json({
       url: publicUrl,
       filename: finalFilename,
-      message: 'Image uploaded successfully',
+      size: buffer.length,
+      message: 'Image uploaded permanently',
     });
   } catch (err: any) {
     console.error('Image upload failed:', err);
     return res.status(500).json({ error: 'Failed to save image' });
+  }
+});
+
+// ----------------------------------------------------
+// 9B. GENUINE CUSTOMER REVIEWS & NEWSLETTER SUBSCRIPTIONS
+// ----------------------------------------------------
+const publicSubmissionRateMap = new Map<string, { count: number; resetAt: number }>();
+function checkPublicSubmissionRate(ipKey: string, maxPerWindow = 12): boolean {
+  const now = Date.now();
+  const windowMs = 15 * 60 * 1000;
+  const entry = publicSubmissionRateMap.get(ipKey);
+  if (!entry || entry.resetAt <= now) {
+    publicSubmissionRateMap.set(ipKey, { count: 1, resetAt: now + windowMs });
+    return true;
+  }
+  if (entry.count >= maxPerWindow) return false;
+  entry.count += 1;
+  return true;
+}
+
+app.get('/api/reviews', (req, res) => {
+  try {
+    const db = loadDatabase();
+    const productId = typeof req.query.productId === 'string' ? req.query.productId.trim() : '';
+    const allReviews = Array.isArray(db.reviews) ? db.reviews : [];
+    const filtered = productId
+      ? allReviews.filter((r) => r.productId === productId)
+      : allReviews;
+    return res.json(filtered);
+  } catch (err) {
+    console.error('Failed to fetch customer reviews:', err);
+    return res.status(500).json({ error: 'Unable to load customer reviews right now.' });
+  }
+});
+
+app.post('/api/reviews', (req, res) => {
+  try {
+    const ipKey = String(req.ip || req.socket.remoteAddress || 'unknown');
+    if (!checkPublicSubmissionRate(`review:${ipKey}`, 10)) {
+      return res.status(429).json({
+        error: 'Too many review submissions from this device. Please try again later.',
+      });
+    }
+
+    const {
+      productId,
+      productName,
+      reviewerName,
+      reviewerEmail,
+      location,
+      rating,
+      title,
+      comment,
+    } = req.body || {};
+
+    const cleanName = typeof reviewerName === 'string' ? reviewerName.trim() : '';
+    const cleanTitle = typeof title === 'string' ? title.trim() : '';
+    const cleanComment = typeof comment === 'string' ? comment.trim() : '';
+    const cleanLocation = typeof location === 'string' ? location.trim().slice(0, 80) : '';
+    const cleanProductId = typeof productId === 'string' ? productId.trim() : '';
+    const numericRating = Math.round(Number(rating));
+
+    if (!cleanProductId) {
+      return res.status(400).json({ error: 'Please select a product to review.' });
+    }
+    if (cleanName.length < 2 || cleanName.length > 80) {
+      return res.status(400).json({ error: 'Please enter your name (2–80 characters).' });
+    }
+    if (!Number.isFinite(numericRating) || numericRating < 1 || numericRating > 5) {
+      return res.status(400).json({ error: 'Please choose a star rating between 1 and 5.' });
+    }
+    if (cleanTitle.length < 3 || cleanTitle.length > 120) {
+      return res.status(400).json({ error: 'Please enter a short review headline (3–120 characters).' });
+    }
+    if (cleanComment.length < 10 || cleanComment.length > 1200) {
+      return res.status(400).json({ error: 'Please write your review (10–1200 characters).' });
+    }
+
+    const db = loadDatabase();
+    const matchedProduct = db.products.find(
+      (p: any) => p.id === cleanProductId || p.slug === cleanProductId
+    );
+    if (!matchedProduct) {
+      return res.status(400).json({ error: 'Selected product was not found in the catalog.' });
+    }
+
+    // Verified purchase badge is strictly computed from real stored orders — never self-asserted
+    const cleanEmail =
+      typeof reviewerEmail === 'string' ? reviewerEmail.trim().toLowerCase() : '';
+    const hasVerifiedOrder =
+      cleanEmail.length > 3 &&
+      Array.isArray(db.orders) &&
+      db.orders.some(
+        (order: any) =>
+          String(order?.customer?.email || '').trim().toLowerCase() === cleanEmail &&
+          String(order?.status || '').toLowerCase() !== 'cancelled' &&
+          Array.isArray(order?.items) &&
+          order.items.some((item: any) => item?.product?.id === matchedProduct.id)
+      );
+
+    const newReview = {
+      id: `kv-rev-${Date.now()}-${crypto.randomBytes(3).toString('hex')}`,
+      productId: matchedProduct.id,
+      productName: matchedProduct.name || String(productName || '').trim(),
+      reviewerName: cleanName,
+      ...(cleanLocation ? { location: cleanLocation } : {}),
+      rating: numericRating,
+      title: cleanTitle,
+      comment: cleanComment,
+      verifiedPurchase: Boolean(hasVerifiedOrder),
+      createdAt: new Date().toISOString(),
+    };
+
+    if (!Array.isArray(db.reviews)) db.reviews = [];
+    db.reviews.unshift(newReview);
+    saveDatabase(db);
+
+    return res.status(201).json({
+      review: newReview,
+      message: 'Thank you for sharing your review with Kanti Veda.',
+    });
+  } catch (err) {
+    console.error('Review submission failed:', err);
+    return res.status(500).json({ error: 'Unable to save your review right now.' });
+  }
+});
+
+app.delete('/api/admin/reviews/:id', requireAdminAuth, (req, res) => {
+  try {
+    const db = loadDatabase();
+    if (!Array.isArray(db.reviews)) {
+      return res.status(404).json({ error: 'Review not found' });
+    }
+    const before = db.reviews.length;
+    db.reviews = db.reviews.filter((r) => r.id !== req.params.id);
+    if (db.reviews.length === before) {
+      return res.status(404).json({ error: 'Review not found' });
+    }
+    saveDatabase(db);
+    return res.json({ success: true });
+  } catch (err) {
+    console.error('Failed to delete review:', err);
+    return res.status(500).json({ error: 'Failed to remove review' });
+  }
+});
+
+app.post('/api/newsletter', (req, res) => {
+  try {
+    const ipKey = String(req.ip || req.socket.remoteAddress || 'unknown');
+    if (!checkPublicSubmissionRate(`newsletter:${ipKey}`, 10)) {
+      return res.status(429).json({
+        error: 'Too many requests. Please wait a few minutes and try again.',
+      });
+    }
+
+    const email = typeof req.body?.email === 'string' ? req.body.email.trim().toLowerCase() : '';
+    if (!email || email.length > 160 || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) {
+      return res.status(400).json({ error: 'Please enter a valid email address.' });
+    }
+
+    const db = loadDatabase();
+    if (!Array.isArray(db.newsletterSubscribers)) db.newsletterSubscribers = [];
+
+    const exists = db.newsletterSubscribers.some((s) => s.email === email);
+    if (exists) {
+      return res.json({
+        alreadySubscribed: true,
+        message: 'You are already subscribed to Kantiveda Wellness Notes.',
+      });
+    }
+
+    db.newsletterSubscribers.unshift({
+      email,
+      subscribedAt: new Date().toISOString(),
+    });
+    saveDatabase(db);
+
+    return res.status(201).json({
+      alreadySubscribed: false,
+      message: 'Thank you for subscribing to Kantiveda Wellness Notes.',
+    });
+  } catch (err) {
+    console.error('Newsletter subscription failed:', err);
+    return res.status(500).json({ error: 'Unable to save subscription right now.' });
   }
 });
 

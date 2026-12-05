@@ -114,7 +114,7 @@ export const SHEET2_BATCH_1: Product[] = [
     categorySlug: 'granules',
     form: 'Granules',
     illustrationType: 'churna-jar',
-    imageUrl: '/Images/Udar Kanti Granules.png',
+    imageUrl: '/Images/Udar Kanti Granules.webp',
   }),
   buildVerifiedSheet2Product({
     id: 'kv-s2-002',
@@ -127,7 +127,7 @@ export const SHEET2_BATCH_1: Product[] = [
     categorySlug: 'tablets',
     form: 'Tablet',
     illustrationType: 'tablet-bottle',
-    imageUrl: '/Images/Skin Kanti D.S..png',
+    imageUrl: '/Images/Skin Kanti D.S..webp',
   }),
   buildVerifiedSheet2Product({
     id: 'kv-s2-003',
@@ -140,7 +140,7 @@ export const SHEET2_BATCH_1: Product[] = [
     categorySlug: 'tablets',
     form: 'Tablet',
     illustrationType: 'tablet-bottle',
-    imageUrl: '/Images/Pylodev D.S. Tablets.png',
+    imageUrl: '/Images/Pylodev D.S. Tablets.webp',
   }),
   buildVerifiedSheet2Product({
     id: 'kv-s2-004',
@@ -153,6 +153,7 @@ export const SHEET2_BATCH_1: Product[] = [
     categorySlug: 'tablets',
     form: 'Tablet',
     illustrationType: 'tablet-bottle',
+    imageUrl: '/Images/Nayan Kanti.webp',
   }),
   buildVerifiedSheet2Product({
     id: 'kv-s2-005',
@@ -165,6 +166,7 @@ export const SHEET2_BATCH_1: Product[] = [
     categorySlug: 'tablets',
     form: 'Tablet',
     illustrationType: 'tablet-bottle',
+    imageUrl: '/Images/Keshrima Tablets.webp',
   }),
   buildVerifiedSheet2Product({
     id: 'kv-s2-006',
@@ -177,6 +179,7 @@ export const SHEET2_BATCH_1: Product[] = [
     categorySlug: 'tablets',
     form: 'Tablet',
     illustrationType: 'tablet-bottle',
+    imageUrl: '/Images/Uric Veda.webp',
   }),
   buildVerifiedSheet2Product({
     id: 'kv-s2-007',
@@ -189,6 +192,7 @@ export const SHEET2_BATCH_1: Product[] = [
     categorySlug: 'tablets',
     form: 'Tablet',
     illustrationType: 'tablet-bottle',
+    imageUrl: '/Images/Uti Veda.webp',
   }),
   buildVerifiedSheet2Product({
     id: 'kv-s2-008',
@@ -201,6 +205,7 @@ export const SHEET2_BATCH_1: Product[] = [
     categorySlug: 'syrup',
     form: 'Syrup',
     illustrationType: 'decoction-flask',
+    imageUrl: '/Images/Kaf Veda.webp',
   }),
   buildVerifiedSheet2Product({
     id: 'kv-s2-009',
@@ -213,7 +218,7 @@ export const SHEET2_BATCH_1: Product[] = [
     categorySlug: 'tablets',
     form: 'Tablet',
     illustrationType: 'tablet-bottle',
-    imageUrl: '/Images/Psoro Veda.png',
+    imageUrl: '/Images/Psoro Veda.webp',
   }),
   buildVerifiedSheet2Product({
     id: 'kv-s2-010',
@@ -226,7 +231,7 @@ export const SHEET2_BATCH_1: Product[] = [
     categorySlug: 'tablets',
     form: 'Tablet',
     illustrationType: 'tablet-bottle',
-    imageUrl: '/Images/Prost Veda.png',
+    imageUrl: '/Images/Prost Veda.webp',
   }),
   buildVerifiedSheet2Product({
     id: 'kv-s2-011',
@@ -239,7 +244,7 @@ export const SHEET2_BATCH_1: Product[] = [
     categorySlug: 'rasayan',
     form: 'Rasayan',
     illustrationType: 'herbal-paste',
-    imageUrl: '/Images/Roop Sudha Rasayan.png',
+    imageUrl: '/Images/Roop Sudha Rasayan.webp',
   }),
   buildVerifiedSheet2Product({
     id: 'kv-s2-012',
@@ -252,7 +257,7 @@ export const SHEET2_BATCH_1: Product[] = [
     categorySlug: 'tablets',
     form: 'Tablet',
     illustrationType: 'tablet-bottle',
-    imageUrl: '/Images/Nerves Shakti.png',
+    imageUrl: '/Images/Nerves Shakti.webp',
   }),
   buildVerifiedSheet2Product({
     id: 'kv-s2-013',
@@ -265,7 +270,7 @@ export const SHEET2_BATCH_1: Product[] = [
     categorySlug: 'tablets',
     form: 'Tablet',
     illustrationType: 'tablet-bottle',
-    imageUrl: '/Images/Cholestro Veda.png',
+    imageUrl: '/Images/Cholestro Veda.webp',
   }),
   buildVerifiedSheet2Product({
     id: 'kv-s2-014',
@@ -278,7 +283,7 @@ export const SHEET2_BATCH_1: Product[] = [
     categorySlug: 'tablets',
     form: 'Tablet',
     illustrationType: 'tablet-bottle',
-    imageUrl: '/Images/Stress Veda.png',
+    imageUrl: '/Images/Stress Veda.webp',
   }),
   buildVerifiedSheet2Product({
     id: 'kv-s2-015',
@@ -291,7 +296,7 @@ export const SHEET2_BATCH_1: Product[] = [
     categorySlug: 'tablets',
     form: 'Tablet',
     illustrationType: 'tablet-bottle',
-    imageUrl: '/Images/Neuro Kanti Tablets.png',
+    imageUrl: '/Images/Neuro Kanti Tablets.webp',
   }),
 ];
 
@@ -310,7 +315,7 @@ export const SHEET2_BATCH_2: Product[] = [
     categorySlug: 'tablets',
     form: 'Tablet',
     illustrationType: 'tablet-bottle',
-    imageUrl: '/Images/Devstone D.S..png',
+    imageUrl: '/Images/Devstone D.S..webp',
   }),
   buildVerifiedSheet2Product({
     id: 'kv-s2-017',
@@ -323,7 +328,7 @@ export const SHEET2_BATCH_2: Product[] = [
     categorySlug: 'tablets',
     form: 'Tablet',
     illustrationType: 'tablet-bottle',
-    imageUrl: '/Images/Spermo Veda Gold.png',
+    imageUrl: '/Images/Spermo Veda Gold.webp',
   }),
   buildVerifiedSheet2Product({
     id: 'kv-s2-018',
@@ -336,12 +341,12 @@ export const SHEET2_BATCH_2: Product[] = [
     categorySlug: 'tablets',
     form: 'Tablet',
     illustrationType: 'tablet-bottle',
-    imageUrl: '/Images/Health Shakti Gold.png',
+    imageUrl: '/Images/Health Shakti Gold.webp',
   }),
   buildVerifiedSheet2Product({
     id: 'kv-s2-019',
     slug: 'detox-veda-tablet',
-    name: 'Detox Veda Tablet',
+    name: 'Detoxi Veda',
     packSize: '60 Tablets',
     mrp: 430,
     expectedPrice: 366,
@@ -349,6 +354,7 @@ export const SHEET2_BATCH_2: Product[] = [
     categorySlug: 'tablets',
     form: 'Tablet',
     illustrationType: 'tablet-bottle',
+    imageUrl: '/Images/Detoxi Veda.webp',
   }),
   buildVerifiedSheet2Product({
     id: 'kv-s2-020',
@@ -361,6 +367,7 @@ export const SHEET2_BATCH_2: Product[] = [
     categorySlug: 'tablets',
     form: 'Tablet',
     illustrationType: 'tablet-bottle',
+    imageUrl: '/Images/Slim Kanti.webp',
   }),
   buildVerifiedSheet2Product({
     id: 'kv-s2-021',
@@ -373,7 +380,7 @@ export const SHEET2_BATCH_2: Product[] = [
     categorySlug: 'pure-herbs',
     form: 'Churna',
     illustrationType: 'churna-jar',
-    imageUrl: '/Images/Akarkar Powder.png',
+    imageUrl: '/Images/Akarkar Powder.webp',
   }),
   buildVerifiedSheet2Product({
     id: 'kv-s2-022',
@@ -386,7 +393,7 @@ export const SHEET2_BATCH_2: Product[] = [
     categorySlug: 'pure-herbs',
     form: 'Churna',
     illustrationType: 'churna-jar',
-    imageUrl: '/Images/Amla Powder.png',
+    imageUrl: '/Images/Amla Powder.webp',
   }),
   buildVerifiedSheet2Product({
     id: 'kv-s2-023',
@@ -399,6 +406,7 @@ export const SHEET2_BATCH_2: Product[] = [
     categorySlug: 'pure-herbs',
     form: 'Churna',
     illustrationType: 'churna-jar',
+    imageUrl: '/Images/Ashwagandha Powder.webp',
   }),
   buildVerifiedSheet2Product({
     id: 'kv-s2-024',
@@ -411,6 +419,7 @@ export const SHEET2_BATCH_2: Product[] = [
     categorySlug: 'pure-herbs',
     form: 'Churna',
     illustrationType: 'churna-jar',
+    imageUrl: '/Images/Atibala Powder.webp',
   }),
   buildVerifiedSheet2Product({
     id: 'kv-s2-025',
@@ -423,6 +432,7 @@ export const SHEET2_BATCH_2: Product[] = [
     categorySlug: 'pure-herbs',
     form: 'Churna',
     illustrationType: 'churna-jar',
+    imageUrl: '/Images/Badi Harad Powder.webp',
   }),
   buildVerifiedSheet2Product({
     id: 'kv-s2-026',
@@ -435,7 +445,7 @@ export const SHEET2_BATCH_2: Product[] = [
     categorySlug: 'pure-herbs',
     form: 'Churna',
     illustrationType: 'churna-jar',
-    imageUrl: '/Images/Baheda Powder.png',
+    imageUrl: '/Images/Baheda Powder.webp',
   }),
   buildVerifiedSheet2Product({
     id: 'kv-s2-027',
@@ -448,7 +458,7 @@ export const SHEET2_BATCH_2: Product[] = [
     categorySlug: 'pure-herbs',
     form: 'Churna',
     illustrationType: 'churna-jar',
-    imageUrl: '/Images/Brahmi Powder.png',
+    imageUrl: '/Images/Brahmi Powder.webp',
   }),
   buildVerifiedSheet2Product({
     id: 'kv-s2-028',
@@ -461,6 +471,7 @@ export const SHEET2_BATCH_2: Product[] = [
     categorySlug: 'granules',
     form: 'Granules',
     illustrationType: 'churna-jar',
+    imageUrl: '/Images/Dev Ortho Granules.webp',
   }),
   buildVerifiedSheet2Product({
     id: 'kv-s2-029',
@@ -473,7 +484,7 @@ export const SHEET2_BATCH_2: Product[] = [
     categorySlug: 'pure-herbs',
     form: 'Churna',
     illustrationType: 'churna-jar',
-    imageUrl: '/Images/Gokharu Powder.png',
+    imageUrl: '/Images/Gokharu Powder.webp',
   }),
   buildVerifiedSheet2Product({
     id: 'kv-s2-030',
@@ -486,7 +497,7 @@ export const SHEET2_BATCH_2: Product[] = [
     categorySlug: 'pure-herbs',
     form: 'Churna',
     illustrationType: 'churna-jar',
-    imageUrl: '/Images/Gudhal Powder.png',
+    imageUrl: '/Images/Gudhal Powder.webp',
   }),
 ];
 
@@ -508,7 +519,7 @@ export const SHEET2_BATCH_3: Product[] = [
     categorySlug: 'pure-herbs',
     form: 'Churna',
     illustrationType: 'churna-jar',
-    imageUrl: '/Images/Kulanjan Powder.png',
+    imageUrl: '/Images/Kulanjan Powder.webp',
   }),
   buildVerifiedSheet2Product({
     id: 'kv-s2-032',
@@ -521,7 +532,7 @@ export const SHEET2_BATCH_3: Product[] = [
     categorySlug: 'pure-herbs',
     form: 'Churna',
     illustrationType: 'churna-jar',
-    imageUrl: '/Images/Kutki Powder.png',
+    imageUrl: '/Images/Kutki Powder.webp',
   }),
   buildVerifiedSheet2Product({
     id: 'kv-s2-034',
@@ -534,7 +545,7 @@ export const SHEET2_BATCH_3: Product[] = [
     categorySlug: 'pure-herbs',
     form: 'Churna',
     illustrationType: 'churna-jar',
-    imageUrl: '/Images/Makoy Powder.png',
+    imageUrl: '/Images/Makoy Powder.webp',
   }),
   buildVerifiedSheet2Product({
     id: 'kv-s2-035',
@@ -547,7 +558,7 @@ export const SHEET2_BATCH_3: Product[] = [
     categorySlug: 'pure-herbs',
     form: 'Churna',
     illustrationType: 'churna-jar',
-    imageUrl: '/Images/Mulethi Powder.png',
+    imageUrl: '/Images/Mulethi Powder.webp',
   }),
   buildVerifiedSheet2Product({
     id: 'kv-s2-036',
@@ -560,7 +571,7 @@ export const SHEET2_BATCH_3: Product[] = [
     categorySlug: 'pure-herbs',
     form: 'Churna',
     illustrationType: 'churna-jar',
-    imageUrl: '/Images/Nagkesar Powder.png',
+    imageUrl: '/Images/Nagkesar Powder.webp',
   }),
   buildVerifiedSheet2Product({
     id: 'kv-s2-037',
@@ -573,7 +584,7 @@ export const SHEET2_BATCH_3: Product[] = [
     categorySlug: 'pure-herbs',
     form: 'Churna',
     illustrationType: 'churna-jar',
-    imageUrl: '/Images/Pippli Powder.png',
+    imageUrl: '/Images/Pippli Powder.webp',
   }),
   buildVerifiedSheet2Product({
     id: 'kv-s2-038',
@@ -586,7 +597,7 @@ export const SHEET2_BATCH_3: Product[] = [
     categorySlug: 'pure-herbs',
     form: 'Churna',
     illustrationType: 'churna-jar',
-    imageUrl: '/Images/Punarnava Powder.png',
+    imageUrl: '/Images/Punarnava Powder.webp',
   }),
   buildVerifiedSheet2Product({
     id: 'kv-s2-039',
@@ -599,7 +610,7 @@ export const SHEET2_BATCH_3: Product[] = [
     categorySlug: 'pure-herbs',
     form: 'Churna',
     illustrationType: 'churna-jar',
-    imageUrl: '/Images/Ratanjot Powder.png',
+    imageUrl: '/Images/Ratanjot Powder.webp',
   }),
   buildVerifiedSheet2Product({
     id: 'kv-s2-040',
@@ -612,7 +623,7 @@ export const SHEET2_BATCH_3: Product[] = [
     categorySlug: 'pure-herbs',
     form: 'Churna',
     illustrationType: 'churna-jar',
-    imageUrl: '/Images/Shatavari Powder.png',
+    imageUrl: '/Images/Shatavari Powder.webp',
   }),
   buildVerifiedSheet2Product({
     id: 'kv-s2-041',
@@ -625,7 +636,7 @@ export const SHEET2_BATCH_3: Product[] = [
     categorySlug: 'pure-herbs',
     form: 'Churna',
     illustrationType: 'churna-jar',
-    imageUrl: '/Images/Suranjan Mithi Powder.png',
+    imageUrl: '/Images/Suranjan Mithi Powder.webp',
   }),
   buildVerifiedSheet2Product({
     id: 'kv-s2-042',
@@ -638,7 +649,7 @@ export const SHEET2_BATCH_3: Product[] = [
     categorySlug: 'pure-herbs',
     form: 'Churna',
     illustrationType: 'churna-jar',
-    imageUrl: '/Images/Tulsi Patra Powder.png',
+    imageUrl: '/Images/Tulsi Patra Powder.webp',
   }),
   buildVerifiedSheet2Product({
     id: 'kv-s2-043',
@@ -651,7 +662,7 @@ export const SHEET2_BATCH_3: Product[] = [
     categorySlug: 'pure-herbs',
     form: 'Churna',
     illustrationType: 'churna-jar',
-    imageUrl: '/Images/Vacha Powder.png',
+    imageUrl: '/Images/Vacha Powder.webp',
   }),
   buildVerifiedSheet2Product({
     id: 'kv-s2-044',
@@ -664,7 +675,7 @@ export const SHEET2_BATCH_3: Product[] = [
     categorySlug: 'pure-herbs',
     form: 'Churna',
     illustrationType: 'churna-jar',
-    imageUrl: '/Images/Wheatgrass Powder.png',
+    imageUrl: '/Images/Wheatgrass Powder.webp',
   }),
   buildVerifiedSheet2Product({
     id: 'kv-s2-045',
@@ -677,7 +688,7 @@ export const SHEET2_BATCH_3: Product[] = [
     categorySlug: 'pure-herbs',
     form: 'Churna',
     illustrationType: 'churna-jar',
-    imageUrl: '/Images/Vidhara Powder.png',
+    imageUrl: '/Images/Vidhara Powder.webp',
   }),
   buildVerifiedSheet2Product({
     id: 'kv-s2-046',
@@ -690,7 +701,7 @@ export const SHEET2_BATCH_3: Product[] = [
     categorySlug: 'pure-herbs',
     form: 'Churna',
     illustrationType: 'churna-jar',
-    imageUrl: '/Images/Vidharikand Powder.png',
+    imageUrl: '/Images/Vidharikand Powder.webp',
   }),
 ];
 

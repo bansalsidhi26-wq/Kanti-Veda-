@@ -201,7 +201,7 @@ export const PRODUCTS: Product[] = [
     stockCount: 50,
     packSize: '50 gm',
     form: 'Churna',
-    imageUrl: '/Images/Dadimashtak Churna.png',
+    imageUrl: '/Images/Dadimashtak Churna.webp',
     shortDesc: 'A classical fragrant churna centered around wild pomegranate (Dadima), aromatic spices, and natural carminatives to soothe the gut lining.',
     fullDesc: 'Dadimashtak Churna is an authentic Sharangdhara Samhita formulation. Featuring sweet-sour pomegranate rind, cinnamon, and cardamoms, it comforts sensitive bowels and supports gentle nutrient assimilation without irritating the stomach.',
     keyBenefits: [
@@ -291,7 +291,7 @@ export const PRODUCTS: Product[] = [
     stockCount: 35,
     packSize: '50 gm',
     form: 'Churna',
-    imageUrl: '/Images/Dhatupaushtik Churna.png',
+    imageUrl: '/Images/Dhatupaushtik Churna.webp',
     shortDesc: 'Classical restorative compound combining Ashwagandha, Shatavari, Safed Musli, and Kaunch Beej to systematically replenish all bodily tissues.',
     fullDesc: 'Dhatupaushtik Churna is a celebrated classical Ayurvedic formulation engineered to nourish the Sapta Dhatus (Rasa, Rakta, Mamsa, Meda, Asthi, Majja, Shukra) and build enduring Ojas against physical and mental fatigue.',
     keyBenefits: [
@@ -378,7 +378,7 @@ export const PRODUCTS: Product[] = [
     stockCount: 42,
     packSize: '50 gm',
     form: 'Churna',
-    imageUrl: '/Images/Lavangadi Churna.png',
+    imageUrl: '/Images/Lavangadi Churna.webp',
     shortDesc: 'Classical Ayurvedic clove preparation that clears upper airway congestion, refreshes the palate, and stimulates healthy appetite.',
     fullDesc: 'Lavangadi Churna is a traditional compound of wild cloves (Lavanga), warming spices, and soothing botanicals. Widely celebrated for relieving seasonal throat irritation while simultaneously stoking digestive Agni.',
     keyBenefits: [
@@ -421,7 +421,7 @@ export const PRODUCTS: Product[] = [
     stockCount: 25,
     packSize: '100 gm',
     form: 'Oil',
-    imageUrl: '/Images/Mahatriphala Ghrit.png',
+    imageUrl: '/Images/Mahatriphala Ghrit.webp',
     shortDesc: 'The revered classical medicated ghee prepared with Triphala decoction, Yashtimadhu, and pure cow ghee for ocular health and Pitta pacification.',
     fullDesc: 'Mahatriphala Ghrit is a premier classical Sneha formulation from Charaka and Sushruta Samhitas. Prepared through the traditional Ghrita Paka Vidhi where Triphala and cooling botanicals are simmered in pure A2 cow ghee to deliver deep tissue nourishment (Netra Prasadana).',
     keyBenefits: [
@@ -464,7 +464,7 @@ export const PRODUCTS: Product[] = [
     stockCount: 48,
     packSize: '50 gm',
     form: 'Churna',
-    imageUrl: '/Images/Manjishthdai Churna.png',
+    imageUrl: '/Images/Manjishthdai Churna.webp',
     shortDesc: 'Classical formulation centered around Indian Madder (Manjistha) to clear deep-seated blood impurities and support an even, glowing complexion.',
     fullDesc: 'Manjishthdai Churna is a classical Varnya (complexion-enhancing) and Rakta-shodhaka (blood-purifying) herbal compound. It assists in draining toxic heat from the micro-circulatory channels of the skin.',
     keyBenefits: [
@@ -551,7 +551,7 @@ export const PRODUCTS: Product[] = [
     stockCount: 44,
     packSize: '50 gm',
     form: 'Churna',
-    imageUrl: '/Images/Nimbadi Churna.png',
+    imageUrl: '/Images/Nimbadi Churna.webp',
     shortDesc: 'A classical cooling formulation featuring wild Neem bark, Triphala, and Guduchi to eliminate Ama toxins and cool excess Pitta heat.',
     fullDesc: 'Nimbadi Churna is a classical Samhita recipe utilized for generations to detoxify the blood and support healthy dermal functions. Centered around the bitter Neem tree, it pacifies Pitta-Kapha imbalances.',
     keyBenefits: [
@@ -594,7 +594,7 @@ export const PRODUCTS: Product[] = [
     stockCount: 30,
     packSize: '80 gm',
     form: 'Churna',
-    imageUrl: '/Images/Safed Musli Powder.png',
+    imageUrl: '/Images/Safed Musli Powder.webp',
     shortDesc: '100% pure wild-crafted Chlorophytum borivilianum root powder, traditionally honored as a supreme Vajikarana Rasayana for muscle vitality.',
     fullDesc: 'Safed Musli Powder is an unadulterated single-herb extract prepared from high-grade dried tuberous roots. In classical Ayurveda, it is revered for its Guru (heavy) and Snigdha (unctuous) properties that deeply nurture Dhatus.',
     keyBenefits: [
@@ -679,7 +679,7 @@ export const PRODUCTS: Product[] = [
     stockCount: 36,
     packSize: '50 gm',
     form: 'Churna',
-    imageUrl: '/Images/Shatawaryadi Churna.png',
+    imageUrl: '/Images/Shatawaryadi Churna.webp',
     shortDesc: 'Nourishing herbal blend featuring Shatavari, Gokhru, and Ashwagandha to support feminine cyclical rhythm and maternal strength.',
     fullDesc: 'Shatawaryadi Churna is a classical polyherbal formula formulated to nurture the female physiology. Centered around Shatavari—the "woman with a hundred husbands"—it provides natural phyto-botanical support for energy, mood, and hormone balance.',
     keyBenefits: [
@@ -765,7 +765,7 @@ export const PRODUCTS: Product[] = [
     stockCount: 38,
     packSize: '80 gm',
     form: 'Churna',
-    imageUrl: '/Images/Shuddh Kaunch Beej Powder.png',
+    imageUrl: '/Images/Shuddh Kaunch Beej Powder.webp',
     shortDesc: 'Authentically purified (Shodhita) velvet bean powder rich in natural botanical L-Dopa to support motor coordination, stamina, and male reproductive vitality.',
     fullDesc: 'Shuddh Kaunch Beej Powder is prepared by traditional Ayurvedic Shodhana (purification in milk) to enhance bioavailability and safety. Revered in Charaka Samhita as a supreme Balya and Vrishya botanical.',
     keyBenefits: [
@@ -893,7 +893,7 @@ export const PRODUCTS: Product[] = [
     stockCount: 25,
     packSize: '25 Tab.',
     form: 'Tablet',
-    imageUrl: '/Images/Prawal Panchamrit(Moti Yukta).png',
+    imageUrl: '/Images/Prawal Panchamrit(Moti Yukta).webp',
     shortDesc: 'A prestigious classical herbo-mineral formulation enriched with authentic Mukta Bhasma (pearl) and Pravala (coral) for soothing severe Pitta, hyperacidity, and tissue debility.',
     fullDesc: 'Prawal Panchamrit Moti Yukta is an iconic classical medicine from Rasashastra. Prepared by triturating purified coral, natural pearl, conch shell, cowrie, and oyster shell in herbal juices to produce a deeply cooling, cellularly bio-absorbable elixir for Pitta balance.',
     keyBenefits: [
@@ -979,7 +979,7 @@ export const PRODUCTS: Product[] = [
     bestseller: true,
     accentColor: '#87E64C',
     illustrationType: 'tablet-bottle',
-    imageUrl: '/Images/Madhu-Meh Veda.png'
+    imageUrl: '/Images/Madhu-Meh Veda.webp'
   },
   ...SHEET2_PRODUCTS,
 ];
@@ -989,11 +989,12 @@ export const BLOG_ARTICLES: BlogArticle[] = [
     id: 'blog-1',
     slug: 'understanding-ayurvedic-metabolic-balance-gudmar-jamun',
     title: 'Understanding Ayurvedic Metabolic Balance: The Roles of Gudmar and Jamun Seed',
-    category: 'Herbal Ingredient Education',
+    category: 'Traditional Ingredients',
     readTime: '6 min read',
     publishedDate: 'October 24, 2026',
     author: 'Kantiveda Editorial Board',
     authorRole: 'Reviewed by Ayurvedic B.A.M.S. Advisors',
+    coverImage: '/Images/Madhu-Meh Veda.webp',
     excerpt: 'Explore how traditional Ayurvedic texts describe Tikta (bitter) and Kashaya (astringent) botanicals in supporting carbohydrate digestion and metabolic harmony.',
     keyTakeaways: [
       'Ayurveda views healthy metabolism as an expression of balanced Jatharagni and Dhatvagni.',
@@ -1007,11 +1008,11 @@ export const BLOG_ARTICLES: BlogArticle[] = [
       },
       {
         heading: 'Gudmar: The Classical Sugar Destroyer',
-        body: 'Gymnema sylvestre, historically called "Gudmar" or "Madhunashini", is one of the most studied plants in Ayurvedic pharmacopeia. Classical Vaidyas observed that chewing Gudmar leaves temporarily suppresses the ability of taste buds to perceive sweet sensations. In systemic physiology, it is traditionally utilized to support pancreatic vital force and moderate sugar assimilation.'
+        body: 'Gymnema sylvestre, historically called "Gudmar" or "Madhunashini", is one of the most studied plants in Ayurvedic pharmacopeia. Classical Vaidyas observed that chewing Gudmar leaves temporarily suppresses the ability of taste buds to perceive sweet sensations. In systemic physiology, it is traditionally utilized alongside balanced diet and routine to support everyday metabolic wellness.'
       },
       {
         heading: 'Synergy with Jamun Seed and Karela',
-        body: 'Ayurveda rarely relies on isolated single compounds; rather, it harnesses the synergy of polyherbal compounding (Samyoga). The seed of the Jamun tree (Syzygium cumini) possesses an astringent quality that pacifies Pitta and Kapha, while bitter melon (Momordica charantia) provides rich plant peptides. When carefully combined under expert guidance, these botanicals support a holistic daily wellness routine.'
+        body: 'Ayurveda rarely relies on isolated single compounds; rather, it harnesses the synergy of polyherbal compounding (Samyoga). The seed of the Jamun tree (Syzygium cumini) possesses an astringent quality that pacifies Pitta and Kapha, while bitter melon (Momordica charantia) provides rich botanical diversity. When carefully combined under expert guidance, these botanicals support a holistic daily wellness routine.'
       }
     ],
     relatedProducts: ['madhumeh-veda', 'dadimashtak-churna']
@@ -1025,11 +1026,12 @@ export const BLOG_ARTICLES: BlogArticle[] = [
     publishedDate: 'October 12, 2026',
     author: 'Kantiveda Editorial Board',
     authorRole: 'Reviewed by Ayurvedic B.A.M.S. Advisors',
+    coverImage: '/Images/Ashwagandha Powder.webp',
     excerpt: 'Practical ways to introduce classical daily rhythms and seasonal adjustments to support sustained energy, clear digestion, and peaceful sleep.',
     keyTakeaways: [
       'Dinacharya (daily routine) synchronizes your biological clock with the natural elements.',
       'Morning hydration with warm water stimulates peristalsis and flushes nocturnal impurities.',
-      'Abhyanga (self-massage) with warm sesame oil calms Vata dosha and nourishes connective tissues.'
+      'Seasonal dietary shifts (Ritucharya) help the body stay steady across changing climates.'
     ],
     sections: [
       {
@@ -1038,25 +1040,26 @@ export const BLOG_ARTICLES: BlogArticle[] = [
       },
       {
         heading: 'Key Steps for a Calming Morning Ritual',
-        body: 'Begin your day by rising slightly before or with sunrise. Drink a glass of warm water, preferably stored in a clean copper vessel overnight, to awaken the gastrointestinal channels. Cleanse the tongue gently with a copper scraper to inspect and clear Ama, followed by a warm oil massage before bathing.'
+        body: 'Begin your day by rising slightly before or with sunrise. Drink a glass of warm water to awaken the gastrointestinal channels, cleanse the tongue gently, and choose warm, freshly cooked meals suited to the season. Consistency in small habits forms the foundation of traditional household wellness.'
       }
     ],
-    relatedProducts: ['dev-ortho-tablet', 'dhatupaushtik-churna', 'safed-musli-powder']
+    relatedProducts: ['ashwagandha-powder', 'dhatupaushtik-churna', 'safed-musli-powder']
   },
   {
     id: 'blog-3',
     slug: 'the-triphala-principle-digestive-harmony-and-ojas',
     title: 'The Triphala Principle: How Three Ancient Fruits Sustain Gut Health',
-    category: 'Ayurvedic Traditions',
+    category: 'Ayurvedic Herbs',
     readTime: '4 min read',
     publishedDate: 'September 28, 2026',
     author: 'Kantiveda Editorial Board',
     authorRole: 'Reviewed by Ayurvedic B.A.M.S. Advisors',
+    coverImage: '/Images/Mahatriphala Ghrit.webp',
     excerpt: 'An in-depth look at Amalaki, Haritaki, and Bibhitaki—the cornerstone triad of classical Ayurvedic gastrointestinal wellness.',
     keyTakeaways: [
-      'Triphala is unique because it balances all three doshas (Tridoshic).',
-      'Unlike harsh synthetic laxatives, Triphala tones the smooth muscle of the colon.',
-      'Rich in natural botanical polyphenols and gentle bio-cleansing properties.'
+      'Triphala is unique because it is traditionally regarded as balancing all three doshas (Tridoshic).',
+      'Combines Amla (Amalaki), Badi Harad (Haritaki), and Baheda (Bibhitaki) in classical harmony.',
+      'Historically valued as a gentle Rasayana supporting everyday digestive rhythm and vitality.'
     ],
     sections: [
       {
@@ -1065,116 +1068,226 @@ export const BLOG_ARTICLES: BlogArticle[] = [
       },
       {
         heading: 'Gentle Toning vs. Harsh Cleansing',
-        body: 'Where modern colon cleansers often strip delicate mucosal flora and cause habituation, Triphala functions as a gentle Rasayana. It nurtures the colon tissues, assists regularity, and supports the absorption of micro-nutrients essential for manufacturing healthy Ojas.'
+        body: 'In traditional practice, Triphala is valued as a gentle Rasayana rather than an aggressive cleanser. It is classically used to support comfortable digestive tone and everyday regularity when paired with warm water and mindful evening meals.'
       }
     ],
-    relatedProducts: ['mahatriphala-ghrit', 'nimbadi-churna']
+    relatedProducts: ['mahatriphala-ghrit', 'amla-powder', 'badi-harad-powder', 'baheda-powder']
+  },
+  {
+    id: 'blog-4',
+    slug: 'understanding-ayurvedic-dosage-forms-churna-bati-granules',
+    title: 'Understanding Ayurvedic Dosage Forms: Churna, Bati, Granules & Ghrit',
+    category: 'Ayurveda Basics',
+    readTime: '5 min read',
+    publishedDate: 'September 15, 2026',
+    author: 'Kantiveda Editorial Board',
+    authorRole: 'Reviewed by Ayurvedic B.A.M.S. Advisors',
+    coverImage: '/Images/Amla Powder.webp',
+    excerpt: 'Learn why classical Ayurveda prepares herbs in distinct forms—from single-herb powders and tablets to medicated ghee and herbal granules—and how each is traditionally taken.',
+    keyTakeaways: [
+      'Churna (fine herbal powders) preserve whole-plant botanical aroma and versatility with warm water, honey, or milk.',
+      'Bati (classical tablets) offer convenient, measured portions for busy daily schedules.',
+      'Anupana—the carrier liquid such as warm water or milk—plays a central role in traditional Ayurvedic practice.'
+    ],
+    sections: [
+      {
+        heading: 'Why Preparation Form Matters',
+        body: 'Classical Ayurvedic texts such as the Sharangadhara Samhita describe multiple preparation forms (Kalpanas) tailored to the nature of each botanical and the individual’s digestive strength (Agni). Choosing the right form helps make traditional herbs practical and pleasant for daily family routines.'
+      },
+      {
+        heading: 'Single Herbs vs. Classical Compounds',
+        body: 'Pure single-herb powders like Amla, Ashwagandha, Brahmi, and Shatavari allow direct appreciation of one botanical, whereas classical compounds like Chandraprabha Bati, Agnitundi Bati, and Dadimashtak Churna combine complementary herbs in time-tested ratios.'
+      },
+      {
+        heading: 'The Role of Anupana (Traditional Vehicle)',
+        body: 'In Ayurveda, how a preparation is taken is nearly as important as the herbs themselves. Always follow the directions printed on your sealed Kanti Veda pack or the personalized advice of a qualified B.A.M.S. practitioner.'
+      }
+    ],
+    relatedProducts: ['amla-powder', 'chandraprabha-bati-no-1', 'dadimashtak-churna']
+  },
+  {
+    id: 'blog-5',
+    slug: 'rasayana-botanicals-ashwagandha-brahmi-shatavari',
+    title: 'Classical Rasayana Botanicals: Ashwagandha, Brahmi & Shatavari in Daily Wellness',
+    category: 'Ayurvedic Herbs',
+    readTime: '6 min read',
+    publishedDate: 'September 04, 2026',
+    author: 'Kantiveda Editorial Board',
+    authorRole: 'Reviewed by Ayurvedic B.A.M.S. Advisors',
+    coverImage: '/Images/Brahmi Powder.webp',
+    excerpt: 'Discover how classical Rasayana herbs are described in Ayurvedic literature for nurturing everyday resilience, calm focus, and restorative vitality.',
+    keyTakeaways: [
+      'Rasayana refers to traditional rejuvenative botanicals and lifestyle habits that nourish bodily tissues over time.',
+      'Ashwagandha (Withania somnifera) is traditionally revered as a grounding root for strength and composure.',
+      'Brahmi (Bacopa monnieri) and Shatavari (Asparagus racemosus) hold esteemed roles in classical wellness traditions.'
+    ],
+    sections: [
+      {
+        heading: 'What Is Rasayana in Traditional Ayurveda?',
+        body: 'Rasayana is one of the eight classical branches of Ayurveda focused on sustaining vitality, nourishment, and graceful aging. Rather than promising instant outcomes, Rasayana emphasizes steady nourishment through whole botanicals, wholesome food, and restful sleep.'
+      },
+      {
+        heading: 'Honoring Each Herb’s Classical Nature',
+        body: 'Ashwagandha root is traditionally prepared in warm milk or water for grounding everyday vigor. Brahmi is classically recognized among Medhya herbs associated with calm mental clarity, while Shatavari is prized for its cooling, nourishing qualities.'
+      }
+    ],
+    relatedProducts: ['ashwagandha-powder', 'brahmi-powder', 'shatavari-powder']
+  },
+  {
+    id: 'blog-6',
+    slug: 'quality-sourcing-and-storing-ayurvedic-herbs-at-home',
+    title: 'Quality, Botanical Sourcing & How to Store Ayurvedic Preparations Properly',
+    category: 'Quality & Care',
+    readTime: '4 min read',
+    publishedDate: 'August 22, 2026',
+    author: 'Kantiveda Editorial Board',
+    authorRole: 'Reviewed by Ayurvedic B.A.M.S. Advisors',
+    coverImage: '/Images/Tulsi Patra Powder.webp',
+    excerpt: 'Simple, practical habits to protect the natural aroma, freshness, and consistency of herbal powders, tablets, and classical preparations in your home.',
+    keyTakeaways: [
+      'Moisture, direct sunlight, and unsealed lids are the fastest ways for herbal powders to lose natural potency.',
+      'Always use a clean, dry spoon when measuring Churna or Granules.',
+      'Inspect batch details, manufacturing date, and storage instructions printed on every sealed pack.'
+    ],
+    sections: [
+      {
+        heading: 'Preserving Botanical Freshness After Opening',
+        body: 'Whole-plant powders such as Tulsi Patra, Mulethi, and Gokharu naturally contain delicate aromatic compounds. Keeping containers tightly closed in a cool, dry cabinet away from kitchen steam and direct sunlight helps preserve freshness from the first scoop to the last.'
+      },
+      {
+        heading: 'Reading Your Packaging Labels Mindfully',
+        body: 'Every sealed Kanti Veda pack lists clear pack size, dosage guidance, storage advice, and batch information. Reviewing these details—and consulting an Ayurvedic physician when combining herbs with ongoing prescriptions—supports safe, informed household use.'
+      }
+    ],
+    relatedProducts: ['tulsi-patra-powder', 'mulethi-powder', 'gokharu-powder']
   }
 ];
 
 export const GENERAL_FAQS: { category: string; items: ProductFaq[] }[] = [
   {
-    category: 'About Kanti Veda',
-    items: [
-      {
-        question: 'What is Kanti Veda?',
-        answer: 'Kanti Veda (Kantiveda Ayurved) is an authentic Ayurvedic healthcare, herbal wellness, and natural personal care brand dedicated to bringing classical Ayurvedic remedies into modern households under our official tagline “Ayurved Ka Anmol Khazana”.'
-      },
-      {
-        question: 'What is the vision of Kanti Veda?',
-        answer: 'Our vision is “Taking Ayurveda to Every Home” by making authentic, doctor-guided, classical Ayurvedic remedies accessible, dependable, and understandable for families across India.'
-      },
-      {
-        question: 'What makes Kanti Veda different?',
-        answer: 'Kanti Veda bridges ancient Samhita wisdom and modern quality control. Our formulations are crafted under the guidance of experienced Ayurveda Acharyas and qualified B.A.M.S. doctors, using carefully verified botanicals without synthetic adulterants, and providing full educational transparency.'
-      },
-      {
-        question: 'What is the philosophy behind Kanti Veda?',
-        answer: 'We believe that Ayurveda is an invaluable treasure of lifestyle, balance, and healing intelligence. Rather than offering quick fixes, we honor the classical principles of Tridosha harmony (Vata, Pitta, Kapha) and polyherbal synergy (Samyoga) to nurture long-term vitality.'
-      }
-    ]
-  },
-  {
-    category: 'Products and Ayurveda',
+    category: 'Products',
     items: [
       {
         question: 'What types of Ayurvedic products does Kanti Veda offer?',
-        answer: 'We offer authentic classical dosage forms across 8 classical Samhita preparations: Granules (Kashaya & Kwath granules), Bhasma (purified calcinated preparations), Guggulu (detoxifying resins), Loh (purified iron formulations), Mandur (classical ferric preparations), Parpati (mercurial/mineral complexes), Pure Herbs (single-herb extracts like Ashwagandha and Giloy), and Bati (classical tablets).'
+        answer: 'Kanti Veda offers a curated catalog of classical Ayurvedic formulations and pure single-herb powders across Tablets (Bati), Granules & Churnas, Pure Herbs, Bhasma, Loh, Parpati, Rasayan, and Syrups—crafted in alignment with traditional Ayurvedic knowledge.'
       },
       {
-        question: 'How can I find a product suitable for my needs?',
-        answer: 'You can explore our catalog by Category, Health Concern (Metabolic, Digestive, Vitality, Joint Care), or use our smart search bar. Each product features complete descriptions, key botanical benefits, and dosage guidelines. For specific ailments, we always recommend consulting a qualified Ayurvedic doctor (B.A.M.S.).'
+        question: 'Where can I find product ingredients, pack size, and usage information?',
+        answer: 'Each product detail page lists pack size, category, product description, available ingredient details, usage guidance, storage instructions, and precautions. Complete batch details and full ingredient declarations are also printed directly on the sealed product packaging.'
       },
       {
-        question: 'Where can I find product ingredients and usage information?',
-        answer: 'Every product page provides full transparency: a complete ingredient list with classical and botanical Latin names, traditional roles, suggested dosage guidelines, storage requirements, and precautionary advice.'
+        question: 'How should I store Kanti Veda Ayurvedic products?',
+        answer: 'Store all tablets, powders, granules, and syrups in a cool, dry place away from direct sunlight, kitchen steam, and moisture. Always keep the cap or lid tightly closed after each use, use a dry spoon for powders, and keep out of reach of children.'
       },
       {
-        question: 'How should I store Ayurvedic products?',
-        answer: 'Store all formulations in a cool, dry place away from direct sunlight, excessive heat, and moisture. Always keep the lid tightly secured after each use, and store out of reach of children.'
-      },
-      {
-        question: 'Can I use Ayurvedic products along with other medicines?',
-        answer: 'In many cases, herbal supplements can complement regular care; however, you must consult your primary physician or B.A.M.S. doctor before combining them. As a general safety rule, maintain an interval of 60 to 90 minutes between allopathic and Ayurvedic medications.'
+        question: 'Can I use Ayurvedic products alongside other ongoing medicines?',
+        answer: 'If you are taking prescription medications, managing a medical condition, pregnant, or nursing, please consult your primary physician or a qualified Ayurvedic practitioner (B.A.M.S.) before introducing any herbal preparation into your routine.'
       }
     ]
   },
   {
-    category: 'Orders and Payments',
+    category: 'Orders',
     items: [
       {
-        question: 'How can I place an order?',
-        answer: 'All orders are placed exclusively via WhatsApp. Browse our catalog, select your desired formulations, and click "Order on WhatsApp" (or "Order via WhatsApp" from your Shopping Bag). This opens WhatsApp (+91 9896565400) with a pre-filled order breakdown, where our team will confirm your order details and delivery address.'
+        question: 'How can I place an order on Kanti Veda?',
+        answer: 'All orders are placed conveniently via WhatsApp. Add your chosen formulations to your Shopping Bag (or click "Order on WhatsApp" directly on any product), and you will be connected to our official WhatsApp desk (+91 9896565400) with a pre-filled itemized order summary for direct confirmation.'
       },
       {
-        question: 'How can I check my order status?',
-        answer: 'Our customer support team provides real-time updates directly on WhatsApp (+91 9896565400) once your order is confirmed and dispatched with a courier tracking AWB number.'
-      },
-      {
-        question: 'What payment methods are available? Is Cash on Delivery (COD) supported?',
-        answer: 'No Cash on Delivery (No COD) is accepted. Orders are placed directly via WhatsApp (+91 9896565400), where customers confirm verified payment arrangements directly with the Kanti Veda team prior to dispatch.'
+        question: 'How can I check my order status after ordering?',
+        answer: 'Once your order is confirmed on WhatsApp (+91 9896565400), our support team shares confirmation and courier tracking updates directly on WhatsApp. Registered customers can also view recorded order summaries inside their My Account dashboard.'
       },
       {
         question: 'Can I modify or cancel my order after placing it?',
-        answer: 'Yes. You can request order cancellation or modification before the order has been dispatched from our facility. Please reach out promptly to our customer care team via phone (+91 9896565400) or WhatsApp with your Order ID.'
+        answer: 'Yes. You may request an order modification or cancellation before your parcel is dispatched from our facility by messaging us promptly on WhatsApp (+91 9896565400) or calling our support desk with your order details.'
       }
     ]
   },
   {
-    category: 'Shipping and Delivery',
+    category: 'Shipping',
     items: [
       {
-        question: 'Do you offer delivery across India?',
-        answer: 'Yes, Kanti Veda delivers across India to all serviceable postal pincodes covered by standard courier and postal delivery networks.'
+        question: 'Do you deliver Kanti Veda products across India?',
+        answer: 'Yes, Kanti Veda ships across India to serviceable postal pincodes through trusted courier and postal delivery networks.'
       },
       {
-        question: 'How long does delivery take?',
-        answer: 'Orders are typically packed and dispatched within 24 to 48 business hours. Delivery usually takes 3 to 7 business days depending on your destination city, state, and regional transit conditions.'
+        question: 'How much are the shipping charges? Is free shipping available?',
+        answer: 'Orders totaling ₹999 or above qualify for Free Standard Shipping across India. For orders below ₹999, standard shipping charges (typically ₹69) are confirmed clearly during your WhatsApp order verification.'
       },
       {
-        question: 'How can I track my order?',
-        answer: 'You can check your order tracking details directly in your "My Account" dashboard under "Recent Orders", or message our Customer Care on WhatsApp with your Order ID for real-time dispatch status.'
+        question: 'How long does dispatch and delivery usually take?',
+        answer: 'Confirmed orders are typically packed and dispatched within 24 to 48 business hours. Standard delivery takes 3 to 7 business days depending on your city, state, and regional courier transit timelines.'
       },
       {
-        question: 'What should I do if my order is delayed?',
-        answer: 'If your shipment is delayed beyond the estimated delivery window, please contact our Customer Care team at +91 9896565400 or via WhatsApp. Our team will coordinate directly with the courier logistics partner to expedite delivery.'
+        question: 'What should I do if my shipment is delayed?',
+        answer: 'If your parcel takes longer than the estimated delivery window, message us on WhatsApp or call +91 9896565400 with your order reference. Our team will coordinate directly with the courier partner to assist you.'
       }
     ]
   },
   {
-    category: 'Returns and Customer Support',
+    category: 'Payment',
     items: [
       {
-        question: 'What is your return and refund policy?',
-        answer: 'Because our formulations are Ayurvedic healthcare and personal care products, we accept return requests within 7 days of verified delivery for items that arrive damaged, defective, or incorrect in their original, untampered, and sealed packaging.'
+        question: 'What payment methods are accepted?',
+        answer: 'Because orders are confirmed directly via our official WhatsApp desk (+91 9896565400), our team shares verified prepaid payment details (such as UPI or bank transfer) once your itemized cart and delivery address are confirmed.'
       },
       {
-        question: 'What should I do if I receive a damaged product?',
-        answer: 'If your package arrives damaged or tampered with, please take clear photographs or a short video of the package and item, and send them to kantiveda02@gmail.com or WhatsApp (+91 9896565400) along with your Order ID. We will promptly process a replacement or refund.'
+        question: 'Is Cash on Delivery (COD) available?',
+        answer: 'No. Kanti Veda currently operates on a prepaid-only basis (No COD). All orders are confirmed and settled directly through our official WhatsApp support channel (+91 9896565400) prior to dispatch.'
       },
       {
-        question: 'How can I contact the Kanti Veda team?',
-        answer: 'You can reach our dedicated customer care team via Phone at +91 9896565400, WhatsApp at +91 9896565400, Email at kantiveda02@gmail.com, or through our website’s Contact Us form. We are available Monday to Saturday, 9:00 AM to 6:00 PM IST.'
+        question: 'Are product prices inclusive of applicable discounts?',
+        answer: 'Yes. Every product card and product page transparently displays both the discounted offer price and the original MRP, along with your total savings before you send your order via WhatsApp.'
+      }
+    ]
+  },
+  {
+    category: 'Returns and Refunds',
+    items: [
+      {
+        question: 'What is Kanti Veda’s return and refund policy?',
+        answer: 'Because our products are Ayurvedic wellness and personal care formulations, we accept return or replacement requests within 7 days of delivery for items that arrive damaged, defective, leaked, or incorrect in their original, untampered, sealed packaging.'
+      },
+      {
+        question: 'What should I do if I receive a damaged or wrong product?',
+        answer: 'Please take clear photographs or a short unboxing video showing the outer package and product condition, and share them within 7 days via WhatsApp (+91 9896565400) or email (kantiveda02@gmail.com) along with your order details so we can arrange a prompt replacement or refund.'
+      },
+      {
+        question: 'Are opened or partially used Ayurvedic packs eligible for return?',
+        answer: 'For safety, hygiene, and product integrity reasons, opened, unsealed, or partially consumed packs cannot be returned unless they arrived damaged or defective upon delivery.'
+      }
+    ]
+  },
+  {
+    category: 'Account and Website',
+    items: [
+      {
+        question: 'Do I need an account to browse or order products?',
+        answer: 'No. You can freely browse the entire catalog, save favorites to your Wishlist, build your Shopping Bag, and place orders via WhatsApp without creating an account. Signing in allows you to keep your profile and saved wishlist preferences synced in your browser.'
+      },
+      {
+        question: 'How do I save products for later using the Wishlist?',
+        answer: 'Click the heart icon on any product card or product detail page to save it to your Wishlist. You can view your saved items anytime from the header heart icon and move individual items or your entire wishlist straight into your Shopping Bag.'
+      },
+      {
+        question: 'Can I browse the website in Hindi or switch themes?',
+        answer: 'Yes. Use the language switcher (EN / हिंदी) and light/dark theme toggle in the top header to personalize your reading experience on both desktop and mobile.'
+      }
+    ]
+  },
+  {
+    category: 'Customer Support',
+    items: [
+      {
+        question: 'How can I contact the Kanti Veda customer support team?',
+        answer: 'You can reach our official customer support desk via WhatsApp or Phone at +91 9896565400, by Email at kantiveda02@gmail.com, on Instagram (@kanti_veda_official), or through our website’s Contact Us page.'
+      },
+      {
+        question: 'What are your customer support hours?',
+        answer: 'Our support team is available Monday to Saturday, from 9:00 AM to 6:00 PM IST. Messages received outside working hours are answered promptly on the next business day.'
+      },
+      {
+        question: 'Can I ask for guidance before selecting a product?',
+        answer: 'Yes. You can message our team on WhatsApp (+91 9896565400) for help navigating our product catalog, pack sizes, or dosage forms. For clinical diagnosis or personalized medical treatment, we always advise consulting a qualified B.A.M.S. doctor.'
       }
     ]
   }

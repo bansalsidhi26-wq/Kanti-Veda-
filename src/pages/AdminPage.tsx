@@ -20,11 +20,12 @@ import {
   apiReplyInquiry,
   fetchSiteContent, 
   apiSaveSiteContent,
-  apiUploadImage,
+  uploadProductImagePermanent,
   CustomerInquiry 
 } from '../services/adminStore';
 import { Product, Category, Order, InventoryLog, SiteContent, AdminUser } from '../data/types';
 import { calculateFinalPrice, getEffectiveDiscountPercentage } from '../utils/pricing';
+import { buildSafeImageSrc, normalizeProductImageUrl, isPermanentImageUrl } from '../utils/productImage';
 import { 
   LayoutDashboard, 
   Package, 
@@ -134,6 +135,10 @@ export const AdminPage: React.FC = () => {
   const [isNewProduct, setIsNewProduct] = useState(false);
   const [deleteConfirmProduct, setDeleteConfirmProduct] = useState<Product | null>(null);
   const [isSavingProduct, setIsSavingProduct] = useState(false);
+  const [isUploadingImage, setIsUploadingImage] = useState(false);
+  const [imageUploadError, setImageUploadError] = useState<string | null>(null);
+  const [imageUploadNotice, setImageUploadNotice] = useState<string | null>(null);
+  const [productSaveError, setProductSaveError] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   // Category CRUD Modal States
@@ -334,10 +339,16 @@ export const AdminPage: React.FC = () => {
       illustrationType: 'tablet-bottle',
       imageUrl: '',
     });
+    setImageUploadError(null);
+    setImageUploadNotice(null);
+    setProductSaveError(null);
   };
 
   const handleOpenEditProduct = (prod: Product) => {
     setIsNewProduct(false);
+    setImageUploadError(null);
+    setImageUploadNotice(null);
+    setProductSaveError(null);
     const mrp = Math.max(1, Math.round(Number(prod.mrp ?? prod.price ?? 0)));
     const discountPercentage = getEffectiveDiscountPercentage(mrp, prod.price, prod.discountPercentage);
     setEditingProduct({
@@ -351,12 +362,26 @@ export const AdminPage: React.FC = () => {
   const handleSaveProduct = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!editingProduct || !editingProduct.name) return;
+    if (isUploadingImage) {
+      setProductSaveError('Please wait for the product image upload to complete before saving.');
+      return;
+    }
 
+    const rawImg = (editingProduct.imageUrl || '').trim();
+    const normalizedImg = rawImg ? normalizeProductImageUrl(rawImg) : '';
+    if (normalizedImg && !isPermanentImageUrl(normalizedImg)) {
+      setProductSaveError(
+        'Please upload an image file or provide a permanent /Images/..., /uploads/..., or https:// image URL.'
+      );
+      return;
+    }
+
+    setProductSaveError(null);
     setIsSavingProduct(true);
     try {
       // Find category slug
       const matchedCat = categories.find((c) => c.name === editingProduct.category);
-      const catSlug = matchedCat?.slug || editingProduct.categorySlug || 'bati';
+      const catSlug = matchedCat?.slug || editingProduct.categorySlug || 'tablets';
       const mrp = Math.max(1, Math.round(Number(editingProduct.mrp ?? editingProduct.price ?? 0)));
       const discountPercentage = Math.max(
         0,
@@ -367,6 +392,7 @@ export const AdminPage: React.FC = () => {
       await apiSaveProduct(
         {
           ...editingProduct,
+          imageUrl: normalizedImg,
           mrp,
           discountPercentage,
           price,
@@ -378,8 +404,13 @@ export const AdminPage: React.FC = () => {
 
       await refreshCatalog();
       setEditingProduct(null);
+      setImageUploadError(null);
+      setImageUploadNotice(null);
     } catch (err) {
       console.error('Failed to save product:', err);
+      setProductSaveError(
+        err instanceof Error ? err.message : 'Failed to save product. Please try again.'
+      );
     } finally {
       setIsSavingProduct(false);
     }
@@ -396,27 +427,33 @@ export const AdminPage: React.FC = () => {
     }
   };
 
-  const handleImageUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
+    e.target.value = '';
     if (!file || !editingProduct) return;
 
-    const reader = new FileReader();
-    reader.onload = async () => {
-      const dataUrl = reader.result as string;
-      try {
-        const uploadedUrl = await apiUploadImage(dataUrl, file.name);
-        setEditingProduct({
-          ...editingProduct,
-          imageUrl: uploadedUrl || dataUrl,
-        });
-      } catch {
-        setEditingProduct({
-          ...editingProduct,
-          imageUrl: dataUrl,
-        });
-      }
-    };
-    reader.readAsDataURL(file);
+    setIsUploadingImage(true);
+    setImageUploadError(null);
+    setImageUploadNotice(null);
+    setProductSaveError(null);
+
+    try {
+      const result = await uploadProductImagePermanent(file);
+      setEditingProduct((prev) => (prev ? { ...prev, imageUrl: result.url } : prev));
+      setImageUploadNotice(
+        result.provider === 'firebase-storage'
+          ? 'Image uploaded permanently to Firebase Storage.'
+          : 'Image saved permanently to /uploads/ (included in production build).'
+      );
+    } catch (err) {
+      setImageUploadError(
+        err instanceof Error
+          ? err.message
+          : 'Image upload failed. Please try again or enter a permanent /Images/... path.'
+      );
+    } finally {
+      setIsUploadingImage(false);
+    }
   };
 
   // --------------------------------------------------------
@@ -1270,7 +1307,12 @@ export const AdminPage: React.FC = () => {
                             <div className="flex items-center gap-3">
                               <div className="w-10 h-10 rounded-lg bg-[#F7FEF0] border border-[#E2EBDC] flex items-center justify-center shrink-0 overflow-hidden">
                                 {prod.imageUrl ? (
-                                  <img src={prod.imageUrl} alt={prod.name} className="w-full h-full object-cover" />
+                                  <img
+                                    src={buildSafeImageSrc(prod.imageUrl)}
+                                    alt={prod.name}
+                                    loading="lazy"
+                                    className="w-full h-full object-cover"
+                                  />
                                 ) : (
                                   <Package className="w-5 h-5 text-[#293B27]" />
                                 )}
@@ -2790,11 +2832,11 @@ export const AdminPage: React.FC = () => {
                 </div>
 
                 <div className="flex items-center gap-4">
-                  {editingProduct.imageUrl ? (
+                  {editingProduct.imageUrl && buildSafeImageSrc(editingProduct.imageUrl) ? (
                     <img
-                      src={editingProduct.imageUrl}
+                      src={buildSafeImageSrc(editingProduct.imageUrl)}
                       alt="Product preview"
-                      className="w-16 h-16 rounded-xl object-cover border border-[#E2EBDC]"
+                      className="w-16 h-16 rounded-xl object-cover border border-[#E2EBDC] bg-white"
                     />
                   ) : (
                     <div className="w-16 h-16 rounded-xl bg-white border border-[#E2EBDC] flex items-center justify-center text-[#5C6E5A]">
@@ -2807,29 +2849,45 @@ export const AdminPage: React.FC = () => {
                       <input
                         type="file"
                         ref={fileInputRef}
-                        accept="image/*"
+                        accept="image/jpeg,image/png,image/webp,image/gif"
                         onChange={handleImageUpload}
                         className="hidden"
                       />
                       <button
                         type="button"
+                        disabled={isUploadingImage}
                         onClick={() => fileInputRef.current?.click()}
-                        className="px-3 py-1.5 rounded-lg border border-[#293B27] text-[#293B27] text-xs font-bold hover:bg-[#F7FEF0] flex items-center gap-1.5 cursor-pointer"
+                        className="px-3 py-1.5 rounded-lg border border-[#293B27] text-[#293B27] text-xs font-bold hover:bg-[#F7FEF0] flex items-center gap-1.5 cursor-pointer disabled:opacity-60"
                       >
                         <Upload className="w-3.5 h-3.5" />
-                        <span>Upload Image File</span>
+                        <span>{isUploadingImage ? 'Uploading Image...' : 'Upload Image File'}</span>
                       </button>
                     </div>
 
                     <input
                       type="text"
                       value={editingProduct.imageUrl || ''}
-                      onChange={(e) => setEditingProduct({ ...editingProduct, imageUrl: e.target.value })}
-                      placeholder="Or paste external image URL..."
+                      onChange={(e) => {
+                        setImageUploadError(null);
+                        setImageUploadNotice(null);
+                        setEditingProduct({ ...editingProduct, imageUrl: e.target.value });
+                      }}
+                      placeholder="Permanent URL (e.g. /Images/Product.webp or https://...)"
                       className="w-full px-3 py-1.5 rounded-lg border border-[#E2EBDC] text-xs text-[#1F1F1F]"
                     />
                   </div>
                 </div>
+
+                {imageUploadNotice && (
+                  <p className="text-[11px] font-medium text-[#24452D] bg-[#E2FAD3]/60 border border-[#C6E8B0] rounded-lg px-3 py-1.5">
+                    {imageUploadNotice}
+                  </p>
+                )}
+                {imageUploadError && (
+                  <p className="text-[11px] font-medium text-red-700 bg-red-50 border border-red-200 rounded-lg px-3 py-1.5">
+                    {imageUploadError}
+                  </p>
+                )}
               </div>
 
               {/* Descriptions */}
@@ -2886,6 +2944,12 @@ export const AdminPage: React.FC = () => {
                 </label>
               </div>
 
+              {productSaveError && (
+                <div className="rounded-xl bg-red-50 border border-red-200 px-3.5 py-2.5 text-xs font-medium text-red-700">
+                  {productSaveError}
+                </div>
+              )}
+
               {/* Form Buttons */}
               <div className="flex items-center justify-end gap-3 pt-4 border-t border-[#E2EBDC]">
                 <button
@@ -2897,11 +2961,17 @@ export const AdminPage: React.FC = () => {
                 </button>
                 <button
                   type="submit"
-                  disabled={isSavingProduct}
+                  disabled={isSavingProduct || isUploadingImage}
                   className="px-5 py-2.5 rounded-xl bg-[#293B27] text-white text-xs font-bold hover:bg-[#374E34] transition-all cursor-pointer flex items-center gap-1.5 disabled:opacity-70"
                 >
                   <Save className="w-3.5 h-3.5 text-[#87E64C]" />
-                  <span>{isSavingProduct ? 'Saving...' : 'Save Formulation'}</span>
+                  <span>
+                    {isUploadingImage
+                      ? 'Uploading Image...'
+                      : isSavingProduct
+                        ? 'Saving...'
+                        : 'Save Formulation'}
+                  </span>
                 </button>
               </div>
 

@@ -10,10 +10,16 @@ import {
   deleteCategoryFromFirestore,
   fetchSiteContentFromFirestore,
   saveSiteContentToFirestore,
+  uploadProductImageToFirebaseStorage,
   isCurrentUserFirebaseAdmin,
 } from './firebaseService';
+import {
+  normalizeProductImageUrl,
+  isPermanentImageUrl,
+  prepareProductImageForUpload,
+} from '../utils/productImage';
 
-const PRODUCTS_STORAGE_KEY = 'kanti_veda_admin_products_v7';
+const PRODUCTS_STORAGE_KEY = 'kanti_veda_admin_products_v9';
 const CATEGORIES_STORAGE_KEY = 'kanti_veda_admin_categories_v7';
 const BLOG_STORAGE_KEY = 'kanti_veda_admin_blog_v1';
 const INQUIRIES_STORAGE_KEY = 'kanti_veda_inquiries_v2';
@@ -79,6 +85,25 @@ export function clearAdminSession(): void {
   } catch {}
 }
 
+function normalizeRenamedProducts(list: Product[]): Product[] {
+  return list.map((p) => {
+    if (p.id !== 'kv-s2-019' || p.name !== 'Detox Veda Tablet') return p;
+    const replaceOldName = (text: string) => text.replace(/Detox Veda Tablet/g, 'Detoxi Veda');
+    return {
+      ...p,
+      name: 'Detoxi Veda',
+      shortDesc: p.shortDesc ? replaceOldName(p.shortDesc) : p.shortDesc,
+      fullDesc: p.fullDesc ? replaceOldName(p.fullDesc) : p.fullDesc,
+      faqs: Array.isArray(p.faqs)
+        ? p.faqs.map((faq) => ({
+            question: replaceOldName(faq.question),
+            answer: replaceOldName(faq.answer),
+          }))
+        : p.faqs,
+    };
+  });
+}
+
 // ----------------------------------------------------------------
 // PRODUCTS LOCAL & REMOTE SYNC
 // ----------------------------------------------------------------
@@ -91,11 +116,13 @@ export function getStoredProducts(): Product[] {
     localStorage.removeItem('kanti_veda_admin_categories_v5');
     localStorage.removeItem('kanti_veda_admin_products_v6');
     localStorage.removeItem('kanti_veda_admin_categories_v6');
+    localStorage.removeItem('kanti_veda_admin_products_v7');
+    localStorage.removeItem('kanti_veda_admin_products_v8');
     const raw = localStorage.getItem(PRODUCTS_STORAGE_KEY);
     if (raw) {
       const parsed = JSON.parse(raw);
       if (Array.isArray(parsed)) {
-        return parsed;
+        return normalizeRenamedProducts(parsed);
       }
     }
   } catch {}
@@ -110,6 +137,8 @@ export function saveStoredProducts(products: Product[]): void {
 }
 
 export async function fetchProductsFromApi(): Promise<Product[]> {
+  let apiProducts: Product[] | null = null;
+
   try {
     const res = await fetch('/api/products');
     if (res.ok) {
@@ -117,8 +146,7 @@ export async function fetchProductsFromApi(): Promise<Product[]> {
       if (contentType.includes('application/json')) {
         const data = await res.json();
         if (Array.isArray(data)) {
-          saveStoredProducts(data);
-          return data;
+          apiProducts = normalizeRenamedProducts(data);
         }
       }
     }
@@ -126,12 +154,47 @@ export async function fetchProductsFromApi(): Promise<Product[]> {
     console.warn('Express API unavailable, checking Firestore:', err);
   }
 
+  // On static Firebase Hosting (where /api/products is unavailable), load directly from Firestore.
+  // When both Express API and Firestore are available, merge any Firestore-only admin products
+  // so products saved through Firebase Auth never vanish on refresh.
+  if (apiProducts) {
+    try {
+      const firestoreProducts = await fetchProductsFromFirestore();
+      if (Array.isArray(firestoreProducts) && firestoreProducts.length > 0) {
+        const normalizedFs = normalizeRenamedProducts(firestoreProducts);
+        const byId = new Map(apiProducts.map((p) => [p.id, p]));
+        const merged = [...apiProducts];
+        for (const fsProd of normalizedFs) {
+          const existing = byId.get(fsProd.id);
+          if (!existing) {
+            merged.unshift(fsProd);
+          } else if (
+            fsProd.imageUrl &&
+            isPermanentImageUrl(fsProd.imageUrl) &&
+            (!existing.imageUrl ||
+              fsProd.imageUrl.startsWith('https://firebasestorage.googleapis.com/'))
+          ) {
+            const idx = merged.findIndex((p) => p.id === fsProd.id);
+            if (idx !== -1) merged[idx] = { ...existing, imageUrl: fsProd.imageUrl };
+          }
+        }
+        saveStoredProducts(merged);
+        return merged;
+      }
+    } catch {
+      // Firestore unavailable or offline — Express catalog remains authoritative
+    }
+    saveStoredProducts(apiProducts);
+    return apiProducts;
+  }
+
   // Fallback to Cloud Firestore (supports static Firebase Hosting)
   try {
     const firestoreProducts = await fetchProductsFromFirestore();
     if (Array.isArray(firestoreProducts) && firestoreProducts.length > 0) {
-      saveStoredProducts(firestoreProducts);
-      return firestoreProducts;
+      const normalized = normalizeRenamedProducts(firestoreProducts);
+      saveStoredProducts(normalized);
+      return normalized;
     }
   } catch (err) {
     console.warn('Firestore products read fallback to local store:', err);
@@ -144,6 +207,20 @@ export async function apiSaveProduct(productData: Partial<Product>, isNew = fals
   const token = getAdminToken();
   const url = isNew ? '/api/admin/products' : `/api/admin/products/${productData.id}`;
   const method = isNew ? 'POST' : 'PUT';
+
+  // Enforce permanent image URLs only — never persist temporary blob: or raw Base64 data: URLs
+  let cleanImageUrl: string | undefined;
+  if (typeof productData.imageUrl === 'string' && productData.imageUrl.trim()) {
+    const normalizedImg = normalizeProductImageUrl(productData.imageUrl);
+    if (!isPermanentImageUrl(normalizedImg)) {
+      throw new Error(
+        'Product image must be permanently uploaded (Firebase Storage, /Images/..., /uploads/..., or an https:// URL). Temporary browser previews cannot be saved.'
+      );
+    }
+    cleanImageUrl = normalizedImg;
+  } else {
+    cleanImageUrl = '';
+  }
 
   const normalizedMrp = Math.max(1, Math.round(Number(productData.mrp ?? productData.price ?? 399)));
   const rawPrice = productData.price !== undefined ? Number(productData.price) : NaN;
@@ -158,48 +235,68 @@ export async function apiSaveProduct(productData: Partial<Product>, isNew = fals
 
   const payload: Partial<Product> = {
     ...productData,
+    imageUrl: cleanImageUrl,
     mrp: normalizedMrp,
     discountPercentage: normalizedDiscount,
     price: normalizedPrice,
   };
 
-  try {
-    const res = await fetch(url, {
-      method,
-      headers: {
-        'Content-Type': 'application/json',
-        Authorization: `Bearer ${token}`,
-      },
-      body: JSON.stringify(payload),
-    });
+  let savedViaExpress: Product | null = null;
 
-    if (res.ok) {
-      const saved: Product = await res.json();
-      const current = getStoredProducts();
-      let updated: Product[];
-      if (isNew) {
-        updated = [saved, ...current.filter((p) => p.id !== saved.id)];
-      } else {
-        updated = current.map((p) => (p.id === saved.id ? saved : p));
+  if (token) {
+    try {
+      const res = await fetch(url, {
+        method,
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify(payload),
+      });
+
+      const contentType = res.headers.get('content-type') || '';
+      if (res.ok && contentType.includes('application/json')) {
+        savedViaExpress = await res.json();
+      } else if (res.status === 400 && contentType.includes('application/json')) {
+        const errBody = await res.json().catch(() => ({}));
+        throw new Error(errBody.error || 'Invalid product data. Please verify all fields and try again.');
       }
-      saveStoredProducts(updated);
-      if (isCurrentUserFirebaseAdmin()) {
-        saveProductToFirestore(saved, isNew).catch(() => {});
+    } catch (err) {
+      if (err instanceof Error && err.message.includes('Invalid')) {
+        throw err;
       }
-      return saved;
+      console.warn('Express API save unavailable, attempting Firestore persistence:', err);
     }
-  } catch (err) {
-    console.warn('API save product failed, using Firestore/local fallback:', err);
   }
 
-  // Fallback local + Firestore save
+  if (savedViaExpress) {
+    const current = getStoredProducts();
+    const updated = isNew
+      ? [savedViaExpress, ...current.filter((p) => p.id !== savedViaExpress!.id)]
+      : current.map((p) => (p.id === savedViaExpress!.id ? savedViaExpress! : p));
+    saveStoredProducts(updated);
+    if (isCurrentUserFirebaseAdmin()) {
+      saveProductToFirestore(savedViaExpress, isNew).catch((err) => {
+        console.warn('Background Firestore product sync warning:', err);
+      });
+    }
+    return savedViaExpress;
+  }
+
+  // Build normalized persistent product record for Firestore + local store
   const current = getStoredProducts();
   const stockCount = Math.max(0, Math.round(Number(payload.stockCount ?? 25)));
   const saved: Product = {
     ...payload,
     id: payload.id || `kv-prod-${Date.now()}`,
-    slug: payload.slug || (payload.name || '').toLowerCase().replace(/[^a-z0-9]+/g, '-'),
-    name: payload.name || 'Untitled Formulation',
+    slug:
+      payload.slug ||
+      (payload.name || '')
+        .toLowerCase()
+        .replace(/[^a-z0-9]+/g, '-')
+        .replace(/(^-|-$)+/g, '') ||
+      `product-${Date.now()}`,
+    name: (payload.name || 'Untitled Formulation').trim(),
     category: payload.category || 'Tablets',
     categorySlug: payload.categorySlug || 'tablets',
     subtitle: payload.subtitle || '',
@@ -220,12 +317,11 @@ export async function apiSaveProduct(productData: Partial<Product>, isNew = fals
     faqs: payload.faqs || [],
     accentColor: payload.accentColor || '#87E64C',
     illustrationType: payload.illustrationType || 'tablet-bottle',
+    imageUrl: cleanImageUrl || undefined,
   };
 
   if (isCurrentUserFirebaseAdmin()) {
-    try {
-      await saveProductToFirestore(saved, isNew);
-    } catch {}
+    await saveProductToFirestore(saved, isNew);
   }
 
   const updated = isNew
@@ -663,10 +759,84 @@ export async function apiSaveSiteContent(content: Partial<SiteContent>): Promise
 }
 
 // ----------------------------------------------------------------
-// IMAGE UPLOAD
+// PERMANENT PRODUCT IMAGE UPLOAD (Firebase Storage + Server /uploads)
 // ----------------------------------------------------------------
+export interface PermanentImageUploadResult {
+  url: string;
+  provider: 'firebase-storage' | 'server-uploads';
+}
+
+/**
+ * Compresses and permanently uploads a selected product image file.
+ * - Uses Firebase Storage when signed in as a verified Firebase Admin (works on live Firebase Hosting).
+ * - Falls back to the Express `/api/upload` endpoint (writes permanently to `public/uploads/`,
+ *   which Vite automatically bundles into `dist/uploads/` on `npm run build`).
+ * - Never returns temporary `blob:` or raw Base64 `data:` URLs.
+ */
+export async function uploadProductImagePermanent(
+  file: File
+): Promise<PermanentImageUploadResult> {
+  const prepared = await prepareProductImageForUpload(file);
+  let firebaseError: string | null = null;
+  let serverError: string | null = null;
+
+  // 1. Prefer Firebase Storage for permanent cloud URLs compatible with Firebase Hosting
+  if (isCurrentUserFirebaseAdmin()) {
+    try {
+      const downloadUrl = await uploadProductImageToFirebaseStorage(
+        prepared.blob,
+        prepared.filename,
+        prepared.contentType
+      );
+      return { url: downloadUrl, provider: 'firebase-storage' };
+    } catch (err) {
+      firebaseError = err instanceof Error ? err.message : 'Firebase Storage upload failed.';
+      console.warn('Firebase Storage upload unavailable, trying Express server upload:', err);
+    }
+  }
+
+  // 2. Upload to Express server (`public/uploads/` — served live & copied into `dist/` on build)
+  const token = getAdminToken();
+  if (token) {
+    try {
+      const res = await fetch('/api/upload', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${token}`,
+        },
+        body: JSON.stringify({
+          dataUrl: prepared.dataUrl,
+          filename: prepared.filename,
+        }),
+      });
+      const contentType = res.headers.get('content-type') || '';
+      if (res.ok && contentType.includes('application/json')) {
+        const data = await res.json();
+        if (typeof data?.url === 'string' && isPermanentImageUrl(data.url)) {
+          return { url: data.url, provider: 'server-uploads' };
+        }
+      } else if (contentType.includes('application/json')) {
+        const errData = await res.json().catch(() => ({}));
+        serverError = errData?.error || `Upload failed (HTTP ${res.status})`;
+      } else {
+        serverError = `Upload endpoint unavailable (HTTP ${res.status})`;
+      }
+    } catch (err) {
+      serverError = err instanceof Error ? err.message : 'Server upload failed.';
+    }
+  }
+
+  throw new Error(
+    firebaseError ||
+      serverError ||
+      'Unable to permanently upload image. Sign in with your verified Firebase admin account or Admin Portal session, or paste a permanent /Images/... or https:// URL.'
+  );
+}
+
 export async function apiUploadImage(dataUrl: string, filename?: string): Promise<string | null> {
   const token = getAdminToken();
+  if (!token) return null;
   try {
     const res = await fetch('/api/upload', {
       method: 'POST',
@@ -676,15 +846,17 @@ export async function apiUploadImage(dataUrl: string, filename?: string): Promis
       },
       body: JSON.stringify({ dataUrl, filename }),
     });
-    if (res.ok) {
+    const contentType = res.headers.get('content-type') || '';
+    if (res.ok && contentType.includes('application/json')) {
       const data = await res.json();
-      return data.url;
+      if (typeof data?.url === 'string' && isPermanentImageUrl(data.url)) {
+        return data.url;
+      }
     }
   } catch (err) {
     console.error('Image upload failed:', err);
   }
-  // Return the data URL directly as a robust fallback
-  return dataUrl;
+  return null;
 }
 
 // Articles helper

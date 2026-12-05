@@ -652,6 +652,132 @@ html.dark .section-title {
 }
 
 /* ========================================================================= */
+/* HERO BACKGROUND SLIDER — RESPONSIVE FOCAL POSITIONING & SCALING           */
+/* Keeps portrait & square product photography full-bleed, sharp, and        */
+/* uncropped across desktop, laptop, tablet, and mobile viewports            */
+/* ========================================================================= */
+.hero-slide-ambient {
+  display: none;
+}
+
+.hero-slide-stage {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+.hero-slide-subject-img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: var(--hero-pos-mobile, 50% 50%);
+  transform-origin: var(--hero-pos-mobile, 50% 50%);
+}
+
+@media (min-width: 768px) {
+  .hero-slide-subject-img {
+    object-position: var(--hero-pos-tablet, var(--hero-pos-mobile, 50% 50%));
+    transform-origin: var(--hero-pos-tablet, var(--hero-pos-mobile, 50% 50%));
+  }
+}
+
+@media (min-width: 1024px) {
+  .hero-slide-ambient {
+    display: block;
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    filter: blur(20px) saturate(1.06);
+    transform: scale(1.1);
+  }
+
+  .hero-slide-stage {
+    left: auto;
+    right: 0;
+    top: 0;
+    bottom: 0;
+    width: 64%;
+    -webkit-mask-image: linear-gradient(
+      to right,
+      transparent 0%,
+      rgba(0, 0, 0, 0.28) 14%,
+      rgba(0, 0, 0, 0.82) 28%,
+      #000 42%,
+      #000 100%
+    );
+    mask-image: linear-gradient(
+      to right,
+      transparent 0%,
+      rgba(0, 0, 0, 0.28) 14%,
+      rgba(0, 0, 0, 0.82) 28%,
+      #000 42%,
+      #000 100%
+    );
+  }
+
+  .hero-slide-subject-img {
+    object-position: var(--hero-pos-laptop, var(--hero-pos-desktop, 50% 50%));
+    transform-origin: var(--hero-pos-laptop, var(--hero-pos-desktop, 50% 50%));
+  }
+}
+
+@media (min-width: 1280px) {
+  .hero-slide-stage {
+    width: clamp(700px, 58vw, 840px);
+    -webkit-mask-image: linear-gradient(
+      to right,
+      transparent 0%,
+      rgba(0, 0, 0, 0.3) 14%,
+      rgba(0, 0, 0, 0.84) 26%,
+      #000 38%,
+      #000 100%
+    );
+    mask-image: linear-gradient(
+      to right,
+      transparent 0%,
+      rgba(0, 0, 0, 0.3) 14%,
+      rgba(0, 0, 0, 0.84) 26%,
+      #000 38%,
+      #000 100%
+    );
+  }
+
+  .hero-slide-subject-img {
+    object-position: var(--hero-pos-desktop, 50% 50%);
+    transform-origin: var(--hero-pos-desktop, 50% 50%);
+  }
+}
+
+@media (min-width: 1536px) {
+  .hero-slide-stage {
+    width: clamp(780px, 52vw, 900px);
+    right: clamp(0px, 3vw, 72px);
+    -webkit-mask-image: linear-gradient(
+      to right,
+      transparent 0%,
+      rgba(0, 0, 0, 0.32) 12%,
+      #000 32%,
+      #000 88%,
+      rgba(0, 0, 0, 0.45) 96%,
+      transparent 100%
+    );
+    mask-image: linear-gradient(
+      to right,
+      transparent 0%,
+      rgba(0, 0, 0, 0.32) 12%,
+      #000 32%,
+      #000 88%,
+      rgba(0, 0, 0, 0.45) 96%,
+      transparent 100%
+    );
+  }
+}
+
+/* ========================================================================= */
 /* ACCESSIBILITY & MOTION PREFERENCES                                       */
 /* Smooth transitions default to 200ms–300ms ease-in-out                     */
 /* Respect user preference when reduced motion is requested                  */

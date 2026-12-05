@@ -4,5 +4,6 @@ Disallow: /cart
 Disallow: /checkout
 Disallow: /order-confirmation/
 Disallow: /account
+Disallow: /admin
 
-Sitemap: https://kantiveda.com/sitemap.xml
+Sitemap: https://kanti-veda-3295.web.app/sitemap.xml

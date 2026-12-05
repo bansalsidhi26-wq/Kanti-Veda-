@@ -11,6 +11,7 @@ import {
   updateProfile,
 } from 'firebase/auth';
 import { initializeFirestore, getFirestore, doc, getDocFromServer } from 'firebase/firestore';
+import { getStorage } from 'firebase/storage';
 import firebaseConfig from '../firebase-applet-config.json';
 
 export const app = getApps().length > 0 ? getApp() : initializeApp(firebaseConfig);
@@ -37,6 +38,7 @@ function createFirestoreDb() {
 
 export const db = createFirestoreDb();
 export const auth = getAuth(app);
+export const storage = getStorage(app);
 
 export let analytics: Analytics | null = null;
 if (typeof window !== 'undefined' && firebaseConfig.measurementId) {

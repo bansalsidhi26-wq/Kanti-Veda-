@@ -56,6 +56,7 @@ export interface BlogArticle {
   category: string;
   readTime: string;
   publishedDate: string;
+  coverImage?: string;
   excerpt: string;
   author: string;
   authorRole: string;
@@ -65,6 +66,19 @@ export interface BlogArticle {
     body: string;
   }[];
   relatedProducts: string[]; // product slugs
+}
+
+export interface CustomerReview {
+  id: string;
+  productId: string;
+  productName: string;
+  reviewerName: string;
+  location?: string;
+  rating: number;
+  title: string;
+  comment: string;
+  verifiedPurchase: boolean;
+  createdAt: string;
 }
 
 export interface CartItem {

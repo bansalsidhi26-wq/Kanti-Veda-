@@ -2,6 +2,7 @@ import React, { createContext, useContext, useState, useEffect, useMemo } from '
 import { Product } from '../data/types';
 import { safeStorage } from '../utils/safeStorage';
 import { useCatalog } from './CatalogContext';
+import { useAccount } from './AccountContext';
 
 interface WishlistContextType {
   wishlistIds: string[];
@@ -15,14 +16,23 @@ interface WishlistContextType {
 
 const WishlistContext = createContext<WishlistContextType | undefined>(undefined);
 
-const WISHLIST_STORAGE_KEY = 'kanti_veda_wishlist_v1';
+const GUEST_WISHLIST_KEY = 'kanti_veda_wishlist_v1';
+
+function getUserWishlistKey(email?: string): string | null {
+  const clean = (email || '').trim().toLowerCase();
+  if (!clean) return null;
+  return `kanti_veda_wishlist_user_${clean}`;
+}
 
 export const WishlistProvider: React.FC<{ children: React.ReactNode }> = ({ children }) => {
   const { products } = useCatalog();
+  const { user } = useAccount();
+
+  const userKey = user.isLoggedIn ? getUserWishlistKey(user.email) : null;
 
   const [wishlistIds, setWishlistIds] = useState<string[]>(() => {
     const loaded = safeStorage.getJSON<string[]>(
-      WISHLIST_STORAGE_KEY,
+      GUEST_WISHLIST_KEY,
       [],
       'local',
       (val) => Array.isArray(val)
@@ -33,17 +43,45 @@ export const WishlistProvider: React.FC<{ children: React.ReactNode }> = ({ chil
     return [];
   });
 
+  // When a user logs in, merge any guest-saved items with their account-scoped wishlist
   useEffect(() => {
-    safeStorage.setJSON(WISHLIST_STORAGE_KEY, Array.isArray(wishlistIds) ? wishlistIds : [], 'local');
-  }, [wishlistIds]);
+    if (!userKey) return;
+    const savedForUser = safeStorage.getJSON<string[]>(
+      userKey,
+      [],
+      'local',
+      (val) => Array.isArray(val)
+    );
+    const guestItems = safeStorage.getJSON<string[]>(
+      GUEST_WISHLIST_KEY,
+      [],
+      'local',
+      (val) => Array.isArray(val)
+    );
+    const merged = Array.from(
+      new Set([
+        ...(Array.isArray(savedForUser) ? savedForUser.filter((id) => typeof id === 'string') : []),
+        ...(Array.isArray(guestItems) ? guestItems.filter((id) => typeof id === 'string') : []),
+      ])
+    );
+    setWishlistIds(merged);
+    safeStorage.setJSON(userKey, merged, 'local');
+  }, [userKey]);
+
+  useEffect(() => {
+    const clean = Array.isArray(wishlistIds) ? wishlistIds : [];
+    safeStorage.setJSON(GUEST_WISHLIST_KEY, clean, 'local');
+    if (userKey) {
+      safeStorage.setJSON(userKey, clean, 'local');
+    }
+  }, [wishlistIds, userKey]);
 
   const toggleWishlist = (product: Product) => {
     setWishlistIds((prev) => {
       if (prev.includes(product.id)) {
         return prev.filter((id) => id !== product.id);
-      } else {
-        return [...prev, product.id];
       }
+      return [...prev, product.id];
     });
   };
 

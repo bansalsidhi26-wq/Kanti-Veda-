@@ -10,10 +10,12 @@ import {
   where,
   writeBatch,
 } from 'firebase/firestore';
-import { db, auth, OperationType, handleFirestoreError, BOOTSTRAPPED_ADMIN_EMAIL } from '../firebase';
+import { ref, uploadBytes, getDownloadURL } from 'firebase/storage';
+import { db, auth, storage, OperationType, handleFirestoreError, BOOTSTRAPPED_ADMIN_EMAIL } from '../firebase';
 import { Product, Category, SiteContent } from '../data/types';
 import { PRODUCTS, CATEGORIES } from '../data/catalog';
 import { calculateFinalPrice, getEffectiveDiscountPercentage } from '../utils/pricing';
+import { normalizeProductImageUrl, isPermanentImageUrl, MAX_PRODUCT_IMAGE_BYTES } from '../utils/productImage';
 
 const ID_PATTERN = /^[a-zA-Z0-9_-]+$/;
 const SLUG_PATTERN = /^[a-z0-9-]+$/;
@@ -125,9 +127,60 @@ function buildProductFirestorePayload(product: Partial<Product>, isCreate: boole
   if (typeof product.bestseller === 'boolean') payload.bestseller = product.bestseller;
   if (product.accentColor) payload.accentColor = clampString(product.accentColor, 32);
   if (product.illustrationType) payload.illustrationType = clampString(product.illustrationType, 40);
-  if (product.imageUrl) payload.imageUrl = clampString(product.imageUrl, 2048);
+  if (product.imageUrl) {
+    const normalizedImg = normalizeProductImageUrl(product.imageUrl);
+    if (isPermanentImageUrl(normalizedImg)) {
+      payload.imageUrl = clampString(normalizedImg, 2048);
+    }
+  }
 
   return { id, payload };
+}
+
+/**
+ * Uploads an optimized product image blob permanently to Firebase Storage
+ * under `product-images/` and returns its permanent HTTPS download URL.
+ */
+export async function uploadProductImageToFirebaseStorage(
+  blob: Blob,
+  filename: string,
+  contentType?: string
+): Promise<string> {
+  const mime = (contentType || blob.type || 'image/webp').toLowerCase();
+  if (!/^image\/(jpeg|jpg|png|webp|gif)$/.test(mime)) {
+    throw new Error('Only JPG, PNG, WebP, and GIF images are allowed.');
+  }
+  if (blob.size <= 0 || blob.size > MAX_PRODUCT_IMAGE_BYTES) {
+    throw new Error('Product image must be under 5 MB.');
+  }
+
+  const ext =
+    mime === 'image/png'
+      ? 'png'
+      : mime === 'image/webp'
+        ? 'webp'
+        : mime === 'image/gif'
+          ? 'gif'
+          : 'jpg';
+  const cleanBase = filename
+    .replace(/\.[^.]+$/, '')
+    .replace(/[^a-zA-Z0-9_-]+/g, '-')
+    .replace(/(^-|-$)+/g, '')
+    .toLowerCase()
+    .slice(0, 60) || 'product-image';
+  const objectName = `${cleanBase}-${Date.now()}.${ext}`;
+  const storageRef = ref(storage, `product-images/${objectName}`);
+
+  await uploadBytes(storageRef, blob, {
+    contentType: mime,
+    cacheControl: 'public, max-age=31536000, immutable',
+  });
+
+  const downloadUrl = await getDownloadURL(storageRef);
+  if (!isPermanentImageUrl(downloadUrl)) {
+    throw new Error('Firebase Storage returned an invalid download URL.');
+  }
+  return downloadUrl;
 }
 
 function buildCategoryFirestorePayload(category: Partial<Category>) {

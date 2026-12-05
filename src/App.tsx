@@ -3,6 +3,7 @@ import { NavigationProvider, useNavigation } from './context/NavigationContext';
 import { CartProvider } from './context/CartContext';
 import { AccountProvider } from './context/AccountContext';
 import { WishlistProvider } from './context/WishlistContext';
+import { RecentlyViewedProvider } from './context/RecentlyViewedContext';
 import { WebsiteTourProvider } from './context/WebsiteTourContext';
 import { CatalogProvider, useCatalog } from './context/CatalogContext';
 import { FirebaseProvider } from './context/FirebaseContext';
@@ -15,6 +16,7 @@ import { CartDrawer } from './components/cart/CartDrawer';
 import { SearchModal } from './components/search/SearchModal';
 import { FloatingControls } from './components/common/FloatingControls';
 import { WebsiteTourModal } from './components/common/WebsiteTourModal';
+import { BrandedPreloader } from './components/common/BrandedPreloader';
 
 // Pages
 import { HomePage } from './pages/HomePage';
@@ -37,7 +39,7 @@ import { AdminPage } from './pages/AdminPage';
 import { AdminLoginPage } from './pages/AdminLoginPage';
 
 // Data for SEO titles
-import { BLOG_ARTICLES, BRAND_INFO } from './data/catalog';
+import { BLOG_ARTICLES, BRAND_INFO, GENERAL_FAQS } from './data/catalog';
 
 const AppContent: React.FC = () => {
   const { currentPath, navigate } = useNavigation();
@@ -90,10 +92,10 @@ const AppContent: React.FC = () => {
       title = `My Account & Orders | ${BRAND_INFO.name}`;
     } else if (currentPath === '/about-us') {
       title = `About Us — Taking Ayurveda to Every Home | ${BRAND_INFO.name}`;
-      desc = 'Learn about Kantiveda Ayurved, our philosophy, expert B.A.M.S. doctor guidance, and classical herbal heritage.';
+      desc = 'Discover Kantiveda Ayurved, our vision of Taking Ayurveda to Every Home, and our 14 specialized natural health and wellness offerings.';
     } else if (currentPath === '/quality-control') {
-      title = `Our Uncompromising Quality Promise | ${BRAND_INFO.name}`;
-      desc = 'Quality evaluation, botanical selection, and classical preparation standards at Kantiveda Ayurved.';
+      title = `Quality Control & Uncompromising Quality Promise | ${BRAND_INFO.name}`;
+      desc = 'Explore Kantiveda Ayurved quality control, expert guidance, standardized manufacturing practices, and fresh herbal ingredient evaluation.';
     } else if (currentPath === '/blog') {
       title = `Ayurvedic Wellness Blog & Educational Notes | ${BRAND_INFO.name}`;
       desc = 'Articles on Ritucharya, herbal ingredient spotlights, and balanced living reviewed by Ayurvedic advisors.';
@@ -114,11 +116,13 @@ const AppContent: React.FC = () => {
     } else if (currentPath === '/admin' || currentPath.startsWith('/admin')) {
       title = `Admin Operations Console — Kantiveda Ayurved`;
     } else if (currentPath === '/medical-disclaimer') {
-      title = `Official Medical Disclaimer | ${BRAND_INFO.name}`;
+      title = `Terms & Medical Disclaimer | ${BRAND_INFO.name}`;
+      desc = 'Read the official Terms and Medical Disclaimer for Kantiveda Ayurved regarding Ayurvedic wellness products and informational content.';
     } else if (currentPath === '/privacy-policy') {
       title = `Privacy Policy | ${BRAND_INFO.name}`;
     } else if (currentPath === '/terms-and-conditions') {
       title = `Terms & Conditions | ${BRAND_INFO.name}`;
+      desc = 'Read the Terms & Conditions for Kanti Veda (Kantiveda Ayurved) covering website usage, pricing, WhatsApp ordering, shipping, privacy, and legal jurisdiction.';
     } else if (currentPath === '/shipping-policy') {
       title = `Shipping & Delivery Policy | ${BRAND_INFO.name}`;
     } else if (currentPath === '/return-refund-policy') {
@@ -126,9 +130,107 @@ const AppContent: React.FC = () => {
     }
 
     document.title = title;
-    const metaDesc = document.querySelector('meta[name="description"]');
-    if (metaDesc) {
-      metaDesc.setAttribute('content', desc);
+    const canonicalBase = 'https://kanti-veda-3295.web.app';
+    const canonicalPath = currentPath === '/' ? '/' : currentPath.replace(/\/+$/, '');
+    const canonicalUrl = `${canonicalBase}${canonicalPath}`;
+
+    const setMetaAttr = (selector: string, attr: string, value: string) => {
+      const el = document.querySelector(selector);
+      if (el) el.setAttribute(attr, value);
+    };
+    setMetaAttr('meta[name="description"]', 'content', desc);
+    setMetaAttr('meta[property="og:title"]', 'content', title);
+    setMetaAttr('meta[property="og:description"]', 'content', desc);
+    setMetaAttr('meta[property="og:url"]', 'content', canonicalUrl);
+    setMetaAttr('meta[name="twitter:title"]', 'content', title);
+    setMetaAttr('meta[name="twitter:description"]', 'content', desc);
+
+    let canonicalEl = document.querySelector('link[rel="canonical"]') as HTMLLinkElement | null;
+    if (!canonicalEl) {
+      canonicalEl = document.createElement('link');
+      canonicalEl.rel = 'canonical';
+      document.head.appendChild(canonicalEl);
+    }
+    canonicalEl.href = canonicalUrl;
+
+    // Sync Schema.org Product JSON-LD structured data on product detail routes
+    const jsonLdId = 'kv-product-jsonld';
+    const existingScript = document.getElementById(jsonLdId);
+    if (currentPath.startsWith('/products/')) {
+      const slug = currentPath.replace('/products/', '').split('/')[0];
+      const prod = products.find((p) => p.slug === slug || p.id === slug);
+      if (prod) {
+        const productSchema = {
+          '@context': 'https://schema.org',
+          '@type': 'Product',
+          name: prod.name,
+          description: prod.shortDesc || prod.subtitle,
+          sku: prod.id,
+          category: prod.category,
+          brand: {
+            '@type': 'Brand',
+            name: BRAND_INFO.name,
+          },
+          ...(prod.imageUrl
+            ? {
+                image: prod.imageUrl.startsWith('http')
+                  ? prod.imageUrl
+                  : `${canonicalBase}${prod.imageUrl}`,
+              }
+            : {}),
+          offers: {
+            '@type': 'Offer',
+            priceCurrency: 'INR',
+            price: String(Math.round(prod.price)),
+            availability: prod.inStock
+              ? 'https://schema.org/InStock'
+              : 'https://schema.org/OutOfStock',
+            url: canonicalUrl,
+          },
+        };
+        const scriptEl =
+          (existingScript as HTMLScriptElement | null) || document.createElement('script');
+        scriptEl.id = jsonLdId;
+        scriptEl.type = 'application/ld+json';
+        scriptEl.textContent = JSON.stringify(productSchema);
+        if (!existingScript) {
+          document.head.appendChild(scriptEl);
+        }
+      } else if (existingScript) {
+        existingScript.remove();
+      }
+    } else if (existingScript) {
+      existingScript.remove();
+    }
+
+    // Sync Schema.org FAQPage JSON-LD on /faq and Homepage
+    const faqLdId = 'kv-faq-jsonld';
+    const existingFaqScript = document.getElementById(faqLdId);
+    if (currentPath === '/faq' || currentPath === '/') {
+      const faqSchema = {
+        '@context': 'https://schema.org',
+        '@type': 'FAQPage',
+        mainEntity: GENERAL_FAQS.flatMap((group) =>
+          group.items.map((item) => ({
+            '@type': 'Question',
+            name: item.question,
+            acceptedAnswer: {
+              '@type': 'Answer',
+              text: item.answer,
+            },
+          }))
+        ),
+      };
+      const faqScriptEl =
+        (existingFaqScript as HTMLScriptElement | null) || document.createElement('script');
+      faqScriptEl.id = faqLdId;
+      faqScriptEl.type = 'application/ld+json';
+      faqScriptEl.textContent = JSON.stringify(faqSchema);
+      if (!existingFaqScript) {
+        document.head.appendChild(faqScriptEl);
+      }
+    } else if (existingFaqScript) {
+      existingFaqScript.remove();
     }
   }, [currentPath, products, categories]);
 
@@ -307,8 +409,9 @@ const AppContent: React.FC = () => {
 
   return (
     <div className="min-h-screen flex flex-col bg-[#F7FEF0] dark:bg-[#121212] text-[#1F1F1F] dark:text-[#F5F5F5] selection:bg-[#87E64C] selection:text-[#1F1F1F] animate-fade-in">
+      <BrandedPreloader />
       <Header />
-      <main key={currentPath} className="flex-1 animate-page-enter">
+      <main key={currentPath} className="flex-1 overflow-x-clip animate-page-enter">
         <ErrorBoundary level="section" sectionName={`Page: ${currentPath}`}>
           {renderRoute()}
         </ErrorBoundary>
@@ -334,9 +437,11 @@ export default function App() {
               <CatalogProvider>
                 <CartProvider>
                   <WishlistProvider>
-                    <WebsiteTourProvider>
-                      <AppContent />
-                    </WebsiteTourProvider>
+                    <RecentlyViewedProvider>
+                      <WebsiteTourProvider>
+                        <AppContent />
+                      </WebsiteTourProvider>
+                    </RecentlyViewedProvider>
                   </WishlistProvider>
                 </CartProvider>
               </CatalogProvider>

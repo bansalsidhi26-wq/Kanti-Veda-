@@ -109,19 +109,19 @@ export const FaqSection: React.FC<FaqSectionProps> = ({
         {/* 1. SECTION HEADER                                                         */}
         {/* ========================================================================= */}
         <ScrollReveal variant="fade-up" className="text-center space-y-3">
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#F2F9EC] dark:bg-[#1E1E1E] border border-[#E2EBDC] dark:border-[#3A3A3A] text-[#293B27] dark:text-[#87E64C] text-xs font-semibold tracking-wider uppercase">
-            <HelpCircle className="w-3.5 h-3.5 text-[#293B27] dark:text-[#87E64C]" />
+          <p className="inline-flex items-center gap-2 text-[11px] font-bold uppercase tracking-[0.22em] text-[#293B27] dark:text-[#87E64C]">
+            <HelpCircle className="w-3.5 h-3.5 text-[#87E64C]" />
             <span>{isHindi ? 'ग्राहक ज्ञान केंद्र' : 'Customer Knowledge Base'}</span>
-          </div>
+          </p>
 
-          <h2 className="text-3xl sm:text-4xl font-serif font-bold text-[#1F1F1F] dark:text-[#FFFFFF] tracking-tight">
+          <h2 className="text-3xl sm:text-4xl font-serif font-bold text-[#293B27] dark:text-[#FFFFFF] tracking-tight">
             {t('faq.title', 'Frequently Asked Questions')}
           </h2>
 
           <p className="text-sm sm:text-base text-[#5C6E5A] dark:text-[#A0AFA0] max-w-2xl mx-auto leading-relaxed">
             {isHindi
               ? 'कांतिवेदा, हमारे शास्त्रीय उत्पादों और खरीदारी प्रक्रिया से संबंधित सामान्य प्रश्नों के उत्तर पाएँ।'
-              : 'Find answers to common questions about Kanti Veda, our products and your shopping experience.'}
+              : 'Find answers to common questions about Kanti Veda, our products, ordering, shipping, and customer support.'}
           </p>
         </ScrollReveal>
 
@@ -134,7 +134,7 @@ export const FaqSection: React.FC<FaqSectionProps> = ({
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              placeholder={isHindi ? 'प्रश्नों को खोजें (उदा. डिलीवरी, सेवन विधि, तेल)...' : 'Search questions by keyword (e.g., shipping, dosage, return, oil)...'}
+              placeholder={isHindi ? 'प्रश्नों को खोजें (उदा. डिलीवरी, भुगतान, रिटर्न)...' : 'Search questions (e.g., shipping, payment, return, WhatsApp)...'}
               className="w-full pl-11 pr-10 py-3 text-xs sm:text-sm bg-white dark:bg-[#242424] border border-[#E2EBDC] dark:border-[#3A3A3A] hover:border-[#87E64C] dark:hover:border-[#87E64C] rounded-2xl text-[#1F1F1F] dark:text-[#F5F5F5] placeholder-[#5C6E5A] dark:placeholder-[#A0AFA0] focus:outline-none focus:border-[#293B27] dark:focus:border-[#87E64C] focus:ring-2 focus:ring-[#87E64C]/30 transition-all shadow-xs"
               aria-label="Search frequently asked questions"
             />
@@ -158,20 +158,21 @@ export const FaqSection: React.FC<FaqSectionProps> = ({
               return (
                 <button
                   key={cat.name}
+                  type="button"
                   onClick={() => {
                     setSelectedCategory(cat.name);
                   }}
-                  className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all flex items-center gap-1.5 focus:outline-none focus:ring-2 focus:ring-[#87E64C] ${
+                  className={`px-3.5 py-1.5 rounded-xl text-xs font-semibold transition-all flex items-center gap-1.5 focus:outline-none focus:ring-2 focus:ring-[#87E64C] cursor-pointer ${
                     isActive
                       ? 'bg-[#293B27] dark:bg-[#87E64C] text-white dark:text-[#1F1F1F] shadow-xs'
-                      : 'bg-white dark:bg-[#242424] border border-[#E2EBDC] dark:border-[#3A3A3A] text-[#3A4D38] dark:text-[#D4E4CF] hover:bg-[#F2F9EC] dark:hover:bg-[#1E1E1E] hover:text-[#293B27] dark:hover:text-[#87E64C]'
+                      : 'bg-white dark:bg-[#242424] border border-[#E2EBDC] dark:border-[#3A3A3A] text-[#3A4D38] dark:text-[#D4E4CF] hover:bg-[#F7FEF0] dark:hover:bg-[#1E1E1E] hover:text-[#293B27] dark:hover:text-[#87E64C]'
                   }`}
                 >
                   <span>{cat.displayName}</span>
-                  <span className={`text-[10px] px-1.5 py-0.2 rounded-full ${
-                    isActive ? 'bg-[#87E64C] dark:bg-[#1F1F1F] text-[#1F1F1F] dark:text-[#87E64C]' : 'bg-[#F7FEF0] dark:bg-[#1E1E1E] text-[#5C6E5A] dark:text-[#A0AFA0]'
+                  <span className={`text-[10px] opacity-80 ${
+                    isActive ? 'text-[#87E64C] dark:text-[#1F1F1F]' : 'text-[#5C6E5A] dark:text-[#A0AFA0]'
                   }`}>
-                    {cat.count}
+                    ({cat.count})
                   </span>
                 </button>
               );
@@ -190,15 +191,17 @@ export const FaqSection: React.FC<FaqSectionProps> = ({
             </span>
             <div className="flex items-center gap-3">
               <button
+                type="button"
                 onClick={expandAll}
-                className="hover:text-[#293B27] dark:hover:text-[#87E64C] font-medium hover:underline focus:outline-none"
+                className="hover:text-[#293B27] dark:hover:text-[#87E64C] font-medium hover:underline focus:outline-none cursor-pointer"
               >
                 {isHindi ? 'सभी खोलें' : 'Expand all'}
               </button>
               <span aria-hidden="true">·</span>
               <button
+                type="button"
                 onClick={collapseAll}
-                className="hover:text-[#293B27] dark:hover:text-[#87E64C] font-medium hover:underline focus:outline-none"
+                className="hover:text-[#293B27] dark:hover:text-[#87E64C] font-medium hover:underline focus:outline-none cursor-pointer"
               >
                 {isHindi ? 'सभी समेटें' : 'Collapse all'}
               </button>
@@ -218,6 +221,7 @@ export const FaqSection: React.FC<FaqSectionProps> = ({
               {isHindi ? 'कृपया अन्य शब्दों से खोजें या अन्य श्रेणियाँ देखें।' : 'Try searching with different keywords or browse our categories.'}
             </p>
             <button
+              type="button"
               onClick={() => {
                 setSearchQuery('');
                 setSelectedCategory('All');
@@ -235,19 +239,20 @@ export const FaqSection: React.FC<FaqSectionProps> = ({
                 <ScrollReveal
                   key={faq.key}
                   variant="fade-up"
-                  delay={Math.min(idx, 5) * 70}
+                  delay={Math.min(idx, 5) * 60}
                 >
                   <div className="rounded-2xl border border-[#E2EBDC] dark:border-[#3A3A3A] bg-white dark:bg-[#242424] overflow-hidden shadow-2xs hover:border-[#87E64C]/70 hover:shadow-sm transition-all duration-250">
                     <button
+                      type="button"
                       onClick={() => toggleAccordion(faq.key)}
                       className="w-full p-4 sm:p-5 text-left flex items-start justify-between gap-4 focus:outline-none hover:bg-[#FAFDF7] dark:hover:bg-[#1E1E1E] transition-colors cursor-pointer"
                       aria-expanded={isOpen}
                     >
                       <div className="space-y-1">
-                        <span className="text-[10px] font-bold text-[#87E64C] bg-[#293B27] px-2 py-0.5 rounded-md uppercase tracking-wider inline-block">
+                        <span className="text-[11px] font-bold text-[#4E6E47] dark:text-[#87E64C] uppercase tracking-[0.14em] block">
                           {faq.category}
                         </span>
-                        <h3 className="text-sm sm:text-base font-serif font-bold text-[#1F1F1F] dark:text-[#F5F5F5] leading-snug pt-0.5">
+                        <h3 className="text-sm sm:text-base font-serif font-bold text-[#1F1F1F] dark:text-[#F5F5F5] leading-snug">
                           {faq.question}
                         </h3>
                       </div>

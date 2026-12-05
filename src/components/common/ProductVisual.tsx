@@ -1,4 +1,5 @@
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
+import { buildSafeImageSrc, normalizeProductImageUrl } from '../../utils/productImage';
 
 interface ProductVisualProps {
   type: 'tablet-bottle' | 'oil-bottle' | 'decoction-flask' | 'churna-jar' | 'capsule-bottle' | 'herbal-paste';
@@ -19,7 +20,14 @@ export const ProductVisual: React.FC<ProductVisualProps> = ({
   size = 'md',
   className = '',
 }) => {
+  const normalizedInitial = normalizeProductImageUrl(imageUrl);
+  const [resolvedUrl, setResolvedUrl] = useState(normalizedInitial);
   const [imageError, setImageError] = useState(false);
+
+  useEffect(() => {
+    setResolvedUrl(normalizeProductImageUrl(imageUrl));
+    setImageError(false);
+  }, [imageUrl]);
 
   const sizeClasses = {
     sm: 'w-24 h-24',
@@ -28,7 +36,16 @@ export const ProductVisual: React.FC<ProductVisualProps> = ({
     xl: 'w-full aspect-[4/3] max-h-96',
   }[size];
 
-  const showRealImage = imageUrl && !imageError;
+  const safeSrc = buildSafeImageSrc(resolvedUrl);
+  const showRealImage = Boolean(safeSrc) && !imageError;
+
+  const handleImageError = () => {
+    if (resolvedUrl && /\.png$/i.test(resolvedUrl) && resolvedUrl.startsWith('/Images/')) {
+      setResolvedUrl(resolvedUrl.replace(/\.png$/i, '.webp'));
+      return;
+    }
+    setImageError(true);
+  };
 
   return (
     <div
@@ -57,12 +74,14 @@ export const ProductVisual: React.FC<ProductVisualProps> = ({
       </div>
 
       {/* Render Real Image or Fallback SVG Illustration */}
-      {showRealImage ? (
+      {showRealImage && safeSrc ? (
         <div className="relative z-10 flex items-center justify-center w-full h-full max-h-[90%] transition-transform duration-300 group-hover:scale-105">
           <img
-            src={encodeURI(imageUrl)}
+            src={safeSrc}
             alt={productName}
-            onError={() => setImageError(true)}
+            loading="lazy"
+            decoding="async"
+            onError={handleImageError}
             className="max-h-full max-w-full object-contain drop-shadow-md rounded-lg"
           />
         </div>

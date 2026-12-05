@@ -22,6 +22,13 @@ import {
 
 type SlideBrightness = 'bright' | 'balanced' | 'dark';
 
+type HeroSlideCssVars = React.CSSProperties & {
+  '--hero-pos-mobile': string;
+  '--hero-pos-tablet': string;
+  '--hero-pos-laptop': string;
+  '--hero-pos-desktop': string;
+};
+
 const ANIMATION_CLASS_MAP: Record<HeroSlideAnimationStyle, string> = {
   fade: 'hero-anim-fade',
   'zoom-in': 'hero-anim-zoom-in',
@@ -61,8 +68,8 @@ function sampleSlideBrightness(img: HTMLImageElement): SlideBrightness {
       totalLum += 0.2126 * data[i] + 0.7152 * data[i + 1] + 0.0722 * data[i + 2];
     }
     const avgLum = pixelCount > 0 ? totalLum / pixelCount : 150;
-    if (avgLum >= 195) return 'bright';
-    if (avgLum <= 105) return 'dark';
+    if (avgLum >= 188) return 'bright';
+    if (avgLum <= 108) return 'dark';
     return 'balanced';
   } catch {
     return 'balanced';
@@ -86,6 +93,11 @@ export const AyurvedicHeroSplit: React.FC = () => {
 
   const [failedSlides, setFailedSlides] = useState<Record<number, boolean>>({});
   const [slideBrightness, setSlideBrightness] = useState<Record<number, SlideBrightness>>({});
+
+  // Progressive slide mounting: start with Slide 1 & Slide 2 only so initial load stays light,
+  // then mount adjacent/visited slides seamlessly ahead of transitions.
+  const [mountedIndices, setMountedIndices] = useState<number[]>([0, 1]);
+  const preloadedSrcsRef = useRef<Set<string>>(new Set([HERO_SLIDES[0]?.src].filter(Boolean)));
 
   // Touch swipe tracking refs (kept out of state to prevent re-renders during drag)
   const touchStartXRef = useRef<number | null>(null);
@@ -148,12 +160,21 @@ export const AyurvedicHeroSplit: React.FC = () => {
     };
   }, [activeIndex, timerResetTick, totalSlides]);
 
-  // Preload the next background slide ahead of time to prevent loading delays
+  // Mount active & adjacent slides progressively and preload the upcoming slide once per unique URL
   useEffect(() => {
     const nextIdx = (activeIndex + 1) % totalSlides;
+    const prevIdx = (activeIndex - 1 + totalSlides) % totalSlides;
+
+    setMountedIndices((prev) => {
+      const toAdd = [activeIndex, nextIdx, prevIdx].filter((i) => !prev.includes(i));
+      return toAdd.length > 0 ? [...prev, ...toAdd] : prev;
+    });
+
     const nextSlide = HERO_SLIDES[nextIdx];
     if (!nextSlide || failedSlides[nextSlide.id]) return;
+    if (preloadedSrcsRef.current.has(nextSlide.src)) return;
 
+    preloadedSrcsRef.current.add(nextSlide.src);
     const preloader = new Image();
     preloader.decoding = 'async';
     preloader.src = nextSlide.src;
@@ -238,19 +259,26 @@ export const AyurvedicHeroSplit: React.FC = () => {
 
   const activeSlide = HERO_SLIDES[activeIndex];
   const activeSlideHasError = Boolean(failedSlides[activeSlide.id]);
+  const initialToneBrightness: SlideBrightness =
+    activeSlide.tone === 'bright'
+      ? 'bright'
+      : activeSlide.tone === 'rich'
+        ? 'dark'
+        : 'balanced';
   const currentBrightness: SlideBrightness = activeSlideHasError
     ? 'bright'
-    : slideBrightness[activeSlide.id] || 'balanced';
+    : slideBrightness[activeSlide.id] || initialToneBrightness;
 
-  // Adaptive botanical-white directional gradient:
-  // Keeps the background image clearly visible across the hero while ensuring
-  // #24452D deep botanical text remains high-contrast and effortless to read.
+  // Responsive adaptive botanical-white directional overlay:
+  // - Mobile: gentle full-width veil so text & buttons stay crisp over centered bottles
+  // - Tablet/Laptop/Desktop: protective readability gradient behind the left typography column
+  //   that fades cleanly to transparent over the right focal photography so products stay vibrant
   const adaptiveOverlayClasses =
     currentBrightness === 'bright'
-      ? 'bg-gradient-to-r from-[#F7FEF0]/72 via-[#F7FEF0]/42 to-[#F7FEF0]/10 dark:from-[#121713]/82 dark:via-[#121713]/56 dark:to-[#121713]/20'
+      ? 'bg-gradient-to-b from-[#F7FEF0]/72 via-[#F7FEF0]/54 to-[#F7FEF0]/68 md:bg-gradient-to-r md:from-[#F7FEF0]/82 md:via-[#F7FEF0]/50 md:via-45% md:to-transparent dark:from-[#121713]/78 dark:via-[#121713]/56 dark:to-[#121713]/68 md:dark:from-[#121713]/84 md:dark:via-[#121713]/54 md:dark:to-transparent'
       : currentBrightness === 'dark'
-        ? 'bg-gradient-to-r from-[#F7FEF0]/90 via-[#F7FEF0]/68 to-[#F7FEF0]/28 dark:from-[#121713]/88 dark:via-[#121713]/65 dark:to-[#121713]/28'
-        : 'bg-gradient-to-r from-[#F7FEF0]/82 via-[#F7FEF0]/54 to-[#F7FEF0]/16 dark:from-[#121713]/84 dark:via-[#121713]/60 dark:to-[#121713]/24';
+        ? 'bg-gradient-to-b from-[#F7FEF0]/84 via-[#F7FEF0]/68 to-[#F7FEF0]/78 md:bg-gradient-to-r md:from-[#F7FEF0]/92 md:via-[#F7FEF0]/72 md:via-42% lg:via-[#F7FEF0]/66 lg:via-40% md:to-transparent md:to-72% dark:from-[#121713]/82 dark:via-[#121713]/64 dark:to-[#121713]/76 md:dark:from-[#121713]/88 md:dark:via-[#121713]/62 md:dark:via-42% md:dark:to-transparent md:dark:to-72%'
+        : 'bg-gradient-to-b from-[#F7FEF0]/78 via-[#F7FEF0]/60 to-[#F7FEF0]/72 md:bg-gradient-to-r md:from-[#F7FEF0]/86 md:via-[#F7FEF0]/58 md:via-44% md:to-transparent md:to-70% dark:from-[#121713]/80 dark:via-[#121713]/58 dark:to-[#121713]/70 md:dark:from-[#121713]/86 md:dark:via-[#121713]/56 md:dark:to-transparent md:dark:to-70%';
 
   const trustHighlights = [
     {
@@ -308,7 +336,7 @@ export const AyurvedicHeroSplit: React.FC = () => {
         onTouchStart={handleTouchStart}
         onTouchMove={handleTouchMove}
         onTouchEnd={handleTouchEnd}
-        className="relative w-full min-h-[580px] sm:min-h-[630px] lg:min-h-[690px] flex flex-col justify-between overflow-hidden touch-pan-y focus-visible:outline-2 focus-visible:outline-[#87E64C] focus-visible:outline-offset-[-2px]"
+        className="relative w-full min-h-[580px] sm:min-h-[630px] lg:min-h-[690px] xl:min-h-[720px] flex flex-col justify-between overflow-hidden touch-pan-y focus-visible:outline-2 focus-visible:outline-[#87E64C] focus-visible:outline-offset-[-2px]"
       >
         {/* Screen-reader live region announcing active background slide */}
         <span className="sr-only" aria-live="polite" aria-atomic="true">
@@ -323,42 +351,73 @@ export const AyurvedicHeroSplit: React.FC = () => {
             const isActive = idx === activeIndex;
             const isPrevious = idx === previousIndex && previousIndex !== activeIndex;
             const isNext = idx === (activeIndex + 1) % totalSlides;
+            const isMounted = mountedIndices.includes(idx) || isActive || isPrevious || isNext;
             const isPriority = isActive || isPrevious || isNext || idx === 0;
             const hasError = Boolean(failedSlides[slide.id]);
             const animClass = ANIMATION_CLASS_MAP[slide.animationStyle];
+
+            const focalVars: HeroSlideCssVars = {
+              '--hero-pos-mobile': slide.positions.mobile,
+              '--hero-pos-tablet': slide.positions.tablet,
+              '--hero-pos-laptop': slide.positions.laptop,
+              '--hero-pos-desktop': slide.positions.desktop,
+            };
 
             return (
               <div
                 key={isActive ? `${slide.id}-active-${transitionCount}` : `${slide.id}-layer`}
                 aria-hidden={!isActive}
-                className={`absolute inset-0 w-full h-full ${
+                className={`absolute inset-0 w-full h-full overflow-hidden ${
                   isActive
-                    ? 'z-[2] opacity-100'
+                    ? `z-[2] opacity-100 ${animClass}`
                     : isPrevious
                       ? 'z-[1] opacity-100'
                       : 'z-0 opacity-0'
                 }`}
               >
                 {!hasError ? (
-                  <img
-                    src={slide.src}
-                    alt={isHindi ? slide.altHi : slide.alt}
-                    referrerPolicy="no-referrer"
-                    loading={isPriority ? 'eager' : 'lazy'}
-                    decoding="async"
-                    draggable={false}
-                    onLoad={(e) => handleImageLoad(slide.id, e)}
-                    onError={() => handleImageError(slide.id)}
-                    style={{ objectPosition: slide.objectPosition || 'center center' }}
-                    className={`w-full h-full object-cover ${isActive ? animClass : ''}`}
-                  />
+                  isMounted ? (
+                    <>
+                      {/* Seamless edge-to-edge ambient layer on laptop/desktop (hidden on mobile/tablet) */}
+                      <img
+                        src={slide.src}
+                        alt=""
+                        aria-hidden="true"
+                        width={slide.width}
+                        height={slide.height}
+                        referrerPolicy="no-referrer"
+                        loading={isPriority ? 'eager' : 'lazy'}
+                        decoding="async"
+                        draggable={false}
+                        style={{
+                          objectPosition: slide.ambientPosition || slide.positions.desktop,
+                        }}
+                        className="hero-slide-ambient"
+                      />
+
+                      {/* Crisp primary focal subject layer with per-slide responsive positioning */}
+                      <div className="hero-slide-stage">
+                        <img
+                          src={slide.src}
+                          alt={isHindi ? slide.altHi : slide.alt}
+                          width={slide.width}
+                          height={slide.height}
+                          referrerPolicy="no-referrer"
+                          loading={isPriority ? 'eager' : 'lazy'}
+                          fetchPriority={idx === 0 ? 'high' : isNext ? 'auto' : 'low'}
+                          decoding={idx === 0 ? 'sync' : 'async'}
+                          draggable={false}
+                          onLoad={(e) => handleImageLoad(slide.id, e)}
+                          onError={() => handleImageError(slide.id)}
+                          style={focalVars}
+                          className="hero-slide-subject-img"
+                        />
+                      </div>
+                    </>
+                  ) : null
                 ) : (
-                  /* Graceful full-bleed light botanical backdrop while slide image file awaits upload */
-                  <div
-                    className={`w-full h-full relative bg-gradient-to-br from-[#F7FEF0] via-[#FFFFFF] to-[#E2FAD3] dark:from-[#141C16] dark:via-[#172119] dark:to-[#111712] ${
-                      isActive ? animClass : ''
-                    }`}
-                  >
+                  /* Graceful full-bleed light botanical backdrop if a slide image fails to load */
+                  <div className="w-full h-full relative bg-gradient-to-br from-[#F7FEF0] via-[#FFFFFF] to-[#E2FAD3] dark:from-[#141C16] dark:via-[#172119] dark:to-[#111712]">
                     <div
                       className="absolute -top-24 right-[8%] w-[520px] h-[520px] rounded-full bg-[#E2FAD3]/80 dark:bg-[#87E64C]/8 blur-3xl"
                       aria-hidden="true"
@@ -407,7 +466,7 @@ export const AyurvedicHeroSplit: React.FC = () => {
           aria-hidden="true"
         />
         <div
-          className="absolute inset-0 z-10 pointer-events-none bg-gradient-to-t from-[#F7FEF0]/65 via-transparent to-[#F7FEF0]/20 dark:from-[#121713]/75 dark:via-transparent dark:to-[#121713]/25"
+          className="absolute inset-0 z-10 pointer-events-none bg-gradient-to-t from-[#F7FEF0]/62 via-transparent via-30% to-[#F7FEF0]/14 dark:from-[#121713]/72 dark:via-transparent dark:via-30% dark:to-[#121713]/20"
           aria-hidden="true"
         />
 
@@ -419,7 +478,7 @@ export const AyurvedicHeroSplit: React.FC = () => {
           <div className="container mx-auto px-4 sm:px-6 md:px-16 lg:px-20 pt-14 sm:pt-16 lg:pt-20 pb-8 sm:pb-10">
             <div
               id="hero-brand-section"
-              className="max-w-2xl flex flex-col justify-center text-left space-y-5 scroll-mt-28"
+              className="max-w-xl lg:max-w-[540px] xl:max-w-[560px] flex flex-col justify-center text-left space-y-5 scroll-mt-28"
             >
               {/* Unboxed Editorial Kicker */}
               <div
