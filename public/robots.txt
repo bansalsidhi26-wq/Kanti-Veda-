@@ -6,4 +6,4 @@ Disallow: /order-confirmation/
 Disallow: /account
 Disallow: /admin
 
-Sitemap: https://kanti-veda-3295.web.app/sitemap.xml
+Sitemap: https://kantiveda.com/sitemap.xml

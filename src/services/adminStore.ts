@@ -19,8 +19,8 @@ import {
   prepareProductImageForUpload,
 } from '../utils/productImage';
 
-const PRODUCTS_STORAGE_KEY = 'kanti_veda_admin_products_v9';
-const CATEGORIES_STORAGE_KEY = 'kanti_veda_admin_categories_v7';
+const PRODUCTS_STORAGE_KEY = 'kanti_veda_admin_products_v10';
+const CATEGORIES_STORAGE_KEY = 'kanti_veda_admin_categories_v8';
 const BLOG_STORAGE_KEY = 'kanti_veda_admin_blog_v1';
 const INQUIRIES_STORAGE_KEY = 'kanti_veda_inquiries_v2';
 const ADMIN_TOKEN_KEY = 'kanti_veda_admin_token_v2';
@@ -85,23 +85,92 @@ export function clearAdminSession(): void {
   } catch {}
 }
 
+const LEGACY_CATEGORY_SLUGS = new Set([
+  'bati',
+  'tablets',
+  'pure-herbs',
+  'granules',
+  'syrup',
+  'syrups',
+  'rasayan',
+  'loh',
+  'bhasma',
+  'guggulu',
+  'mandur',
+  'ayurvedic-tablets',
+  'ayurvedic-granules',
+  'ayurvedic-powders',
+  'ayurvedic-syrups',
+  'ayurvedic-rasayan',
+  'herbal-products',
+]);
+
+const CANONICAL_PRODUCT_BY_ID = new Map(PRODUCTS.map((p) => [p.id, p]));
+const CANONICAL_PRODUCT_BY_SLUG = new Map(PRODUCTS.map((p) => [p.slug, p]));
+
 function normalizeRenamedProducts(list: Product[]): Product[] {
   return list.map((p) => {
-    if (p.id !== 'kv-s2-019' || p.name !== 'Detox Veda Tablet') return p;
-    const replaceOldName = (text: string) => text.replace(/Detox Veda Tablet/g, 'Detoxi Veda');
-    return {
-      ...p,
-      name: 'Detoxi Veda',
-      shortDesc: p.shortDesc ? replaceOldName(p.shortDesc) : p.shortDesc,
-      fullDesc: p.fullDesc ? replaceOldName(p.fullDesc) : p.fullDesc,
-      faqs: Array.isArray(p.faqs)
-        ? p.faqs.map((faq) => ({
-            question: replaceOldName(faq.question),
-            answer: replaceOldName(faq.answer),
-          }))
-        : p.faqs,
-    };
+    let next = p;
+    if (next.id === 'kv-s2-019' && next.name === 'Detox Veda Tablet') {
+      const replaceOldName = (text: string) => text.replace(/Detox Veda Tablet/g, 'Detoxi Veda');
+      next = {
+        ...next,
+        name: 'Detoxi Veda',
+        shortDesc: next.shortDesc ? replaceOldName(next.shortDesc) : next.shortDesc,
+        fullDesc: next.fullDesc ? replaceOldName(next.fullDesc) : next.fullDesc,
+        faqs: Array.isArray(next.faqs)
+          ? next.faqs.map((faq) => ({
+              question: replaceOldName(faq.question),
+              answer: replaceOldName(faq.answer),
+            }))
+          : next.faqs,
+      };
+    }
+
+    // Automatically upgrade legacy category assignments (e.g. from older Firestore snapshots)
+    // to the official 13 Kanti Veda categories while keeping custom admin categories intact.
+    const canonical =
+      CANONICAL_PRODUCT_BY_ID.get(next.id) || CANONICAL_PRODUCT_BY_SLUG.get(next.slug);
+    if (
+      canonical &&
+      (LEGACY_CATEGORY_SLUGS.has(String(next.categorySlug || '').toLowerCase()) ||
+        (next.categorySlug === 'parpati' && canonical.categorySlug !== 'parpati'))
+    ) {
+      next = {
+        ...next,
+        category: canonical.category,
+        categorySlug: canonical.categorySlug,
+      };
+    }
+
+    return next;
   });
+}
+
+function normalizeCategoriesList(list: Category[]): Category[] {
+  const canonicalIds = new Set(CATEGORIES.map((c) => c.id));
+  const canonicalSlugs = new Set(CATEGORIES.map((c) => c.slug));
+  const hasLegacy = list.some((c) => LEGACY_CATEGORY_SLUGS.has(String(c.slug || '').toLowerCase()));
+  const missingOfficial = CATEGORIES.some((c) => !list.some((item) => item.slug === c.slug));
+
+  if (!hasLegacy && !missingOfficial) {
+    // Ensure canonical categories carry their official imageUrl if omitted in remote store
+    const bySlug = new Map(CATEGORIES.map((c) => [c.slug, c]));
+    return list.map((c) => {
+      const canonical = bySlug.get(c.slug);
+      return canonical && !c.imageUrl && canonical.imageUrl
+        ? { ...c, imageUrl: canonical.imageUrl }
+        : c;
+    });
+  }
+
+  const customCategories = list.filter(
+    (c) =>
+      !LEGACY_CATEGORY_SLUGS.has(String(c.slug || '').toLowerCase()) &&
+      !canonicalIds.has(c.id) &&
+      !canonicalSlugs.has(c.slug)
+  );
+  return [...CATEGORIES, ...customCategories];
 }
 
 // ----------------------------------------------------------------
@@ -109,7 +178,7 @@ function normalizeRenamedProducts(list: Product[]): Product[] {
 // ----------------------------------------------------------------
 export function getStoredProducts(): Product[] {
   try {
-    // Clean legacy cache versions so organized categories & linked images load immediately
+    // Clean legacy cache versions so the 13 official categories & linked images load immediately
     localStorage.removeItem('kanti_veda_admin_products_v4');
     localStorage.removeItem('kanti_veda_admin_categories_v4');
     localStorage.removeItem('kanti_veda_admin_products_v5');
@@ -117,7 +186,9 @@ export function getStoredProducts(): Product[] {
     localStorage.removeItem('kanti_veda_admin_products_v6');
     localStorage.removeItem('kanti_veda_admin_categories_v6');
     localStorage.removeItem('kanti_veda_admin_products_v7');
+    localStorage.removeItem('kanti_veda_admin_categories_v7');
     localStorage.removeItem('kanti_veda_admin_products_v8');
+    localStorage.removeItem('kanti_veda_admin_products_v9');
     const raw = localStorage.getItem(PRODUCTS_STORAGE_KEY);
     if (raw) {
       const parsed = JSON.parse(raw);
@@ -297,8 +368,8 @@ export async function apiSaveProduct(productData: Partial<Product>, isNew = fals
         .replace(/(^-|-$)+/g, '') ||
       `product-${Date.now()}`,
     name: (payload.name || 'Untitled Formulation').trim(),
-    category: payload.category || 'Tablets',
-    categorySlug: payload.categorySlug || 'tablets',
+    category: payload.category || 'Patent',
+    categorySlug: payload.categorySlug || 'patent',
     subtitle: payload.subtitle || '',
     price: normalizedPrice,
     mrp: normalizedMrp,
@@ -371,7 +442,9 @@ export function getStoredCategories(): Category[] {
     const raw = localStorage.getItem(CATEGORIES_STORAGE_KEY);
     if (raw) {
       const parsed = JSON.parse(raw);
-      if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+      if (Array.isArray(parsed) && parsed.length > 0) {
+        return normalizeCategoriesList(parsed);
+      }
     }
   } catch {}
   return CATEGORIES;
@@ -392,8 +465,9 @@ export async function fetchCategoriesFromApi(): Promise<Category[]> {
       if (contentType.includes('application/json')) {
         const data = await res.json();
         if (Array.isArray(data) && data.length > 0) {
-          saveStoredCategories(data);
-          return data;
+          const normalized = normalizeCategoriesList(data);
+          saveStoredCategories(normalized);
+          return normalized;
         }
       }
     }
@@ -404,8 +478,9 @@ export async function fetchCategoriesFromApi(): Promise<Category[]> {
   try {
     const firestoreCats = await fetchCategoriesFromFirestore();
     if (Array.isArray(firestoreCats) && firestoreCats.length > 0) {
-      saveStoredCategories(firestoreCats);
-      return firestoreCats;
+      const normalized = normalizeCategoriesList(firestoreCats);
+      saveStoredCategories(normalized);
+      return normalized;
     }
   } catch {}
 

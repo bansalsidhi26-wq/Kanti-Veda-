@@ -4,10 +4,15 @@ import path from 'path';
 import { fileURLToPath } from 'url';
 import crypto from 'crypto';
 import fs from 'fs';
-import { GoogleGenAI } from '@google/genai';
 import { createClient } from '@supabase/supabase-js';
 import { PRODUCTS, CATEGORIES, BRAND_INFO } from './src/data/catalog.ts';
 import { calculateFinalPrice, getEffectiveDiscountPercentage } from './src/utils/pricing.ts';
+import {
+  generateKantiVedaChatReply,
+  streamKantiVedaChatReply,
+  classifyGeminiError,
+  getGeminiClient,
+} from './server/aiAssistant.ts';
 
 dotenv.config();
 
@@ -608,8 +613,8 @@ function loadDatabase(): StoreDatabase {
       if (!data.passwordResetRequests) data.passwordResetRequests = [];
       if (!data.activeSessions) data.activeSessions = [];
 
-      // One-time idempotent sync for Kanti Veda unified categories & newly uploaded product images
-      const TARGET_CATALOG_SYNC_VERSION = 'categories-v5';
+      // One-time idempotent sync for Kanti Veda 13 official Ayurvedic categories & product assignments
+      const TARGET_CATALOG_SYNC_VERSION = 'categories-v6';
       if (data.catalogSyncVersion !== TARGET_CATALOG_SYNC_VERSION) {
         const normalizeName = (val: unknown) =>
           String(val || '')
@@ -618,6 +623,17 @@ function loadDatabase(): StoreDatabase {
 
         const legacyCategorySlugs = new Set([
           'bati',
+          'tablets',
+          'pure-herbs',
+          'granules',
+          'syrup',
+          'syrups',
+          'rasayan',
+          'loh',
+          'bhasma',
+          'guggulu',
+          'mandur',
+          'parpati',
           'ayurvedic-tablets',
           'ayurvedic-granules',
           'ayurvedic-powders',
@@ -792,101 +808,165 @@ const requireAdminAuth = (req: express.Request, res: express.Response, next: exp
   next();
 };
 
-// Initialized Gemini client if API key is present
-const geminiApiKey = process.env.GEMINI_API_KEY;
-let aiClient: GoogleGenAI | null = null;
+// ----------------------------------------------------
+// 1. KANTI VEDA AI ASSISTANT BACKEND (GEMINI STREAMING + JSON)
+// ----------------------------------------------------
+const aiChatRateBuckets = new Map<string, { count: number; resetAt: number }>();
+const AI_RATE_WINDOW_MS = 60 * 1000;
+const AI_RATE_MAX_REQUESTS = 40;
 
-if (geminiApiKey && geminiApiKey !== 'MY_GEMINI_API_KEY') {
-  try {
-    aiClient = new GoogleGenAI({
-      apiKey: geminiApiKey,
-      httpOptions: {
-        headers: {
-          'User-Agent': 'aistudio-build',
-        },
-      },
-    });
-  } catch (err) {
-    console.error('Failed to initialize GoogleGenAI client:', err);
+function checkAiChatRateLimit(ipKey: string): boolean {
+  const now = Date.now();
+  const bucket = aiChatRateBuckets.get(ipKey);
+  if (!bucket || bucket.resetAt <= now) {
+    aiChatRateBuckets.set(ipKey, { count: 1, resetAt: now + AI_RATE_WINDOW_MS });
+    return true;
   }
+  if (bucket.count >= AI_RATE_MAX_REQUESTS) {
+    return false;
+  }
+  bucket.count += 1;
+  return true;
 }
 
-// ----------------------------------------------------
-// 1. KANTI VEDA AI ASSISTANT BACKEND PROXY
-// ----------------------------------------------------
-const AYURVEDA_SYSTEM_INSTRUCTION = `
-You are "Kanti Veda AI", the official herbal wellness assistant for Kanti Veda (Kantiveda Ayurved).
-Official Tagline: "Ayurved Ka Anmol Khazana".
-Vision: "Taking Ayurveda to Every Home".
+function validateAiChatBody(body: any): { error?: string; message?: string; conversationHistory?: any[] } {
+  const message = typeof body?.message === 'string' ? body.message.trim() : '';
+  if (!message) {
+    return { error: 'Please enter a message before sending.' };
+  }
+  if (message.length > 4000) {
+    return { error: 'Message is too long. Please keep questions under 4,000 characters.' };
+  }
+  const conversationHistory = Array.isArray(body?.conversationHistory)
+    ? body.conversationHistory.slice(-30)
+    : [];
+  return { message, conversationHistory };
+}
 
-Brand Attributes:
-- Formulations developed under the guidance of experienced Ayurveda Acharyas and qualified B.A.M.S. doctors.
-- 100% botanical and classical herbal extracts; no hidden pharmaceutical adulterants, steroids, or synthetic colors.
-- Classical preparation methods: Taila Paka Vidhi, Kwath boiling, Bhavana wet trituration.
+function getLiveStoreSnapshot() {
+  const db = loadDatabase();
+  return {
+    products: Array.isArray(db.products) && db.products.length > 0 ? db.products : PRODUCTS,
+    categories: Array.isArray(db.categories) && db.categories.length > 0 ? db.categories : CATEGORIES,
+  };
+}
 
-Official Contact Details:
-- Customer Care & WhatsApp: +91 9896565400 (Phone link: tel:+919896565400, WhatsApp link: https://wa.me/919896565400)
-- Instagram: @kanti_veda_official (https://www.instagram.com/kanti_veda_official/)
-- Email: kantiveda02@gmail.com (mailto:kantiveda02@gmail.com)
+app.post('/api/ai/chat/stream', async (req, res) => {
+  const clientIp = req.ip || req.socket.remoteAddress || 'unknown';
+  if (!checkAiChatRateLimit(clientIp)) {
+    return res.status(429).json({
+      error: 'Too many requests. Please wait a moment before sending another message.',
+      code: 'RATE_LIMITED',
+    });
+  }
 
-Shipping & Delivery Policies:
-- Free Standard Delivery on all orders above ₹999.
-- Flat ₹70 delivery charge for orders below ₹999.
-- Delivery timeline: 3 to 7 business days across serviceable pincodes in India.
-- Payment methods: Cash on Delivery (COD), UPI (Google Pay, PhonePe, Paytm), and major cards.
+  const parsed = validateAiChatBody(req.body);
+  if (parsed.error || !parsed.message) {
+    return res.status(400).json({ error: parsed.error || 'Invalid request', code: 'BAD_REQUEST' });
+  }
 
-MANDATORY HEALTHCARE SAFETY GUIDELINES (CRITICAL):
-- Never diagnose any disease or medical condition.
-- Never prescribe medicines, dosages, or tell anyone to stop or reduce prescription allopathic medications.
-- If a user asks about treating diabetes or high blood pressure, explain that Kanti Veda formulations are supportive wellness supplements and explicitly advise them to consult their qualified healthcare physician or B.A.M.S. doctor.
-- Remind users that pregnant or nursing women should seek medical supervision prior to starting herbal remedies.
-- Use a warm, polite, respectful tone (Namaste). Always keep answers concise, grounded in verified website data, and suggest relevant product links where helpful (e.g., /products/chandraprabha-bati-no-1).
-`;
+  if (!getGeminiClient()) {
+    return res.status(503).json({
+      error: 'Kanti Veda AI is not configured yet. Please check GEMINI_API_KEY in Settings > Secrets.',
+      code: 'API_KEY_MISSING',
+    });
+  }
+
+  res.setHeader('Content-Type', 'text/event-stream; charset=utf-8');
+  res.setHeader('Cache-Control', 'no-cache, no-transform');
+  res.setHeader('Connection', 'keep-alive');
+  res.setHeader('X-Accel-Buffering', 'no');
+  res.flushHeaders?.();
+
+  const abortController = new AbortController();
+  let clientClosed = false;
+  res.on('close', () => {
+    if (!res.writableEnded) {
+      clientClosed = true;
+      abortController.abort();
+    }
+  });
+
+  const sendEvent = (event: string, payload: unknown) => {
+    if (clientClosed || res.writableEnded) return;
+    res.write(`event: ${event}\ndata: ${JSON.stringify(payload)}\n\n`);
+  };
+
+  try {
+    const store = getLiveStoreSnapshot();
+    await streamKantiVedaChatReply(
+      {
+        message: parsed.message,
+        conversationHistory: parsed.conversationHistory,
+      },
+      store,
+      {
+        onChunk: (delta) => {
+          sendEvent('chunk', { delta });
+        },
+        onComplete: (cleanText, products) => {
+          if (products.length > 0) {
+            sendEvent('products', { products });
+          }
+          sendEvent('done', { reply: cleanText, products });
+        },
+      },
+      abortController.signal
+    );
+  } catch (error: any) {
+    if (!clientClosed) {
+      console.error('Error streaming Kanti Veda AI response:', error);
+      const classified = classifyGeminiError(error);
+      sendEvent('error', {
+        error: classified.message,
+        code: classified.code,
+        status: classified.status,
+      });
+    }
+  } finally {
+    if (!res.writableEnded) {
+      res.end();
+    }
+  }
+});
 
 app.post('/api/ai/chat', async (req, res) => {
-  try {
-    const { message, conversationHistory = [] } = req.body;
-
-    if (!message || typeof message !== 'string') {
-      return res.status(400).json({ error: 'Message is required' });
-    }
-
-    if (!aiClient) {
-      return res.status(503).json({
-        error: 'AI service currently unavailable',
-        fallback: true,
-        reply: 'Namaste! Our AI connection is currently in offline mode. You can explore our verified catalog in the Shop, or reach out directly to our Customer Care team via WhatsApp (+91 9896565400) or email at kantiveda02@gmail.com.',
-      });
-    }
-
-    const contents: any[] = [];
-    if (Array.isArray(conversationHistory)) {
-      conversationHistory.slice(-4).forEach((item: any) => {
-        if (item.sender === 'user') {
-          contents.push({ role: 'user', parts: [{ text: item.text }] });
-        } else if (item.sender === 'ai') {
-          contents.push({ role: 'model', parts: [{ text: item.text }] });
-        }
-      });
-    }
-    contents.push({ role: 'user', parts: [{ text: message }] });
-
-    const response = await aiClient.models.generateContent({
-      model: 'gemini-2.5-flash',
-      contents: contents,
-      config: {
-        systemInstruction: AYURVEDA_SYSTEM_INSTRUCTION,
-      },
+  const clientIp = req.ip || req.socket.remoteAddress || 'unknown';
+  if (!checkAiChatRateLimit(clientIp)) {
+    return res.status(429).json({
+      error: 'Too many requests. Please wait a moment before sending another message.',
+      code: 'RATE_LIMITED',
     });
+  }
 
-    const replyText = response.text || 'Namaste! I am here to help you explore Kanti Veda Ayurvedic products. What would you like to know?';
-    return res.json({ reply: replyText });
+  const parsed = validateAiChatBody(req.body);
+  if (parsed.error || !parsed.message) {
+    return res.status(400).json({ error: parsed.error || 'Invalid request', code: 'BAD_REQUEST' });
+  }
+
+  if (!getGeminiClient()) {
+    return res.status(503).json({
+      error: 'Kanti Veda AI is not configured yet. Please check GEMINI_API_KEY in Settings > Secrets.',
+      code: 'API_KEY_MISSING',
+    });
+  }
+
+  try {
+    const store = getLiveStoreSnapshot();
+    const result = await generateKantiVedaChatReply(
+      {
+        message: parsed.message,
+        conversationHistory: parsed.conversationHistory,
+      },
+      store
+    );
+    return res.json(result);
   } catch (error: any) {
-    console.error('Error generating AI response:', error);
-    return res.status(500).json({
-      error: 'Failed to generate response',
-      fallback: true,
-      reply: 'Namaste! I apologize, but I encountered a momentary connection delay. Please feel free to browse our verified products in the Shop or message our Customer Care on WhatsApp at +91 9896565400.',
+    console.error('Error generating Kanti Veda AI response:', error);
+    const classified = classifyGeminiError(error);
+    return res.status(classified.status).json({
+      error: classified.message,
+      code: classified.code,
     });
   }
 });

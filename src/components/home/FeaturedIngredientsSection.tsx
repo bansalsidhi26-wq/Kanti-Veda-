@@ -189,10 +189,10 @@ export const FeaturedIngredientsSection: React.FC = () => {
           </div>
           <button
             type="button"
-            onClick={() => navigate('/categories/pure-herbs')}
+            onClick={() => navigate('/shop?category=single-herbs-powder')}
             className="inline-flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#293B27] dark:text-[#87E64C] hover:underline self-start md:self-auto cursor-pointer"
           >
-            <span>{isHindi ? 'सभी शुद्ध जड़ी-बूटियाँ देखें' : 'Browse Pure Herbs'}</span>
+            <span>{isHindi ? 'सभी एकल जड़ी-बूटी चूर्ण देखें' : 'Browse Single Herbs Powder'}</span>
             <ArrowRight className="w-3.5 h-3.5" />
           </button>
         </ScrollReveal>

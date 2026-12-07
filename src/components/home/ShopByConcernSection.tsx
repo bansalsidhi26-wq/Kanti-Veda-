@@ -19,27 +19,25 @@ export const ShopByConcernSection: React.FC = () => {
     const digestiveCount = products.filter((p) => {
       const text = `${p.name} ${p.category} ${p.shortDesc}`.toLowerCase();
       return (
-        p.categorySlug === 'granules' ||
-        p.categorySlug === 'parpati' ||
-        /hing|lavang|harad|triphala|chitrak|digest|agni|avipattikar|shankh|abhay|pachan|detox/.test(text)
+        p.categorySlug === 'churna' ||
+        p.categorySlug === 'ras-rasayan' ||
+        /hing|lavang|harad|triphala|chitrak|digest|agni|avipattikar|shankh|abhay|pachan|detox|udar|dadim|grahani/.test(text)
       );
     }).length;
 
     const dailyCount = products.filter((p) =>
-      ['tablets', 'bati', 'granules', 'rasayan', 'pure-herbs'].includes(p.categorySlug)
+      ['patent', 'bati-goli', 'churna', 'ras-rasayan', 'single-herbs-powder', 'gold-preparations'].includes(p.categorySlug)
     ).length;
 
     const skinCount = products.filter((p) => {
       const text = `${p.name} ${p.category} ${p.shortDesc}`.toLowerCase();
-      return (
-        /neem|nimbadi|manjistha|khadir|arogyavardhini|gandhak|skin|twacha|kaishor|mahamanjisth|detox|haldi|turmeric|aloe|sandal/.test(
-          text
-        ) || p.categorySlug === 'guggulu'
+      return /neem|nimbadi|manjisth|khadir|arogyavardhini|gandhak|skin|twacha|kaishor|detox|psoro|roopsudha|haldi|turmeric|aloe|sandal/.test(
+        text
       );
     }).length;
 
     const herbalCount = products.filter(
-      (p) => p.categorySlug === 'pure-herbs' || p.categorySlug === 'bhasma'
+      (p) => p.categorySlug === 'single-herbs-powder'
     ).length;
 
     return [
@@ -84,7 +82,7 @@ export const ShopByConcernSection: React.FC = () => {
           : 'Pure single-herb powders and traditional botanical preparations sourced with attention to natural integrity.',
         image: herbalImg,
         alt: 'Assorted whole raw Indian medicinal herbs, roots, barks, cardamom pods, and fresh leaves in wooden apothecary bowls',
-        route: '/categories/pure-herbs',
+        route: '/shop?category=single-herbs-powder',
         count: Math.max(herbalCount, 1),
       },
     ];

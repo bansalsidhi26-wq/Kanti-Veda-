@@ -130,7 +130,7 @@ const AppContent: React.FC = () => {
     }
 
     document.title = title;
-    const canonicalBase = 'https://kanti-veda-3295.web.app';
+    const canonicalBase = 'https://kantiveda.com';
     const canonicalPath = currentPath === '/' ? '/' : currentPath.replace(/\/+$/, '');
     const canonicalUrl = `${canonicalBase}${canonicalPath}`;
 

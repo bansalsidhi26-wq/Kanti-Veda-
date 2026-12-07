@@ -158,10 +158,10 @@ export const Footer: React.FC = () => {
               <li>
                 <button
                   type="button"
-                  onClick={() => navigate('/categories/pure-herbs')}
+                  onClick={() => navigate('/shop?category=single-herbs-powder')}
                   className="hover:text-[#87E64C] hover:underline transition-colors cursor-pointer"
                 >
-                  {isHindi ? 'औषधीय श्रेणियाँ' : 'Categories — Pure Herbs'}
+                  {isHindi ? 'एकल जड़ी-बूटी चूर्ण' : 'Single Herbs Powder'}
                 </button>
               </li>
               <li>

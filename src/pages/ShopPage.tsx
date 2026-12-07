@@ -1,14 +1,25 @@
-import React, { useState, useMemo, useEffect, useRef } from 'react';
+import React, { useState, useMemo, useEffect, useRef, useCallback } from 'react';
 import { createPortal } from 'react-dom';
 import { useNavigation } from '../context/NavigationContext';
 import { useCatalog } from '../context/CatalogContext';
 import { useLanguage } from '../context/LanguageContext';
+import { BRAND_INFO } from '../data/catalog';
 import { ProductCard } from '../components/shop/ProductCard';
 import { RecentlyViewedSection } from '../components/shop/RecentlyViewedSection';
 import { BackToHome } from '../components/common/BackToHome';
 import { ScrollReveal } from '../components/common/ScrollReveal';
 import { buildSafeImageSrc } from '../utils/productImage';
-import { Search, Filter, RotateCcw, ChevronRight, X, ArrowUpRight, SlidersHorizontal } from 'lucide-react';
+import {
+  Search,
+  Filter,
+  RotateCcw,
+  ChevronRight,
+  X,
+  ArrowUpRight,
+  SlidersHorizontal,
+  MessageCircle,
+  Leaf,
+} from 'lucide-react';
 
 export interface ShopPageProps {
   initialFilter?: 'all' | 'wellness' | 'immunity' | 'new-arrivals';
@@ -33,31 +44,122 @@ const CONCERN_LABELS: Record<string, string> = {
   'herbal-care': 'Herbal Care',
 };
 
+const LEGACY_SLUG_ALIASES: Record<string, string> = {
+  'pure-herbs': 'single-herbs-powder',
+  'ayurvedic-powders': 'single-herbs-powder',
+  powder: 'single-herbs-powder',
+  powders: 'single-herbs-powder',
+  tablets: 'patent',
+  'ayurvedic-tablets': 'patent',
+  'herbal-products': 'patent',
+  syrup: 'patent',
+  syrups: 'patent',
+  'ayurvedic-syrups': 'patent',
+  granules: 'churna',
+  'ayurvedic-granules': 'churna',
+  bati: 'bati-goli',
+  loh: 'loh-mandur',
+  mandur: 'loh-mandur',
+  bhasma: 'bhasma-pishti',
+  rasayan: 'ras-rasayan',
+  'ayurvedic-rasayan': 'ras-rasayan',
+};
+
+function resolveCategorySlug(raw: string | null): string {
+  if (!raw) return 'all';
+  const normalized = raw.trim().toLowerCase();
+  if (!normalized || normalized === 'all') return 'all';
+  return LEGACY_SLUG_ALIASES[normalized] || normalized;
+}
+
 export const ShopPage: React.FC<ShopPageProps> = ({
   initialFilter = 'all',
   pageTitle,
   pageSubtitle,
   badge,
 }) => {
-  const { currentPath, navigate } = useNavigation();
+  const { currentPath, currentSearch, navVersion, navigate } = useNavigation();
   const { products, categories } = useCatalog();
   const { t, isHindi, getCategoryName } = useLanguage();
 
-  // Filter States
-  const [selectedCategory, setSelectedCategory] = useState<string>('all');
+  // Filter States — initialize from URL query params immediately so zero flash occurs
+  const [selectedCategory, setSelectedCategory] = useState<string>(() => {
+    try {
+      const params = new URLSearchParams(window.location.search);
+      return resolveCategorySlug(params.get('category'));
+    } catch {
+      return 'all';
+    }
+  });
   const [selectedType, setSelectedType] = useState<string>('all');
-  const [activeConcern, setActiveConcern] = useState<string>('');
+  const [activeConcern, setActiveConcern] = useState<string>(() => {
+    try {
+      return new URLSearchParams(window.location.search).get('concern') || '';
+    } catch {
+      return '';
+    }
+  });
   const [priceMin, setPriceMin] = useState<number>(0);
   const [priceMax, setPriceMax] = useState<number>(5000);
   const [inStockOnly, setInStockOnly] = useState<boolean>(false);
   const [sortBy, setSortBy] = useState<SortOption>(
     initialFilter === 'new-arrivals' ? 'newest' : 'featured'
   );
-  const [localSearch, setLocalSearch] = useState<string>('');
+  const [localSearch, setLocalSearch] = useState<string>(() => {
+    try {
+      return new URLSearchParams(window.location.search).get('q') || '';
+    } catch {
+      return '';
+    }
+  });
   const [searchFocused, setSearchFocused] = useState<boolean>(false);
-  const [visibleCount, setVisibleCount] = useState<number>(24);
+  const [visibleCount, setVisibleCount] = useState<number>(30);
   const [mobileFilterOpen, setMobileFilterOpen] = useState<boolean>(false);
   const searchBoxRef = useRef<HTMLDivElement>(null);
+
+  // Sync URL query param (?category=...) cleanly when user selects a category
+  const updateUrlParams = useCallback(
+    (nextCat: string, nextSearch?: string, nextConcern?: string) => {
+      if (initialFilter !== 'all') return;
+      try {
+        const params = new URLSearchParams(window.location.search);
+        if (nextCat && nextCat !== 'all') {
+          params.set('category', nextCat);
+        } else {
+          params.delete('category');
+        }
+        if (nextSearch !== undefined) {
+          if (nextSearch.trim()) {
+            params.set('q', nextSearch.trim());
+          } else {
+            params.delete('q');
+          }
+        }
+        if (nextConcern !== undefined) {
+          if (nextConcern) {
+            params.set('concern', nextConcern);
+          } else {
+            params.delete('concern');
+          }
+        }
+        const qs = params.toString();
+        const nextUrl = qs ? `/shop?${qs}` : '/shop';
+        window.history.replaceState({}, '', nextUrl);
+      } catch {}
+    },
+    [initialFilter]
+  );
+
+  const handleSelectCategory = useCallback(
+    (slug: string) => {
+      const resolved = resolveCategorySlug(slug);
+      setSelectedCategory(resolved);
+      setActiveConcern('');
+      setVisibleCount(30);
+      updateUrlParams(resolved, undefined, '');
+    },
+    [updateUrlParams]
+  );
 
   // Dynamic list of unique product dosage forms/types from real catalog
   const productTypes = useMemo(() => {
@@ -71,21 +173,56 @@ export const ShopPage: React.FC<ShopPageProps> = ({
     return Array.from(map.entries()).sort((a, b) => b[1] - a[1]);
   }, [products]);
 
+  // Exact product counts per category slug
+  const categoryCountMap = useMemo(() => {
+    const map = new Map<string, number>();
+    categories.forEach((c) => map.set(c.slug, 0));
+    products.forEach((p) => {
+      const matched = categories.find(
+        (c) => c.slug === p.categorySlug || c.name === p.category
+      );
+      if (matched) {
+        map.set(matched.slug, (map.get(matched.slug) || 0) + 1);
+      }
+    });
+    return map;
+  }, [categories, products]);
+
+  // Currently active Category object (when a specific category is selected)
+  const activeCategoryObj = useMemo(() => {
+    if (selectedCategory === 'all') return null;
+    return (
+      categories.find(
+        (c) =>
+          c.slug === selectedCategory ||
+          c.name.toLowerCase() === selectedCategory.toLowerCase()
+      ) || null
+    );
+  }, [categories, selectedCategory]);
+
   // Sync default sort when switching to/from New Arrivals route
   useEffect(() => {
     setSortBy(initialFilter === 'new-arrivals' ? 'newest' : 'featured');
   }, [initialFilter]);
 
-  // Sync search (?q=...) and concern (?concern=...) from URL
+  // Sync ?category=, ?q=, and ?concern= from URL on navigation or popstate
   useEffect(() => {
-    try {
-      const urlParams = new URLSearchParams(window.location.search);
-      const q = urlParams.get('q');
-      const concern = urlParams.get('concern');
-      setLocalSearch(q || '');
-      setActiveConcern(concern || '');
-    } catch {}
-  }, [currentPath]);
+    const syncFromLocation = () => {
+      try {
+        const urlParams = new URLSearchParams(window.location.search);
+        const q = urlParams.get('q');
+        const concern = urlParams.get('concern');
+        const categoryParam = urlParams.get('category');
+        setLocalSearch(q || '');
+        setActiveConcern(concern || '');
+        setSelectedCategory(resolveCategorySlug(categoryParam));
+        setVisibleCount(30);
+      } catch {}
+    };
+    syncFromLocation();
+    window.addEventListener('popstate', syncFromLocation);
+    return () => window.removeEventListener('popstate', syncFromLocation);
+  }, [currentPath, currentSearch, navVersion]);
 
   // Lock body scroll & handle Escape when mobile filter drawer is open
   useEffect(() => {
@@ -113,13 +250,16 @@ export const ShopPage: React.FC<ShopPageProps> = ({
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
 
-  // Smart live search suggestions (top 6 matches)
+  // Smart live search suggestions (respecting active category when selected)
   const searchSuggestions = useMemo(() => {
     const query = localSearch.toLowerCase().trim();
     if (query.length < 2) return [];
     const normalizedQuery = query.replace(/[^a-z0-9]/g, '');
     return products
       .filter((p) => {
+        if (selectedCategory !== 'all' && p.categorySlug !== selectedCategory) {
+          return false;
+        }
         const nameMatch =
           p.name.toLowerCase().includes(query) ||
           (normalizedQuery.length > 0 &&
@@ -133,7 +273,7 @@ export const ShopPage: React.FC<ShopPageProps> = ({
         return nameMatch || catMatch || ingMatch;
       })
       .slice(0, 6);
-  }, [products, localSearch]);
+  }, [products, localSearch, selectedCategory]);
 
   // Stable order index for "newest arrivals" sorting
   const productOrderMap = useMemo(() => {
@@ -147,14 +287,22 @@ export const ShopPage: React.FC<ShopPageProps> = ({
       .filter((product) => {
         // Curated filter when accessed from specific navigation link
         if (initialFilter === 'wellness' && selectedCategory === 'all' && !localSearch) {
-          const wellnessCategories = ['pure-herbs', 'granules', 'tablets', 'bati', 'guggulu'];
+          const wellnessCategories = [
+            'single-herbs-powder',
+            'churna',
+            'patent',
+            'bati-goli',
+            'ras-rasayan',
+            'gold-preparations',
+          ];
           if (!wellnessCategories.includes(product.categorySlug) && !product.featured) {
             return false;
           }
         } else if (initialFilter === 'immunity' && selectedCategory === 'all' && !localSearch) {
           const isImmunity =
-            product.categorySlug === 'pure-herbs' ||
-            product.categorySlug === 'bhasma' ||
+            product.categorySlug === 'single-herbs-powder' ||
+            product.categorySlug === 'gold-preparations' ||
+            product.categorySlug === 'ras-rasayan' ||
             product.name.toLowerCase().includes('rasayan') ||
             product.name.toLowerCase().includes('nimbadi') ||
             product.name.toLowerCase().includes('lavangadi') ||
@@ -168,26 +316,37 @@ export const ShopPage: React.FC<ShopPageProps> = ({
           const text = `${product.name} ${product.category} ${product.shortDesc}`.toLowerCase();
           if (activeConcern === 'digestive') {
             const match =
-              product.categorySlug === 'granules' ||
-              product.categorySlug === 'parpati' ||
-              /hing|lavang|harad|triphala|chitrak|digest|agni|avipattikar|shankh|abhay|pachan|detox/.test(text);
+              product.categorySlug === 'churna' ||
+              product.categorySlug === 'ras-rasayan' ||
+              /hing|lavang|harad|triphala|chitrak|digest|agni|avipattikar|shankh|abhay|pachan|detox|udar|dadim|grahani/.test(
+                text
+              );
             if (!match) return false;
           } else if (activeConcern === 'skin-care') {
             const match =
-              /neem|nimbadi|manjistha|khadir|arogyavardhini|gandhak|skin|twacha|kaishor|mahamanjisth|detox|haldi|turmeric|aloe|sandal/.test(
+              /neem|nimbadi|manjisth|khadir|arogyavardhini|gandhak|skin|twacha|kaishor|detox|psoro|roopsudha|haldi|turmeric|aloe|sandal/.test(
                 text
-              ) || product.categorySlug === 'guggulu';
+              );
             if (!match) return false;
           } else if (activeConcern === 'herbal-care') {
-            if (product.categorySlug !== 'pure-herbs' && product.categorySlug !== 'bhasma') {
+            if (
+              product.categorySlug !== 'single-herbs-powder' &&
+              product.categorySlug !== 'churna'
+            ) {
               return false;
             }
           }
         }
 
-        // Category filter
-        if (selectedCategory !== 'all' && product.categorySlug !== selectedCategory) {
-          return false;
+        // Exact Category filter
+        if (selectedCategory !== 'all') {
+          const matchesSlug = product.categorySlug === selectedCategory;
+          const matchesName =
+            activeCategoryObj &&
+            product.category.toLowerCase() === activeCategoryObj.name.toLowerCase();
+          if (!matchesSlug && !matchesName) {
+            return false;
+          }
         }
         // Product Type / Dosage Form filter
         if (selectedType !== 'all' && product.form !== selectedType) {
@@ -201,7 +360,7 @@ export const ShopPage: React.FC<ShopPageProps> = ({
         if (inStockOnly && !product.inStock) {
           return false;
         }
-        // Text search
+        // Text search (works seamlessly together with category filter)
         if (localSearch.trim()) {
           const query = localSearch.toLowerCase().trim();
           const normalizedQuery = query.replace(/[^a-z0-9]/g, '');
@@ -236,6 +395,7 @@ export const ShopPage: React.FC<ShopPageProps> = ({
     initialFilter,
     activeConcern,
     selectedCategory,
+    activeCategoryObj,
     selectedType,
     priceMin,
     priceMax,
@@ -256,7 +416,10 @@ export const ShopPage: React.FC<ShopPageProps> = ({
     return count;
   }, [selectedCategory, selectedType, activeConcern, priceMin, priceMax, inStockOnly, localSearch]);
 
-  const displayedProducts = filteredProducts.slice(0, visibleCount);
+  const displayedProducts =
+    selectedCategory !== 'all'
+      ? filteredProducts
+      : filteredProducts.slice(0, visibleCount);
 
   const resetFilters = () => {
     setSelectedCategory('all');
@@ -267,7 +430,8 @@ export const ShopPage: React.FC<ShopPageProps> = ({
     setInStockOnly(false);
     setSortBy(initialFilter === 'new-arrivals' ? 'newest' : 'featured');
     setLocalSearch('');
-    setVisibleCount(24);
+    setVisibleCount(30);
+    updateUrlParams('all', '', '');
   };
 
   // Shared Filter Panel Body (used in Desktop Sidebar & Mobile Slide-In Filter Drawer)
@@ -303,7 +467,13 @@ export const ShopPage: React.FC<ShopPageProps> = ({
               setLocalSearch(e.target.value);
               if (!isDrawer) setSearchFocused(true);
             }}
-            placeholder={isHindi ? 'जड़ी-बूटी, नाम खोजें...' : 'Search herbs, tablets, powders...'}
+            placeholder={
+              activeCategoryObj
+                ? `Search inside ${activeCategoryObj.name}...`
+                : isHindi
+                  ? 'जड़ी-बूटी, नाम खोजें...'
+                  : 'Search herbs, churnas, patent...'
+            }
             className="w-full pl-8 pr-8 py-2.5 text-xs border border-[#DCEACC] dark:border-[#3A3A3A] rounded-xl focus:outline-none focus:border-[#293B27] dark:focus:border-[#87E64C] bg-[#F7FEF0] dark:bg-[#1E1E1E] text-[#1F1F1F] dark:text-[#F5F5F5] placeholder-[#5C6E5A] dark:placeholder-[#A0AFA0]"
           />
           <Search className="w-3.5 h-3.5 text-[#5C6E5A] dark:text-[#A0AFA0] absolute left-2.5 top-3" />
@@ -357,41 +527,60 @@ export const ShopPage: React.FC<ShopPageProps> = ({
         </div>
       </div>
 
-      {/* Category Filter */}
+      {/* Category Filter — All 13 Official Categories Visible */}
       <div className="space-y-2">
-        <label className="text-xs font-semibold text-[#293B27] dark:text-[#F5F5F5]">
-          {isHindi ? 'उत्पाद श्रेणी' : 'Product Category'}
-        </label>
-        <div className="space-y-1 max-h-60 overflow-y-auto pr-1">
+        <div className="flex items-center justify-between">
+          <label className="text-xs font-semibold text-[#293B27] dark:text-[#F5F5F5]">
+            {isHindi ? 'उत्पाद श्रेणी' : 'Product Categories'}
+          </label>
+          <span className="text-[10px] text-[#5C6E5A] dark:text-[#A0AFA0] tabular-nums">
+            {categories.length} {isHindi ? 'श्रेणियाँ' : 'categories'}
+          </span>
+        </div>
+        <div className="space-y-1">
           <button
             type="button"
-            onClick={() => setSelectedCategory('all')}
-            className={`w-full text-left px-2.5 py-1.5 rounded-lg text-xs transition-colors flex items-center justify-between cursor-pointer ${
+            data-shop-category="all"
+            onClick={() => {
+              handleSelectCategory('all');
+              if (isDrawer) setMobileFilterOpen(false);
+            }}
+            className={`w-full text-left px-2.5 py-2 rounded-lg text-xs transition-colors flex items-center justify-between cursor-pointer ${
               selectedCategory === 'all'
                 ? 'bg-[#293B27] dark:bg-[#87E64C] text-white dark:text-[#1F1F1F] font-semibold'
-                : 'text-[#4A5E48] dark:text-[#A0AFA0] hover:bg-[#F7FEF0] dark:hover:bg-[#1E1E1E]'
+                : 'text-[#3A4D38] dark:text-[#C8D4C8] hover:bg-[#F7FEF0] dark:hover:bg-[#1E1E1E]'
             }`}
           >
-            <span>{t('nav.allCategories', 'All Categories')}</span>
-            <span className="tabular-nums">{products.length}</span>
+            <span>{isHindi ? 'सभी उत्पाद देखें' : 'View All Products'}</span>
+            <span className="tabular-nums text-[11px] font-semibold">{products.length}</span>
           </button>
+
           {categories.map((cat) => {
-            const count = products.filter(
-              (p) => p.categorySlug === cat.slug || p.category === cat.name
-            ).length;
+            const count = categoryCountMap.get(cat.slug) ?? 0;
+            const isSelected = selectedCategory === cat.slug;
             return (
               <button
                 type="button"
                 key={cat.id}
-                onClick={() => setSelectedCategory(cat.slug)}
-                className={`w-full text-left px-2.5 py-1.5 rounded-lg text-xs transition-colors flex items-center justify-between cursor-pointer ${
-                  selectedCategory === cat.slug
+                data-shop-category={cat.slug}
+                onClick={() => {
+                  handleSelectCategory(cat.slug);
+                  if (isDrawer) setMobileFilterOpen(false);
+                }}
+                className={`w-full text-left px-2.5 py-2 rounded-lg text-xs transition-colors flex items-center justify-between cursor-pointer ${
+                  isSelected
                     ? 'bg-[#293B27] dark:bg-[#87E64C] text-white dark:text-[#1F1F1F] font-semibold'
-                    : 'text-[#4A5E48] dark:text-[#A0AFA0] hover:bg-[#F7FEF0] dark:hover:bg-[#1E1E1E]'
+                    : 'text-[#3A4D38] dark:text-[#C8D4C8] hover:bg-[#F7FEF0] dark:hover:bg-[#1E1E1E]'
                 }`}
               >
                 <span className="truncate pr-2">{getCategoryName(cat)}</span>
-                <span className="text-[10px] opacity-75 tabular-nums">{count}</span>
+                <span
+                  className={`text-[11px] tabular-nums shrink-0 ${
+                    isSelected ? 'opacity-95 font-bold' : 'opacity-75'
+                  }`}
+                >
+                  {count}
+                </span>
               </button>
             );
           })}
@@ -477,7 +666,9 @@ export const ShopPage: React.FC<ShopPageProps> = ({
               max={priceMax}
               step={25}
               value={priceMin}
-              onChange={(e) => setPriceMin(Math.max(0, Math.min(Number(e.target.value) || 0, priceMax)))}
+              onChange={(e) =>
+                setPriceMin(Math.max(0, Math.min(Number(e.target.value) || 0, priceMax)))
+              }
               className="w-full px-2.5 py-1.5 text-xs rounded-lg border border-[#DCEACC] dark:border-[#3A3A3A] bg-[#F7FEF0] dark:bg-[#1E1E1E] text-[#1F1F1F] dark:text-white"
             />
           </div>
@@ -491,7 +682,9 @@ export const ShopPage: React.FC<ShopPageProps> = ({
               max={5000}
               step={25}
               value={priceMax}
-              onChange={(e) => setPriceMax(Math.max(priceMin, Math.min(Number(e.target.value) || 5000, 5000)))}
+              onChange={(e) =>
+                setPriceMax(Math.max(priceMin, Math.min(Number(e.target.value) || 5000, 5000)))
+              }
               className="w-full px-2.5 py-1.5 text-xs rounded-lg border border-[#DCEACC] dark:border-[#3A3A3A] bg-[#F7FEF0] dark:bg-[#1E1E1E] text-[#1F1F1F] dark:text-white"
             />
           </div>
@@ -585,8 +778,30 @@ export const ShopPage: React.FC<ShopPageProps> = ({
         )
       : null;
 
+  const resolvedHeading = activeCategoryObj
+    ? getCategoryName(activeCategoryObj)
+    : activeConcern && CONCERN_LABELS[activeConcern]
+      ? CONCERN_LABELS[activeConcern]
+      : pageTitle || (isHindi ? 'प्रामाणिक शास्त्रीय आयुर्वेदिक योग' : 'Authentic Ayurvedic Formulations');
+
+  const resolvedSubtitle = activeCategoryObj
+    ? activeCategoryObj.description
+    : pageSubtitle ||
+      (isHindi
+        ? 'अनुभवी आयुर्वेद आचार्यों एवं बी.ए.एम.एस. डॉक्टरों के मार्गदर्शन में तैयार 13 श्रेणियों की प्रामाणिक औषधियाँ।'
+        : 'Explore our complete catalog across 13 classical and proprietary Ayurvedic categories—from Patent remedies and Bati-Goli to pure Single Herbs Powder.');
+
+  const isEmptyCategoryOnly =
+    Boolean(activeCategoryObj) &&
+    (categoryCountMap.get(activeCategoryObj!.slug) ?? 0) === 0 &&
+    !localSearch.trim() &&
+    selectedType === 'all' &&
+    priceMin === 0 &&
+    priceMax === 5000 &&
+    !inStockOnly;
+
   return (
-    <div className="container mx-auto px-4 sm:px-6 py-8 pb-16 space-y-8">
+    <div className="container mx-auto px-4 sm:px-6 py-8 pb-16 space-y-6 sm:space-y-8">
       {/* Breadcrumb Navigation & Back to Home */}
       <div className="flex items-center justify-between gap-4 flex-wrap">
         <nav
@@ -601,34 +816,104 @@ export const ShopPage: React.FC<ShopPageProps> = ({
             {t('nav.home', 'Home')}
           </button>
           <ChevronRight className="w-3.5 h-3.5 text-[#C2D4BA] dark:text-[#5C6E5A]" />
-          <span className="text-[#1F1F1F] dark:text-[#F5F5F5] font-semibold">
-            {activeConcern && CONCERN_LABELS[activeConcern]
-              ? CONCERN_LABELS[activeConcern]
-              : pageTitle || (isHindi ? 'सभी उत्पाद' : 'Shop All Products')}
-          </span>
+          <button
+            type="button"
+            onClick={resetFilters}
+            className={
+              activeCategoryObj || activeConcern
+                ? 'hover:text-[#293B27] dark:hover:text-[#87E64C] cursor-pointer'
+                : 'text-[#1F1F1F] dark:text-[#F5F5F5] font-semibold cursor-default'
+            }
+          >
+            {pageTitle || (isHindi ? 'सभी उत्पाद' : 'Shop')}
+          </button>
+          {(activeCategoryObj || (activeConcern && CONCERN_LABELS[activeConcern])) && (
+            <>
+              <ChevronRight className="w-3.5 h-3.5 text-[#C2D4BA] dark:text-[#5C6E5A]" />
+              <span className="text-[#1F1F1F] dark:text-[#F5F5F5] font-semibold">
+                {activeCategoryObj
+                  ? getCategoryName(activeCategoryObj)
+                  : CONCERN_LABELS[activeConcern]}
+              </span>
+            </>
+          )}
         </nav>
         <BackToHome variant="button" />
       </div>
 
       {/* Page Header */}
-      <ScrollReveal variant="fade-up" className="border-b border-[#E2FAD3] dark:border-[#3A3A3A] pb-6">
-        <span className="text-xs font-bold tracking-[0.18em] uppercase text-[#293B27] dark:text-[#87E64C]">
-          {activeConcern && CONCERN_LABELS[activeConcern]
-            ? 'Shop by Concern'
-            : badge || (isHindi ? 'कांतिवेदा स्टोर' : 'Kanti Veda Store')}
-        </span>
-        <h1 className="text-3xl md:text-4xl font-serif font-bold text-[#293B27] dark:text-[#FFFFFF] mt-1">
-          {activeConcern && CONCERN_LABELS[activeConcern]
-            ? CONCERN_LABELS[activeConcern]
-            : pageTitle || (isHindi ? 'प्रामाणिक शास्त्रीय आयुर्वेदिक योग' : 'Authentic Ayurvedic Formulations')}
-        </h1>
-        <p className="text-xs sm:text-sm text-[#4A5E48] dark:text-[#A0AFA0] mt-2 max-w-2xl leading-relaxed">
-          {pageSubtitle ||
-            (isHindi
-              ? 'अनुभवी आयुर्वेद आचार्यों एवं बी.ए.एम.एस. डॉक्टरों के मार्गदर्शन में तैयार शास्त्रीय औषधियाँ, वटियाँ, शुद्ध चूर्ण एवं रसायन।'
-              : 'Explore our complete catalog of classical herbal preparations, tablets, pure single-herb powders, and revitalizing rasayanas.')}
-        </p>
+      <ScrollReveal
+        variant="fade-up"
+        className="border-b border-[#E2FAD3] dark:border-[#3A3A3A] pb-6 flex flex-col md:flex-row md:items-end justify-between gap-4"
+      >
+        <div className="space-y-1.5 max-w-3xl">
+          <span className="text-xs font-bold tracking-[0.18em] uppercase text-[#293B27] dark:text-[#87E64C]">
+            {activeCategoryObj
+              ? isHindi
+                ? 'चयनित श्रेणी'
+                : 'Selected Category'
+              : activeConcern && CONCERN_LABELS[activeConcern]
+                ? 'Shop by Concern'
+                : badge || (isHindi ? 'कांतिवेदा स्टोर' : 'Kanti Veda Store')}
+          </span>
+          <h1 className="text-3xl md:text-4xl font-serif font-bold text-[#293B27] dark:text-[#FFFFFF] leading-tight">
+            {resolvedHeading}
+          </h1>
+          <p className="text-xs sm:text-sm text-[#4A5E48] dark:text-[#A0AFA0] leading-relaxed">
+            {resolvedSubtitle}
+          </p>
+        </div>
+
+        {activeCategoryObj && (
+          <button
+            type="button"
+            onClick={() => handleSelectCategory('all')}
+            className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#F7FEF0] dark:bg-[#1E261D] border border-[#DCEACC] dark:border-[#344332] hover:border-[#293B27] dark:hover:border-[#87E64C] text-xs font-bold text-[#293B27] dark:text-[#87E64C] transition-colors self-start md:self-auto whitespace-nowrap shrink-0 cursor-pointer"
+          >
+            <span>{isHindi ? `सभी ${products.length} उत्पाद देखें` : `View All Products (${products.length})`}</span>
+          </button>
+        )}
       </ScrollReveal>
+
+      {/* Quick Horizontal Category Filter Strip (All 13 Categories + View All) */}
+      <div
+        role="region"
+        aria-label="Quick Category Filter"
+        className="flex items-center gap-2 overflow-x-auto pb-1.5 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+      >
+        <button
+          type="button"
+          onClick={() => handleSelectCategory('all')}
+          className={`px-3.5 py-2 rounded-xl text-xs font-bold whitespace-nowrap shrink-0 border transition-all duration-200 cursor-pointer flex items-center gap-1.5 ${
+            selectedCategory === 'all'
+              ? 'bg-[#293B27] dark:bg-[#87E64C] text-white dark:text-[#1F1F1F] border-[#293B27] dark:border-[#87E64C] shadow-xs'
+              : 'bg-white dark:bg-[#222622] text-[#293B27] dark:text-[#D4E4CF] border-[#E2FAD3] dark:border-[#343E34] hover:border-[#87E64C]'
+          }`}
+        >
+          <span>{isHindi ? 'सभी उत्पाद' : 'All Products'}</span>
+          <span className="tabular-nums opacity-80">({products.length})</span>
+        </button>
+
+        {categories.map((cat) => {
+          const count = categoryCountMap.get(cat.slug) ?? 0;
+          const isSelected = selectedCategory === cat.slug;
+          return (
+            <button
+              key={`quick-${cat.id}`}
+              type="button"
+              onClick={() => handleSelectCategory(cat.slug)}
+              className={`px-3.5 py-2 rounded-xl text-xs font-semibold whitespace-nowrap shrink-0 border transition-all duration-200 cursor-pointer flex items-center gap-1.5 ${
+                isSelected
+                  ? 'bg-[#293B27] dark:bg-[#87E64C] text-white dark:text-[#1F1F1F] border-[#293B27] dark:border-[#87E64C] shadow-xs font-bold'
+                  : 'bg-white dark:bg-[#222622] text-[#3A4D38] dark:text-[#D4E4CF] border-[#E2FAD3] dark:border-[#343E34] hover:border-[#87E64C] hover:bg-[#F7FEF0] dark:hover:bg-[#283127]'
+              }`}
+            >
+              <span>{getCategoryName(cat)}</span>
+              <span className="tabular-nums opacity-75">({count})</span>
+            </button>
+          );
+        })}
+      </div>
 
       {/* Main Grid: Desktop Sticky Filters Sidebar + Products Grid */}
       <div className="grid grid-cols-1 lg:grid-cols-4 gap-8 items-start">
@@ -643,7 +928,7 @@ export const ShopPage: React.FC<ShopPageProps> = ({
         <div className="lg:col-span-3 space-y-6">
           {/* Top Sort, Mobile Filter Drawer Trigger & Results Counter */}
           <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 p-3.5 rounded-xl bg-white dark:bg-[#242424] border border-[#E2FAD3] dark:border-[#3A3A3A]">
-            <div className="flex items-center justify-between sm:justify-start gap-3">
+            <div className="flex items-center justify-between sm:justify-start gap-3 flex-wrap">
               {/* Mobile/Tablet Filter Drawer Button */}
               <button
                 id="mobile-filter-trigger"
@@ -654,7 +939,7 @@ export const ShopPage: React.FC<ShopPageProps> = ({
                 <SlidersHorizontal className="w-3.5 h-3.5" />
                 <span>{isHindi ? 'फ़िल्टर' : 'Filters'}</span>
                 {activeFilterCount > 0 && (
-                  <span className="min-w-[18px] h-[18px] px-1 rounded-full bg-[#293B27] dark:bg-[#87E64C] text-white dark:text-[#1F1F1F] text-[10px] font-bold flex items-center justify-center">
+                  <span className="min-w-[18px] h-[18px] px-1 rounded-full bg-[#293B27] dark:bg-[#87E64C] text-white dark:text-[#1F1F1F] text-[10px] font-bold flex items-center justify-center tabular-nums">
                     {activeFilterCount}
                   </span>
                 )}
@@ -663,13 +948,15 @@ export const ShopPage: React.FC<ShopPageProps> = ({
               <span className="text-xs text-[#5C6E5A] dark:text-[#A0AFA0]">
                 {isHindi ? (
                   <>
-                    कुल <strong className="text-[#293B27] dark:text-[#F5F5F5]">{filteredProducts.length}</strong> में से{' '}
-                    <strong className="text-[#293B27] dark:text-[#F5F5F5]">{displayedProducts.length}</strong> उत्पाद
+                    कुल <strong className="text-[#293B27] dark:text-[#F5F5F5] tabular-nums">{filteredProducts.length}</strong> में से{' '}
+                    <strong className="text-[#293B27] dark:text-[#F5F5F5] tabular-nums">{displayedProducts.length}</strong> उत्पाद
                   </>
                 ) : (
                   <>
-                    Showing <strong className="text-[#293B27] dark:text-[#F5F5F5]">{displayedProducts.length}</strong> of{' '}
-                    <strong className="text-[#293B27] dark:text-[#F5F5F5]">{filteredProducts.length}</strong> authentic formulations
+                    Showing <strong className="text-[#293B27] dark:text-[#F5F5F5] tabular-nums">{displayedProducts.length}</strong> of{' '}
+                    <strong className="text-[#293B27] dark:text-[#F5F5F5] tabular-nums">{filteredProducts.length}</strong>{' '}
+                    {activeCategoryObj ? `${activeCategoryObj.name} formulations` : 'authentic formulations'}
+                    {localSearch.trim() ? ` matching “${localSearch.trim()}”` : ''}
                   </>
                 )}
               </span>
@@ -680,7 +967,7 @@ export const ShopPage: React.FC<ShopPageProps> = ({
                 <button
                   type="button"
                   onClick={resetFilters}
-                  className="text-[11px] font-bold text-[#293B27] dark:text-[#87E64C] hover:underline mr-2 cursor-pointer"
+                  className="text-[11px] font-bold text-[#293B27] dark:text-[#87E64C] hover:underline mr-2 cursor-pointer whitespace-nowrap"
                 >
                   Clear Filters
                 </button>
@@ -705,22 +992,56 @@ export const ShopPage: React.FC<ShopPageProps> = ({
 
           {/* Product Grid */}
           {filteredProducts.length === 0 ? (
-            <div className="text-center py-16 bg-white dark:bg-[#242424] rounded-2xl border border-[#E2FAD3] dark:border-[#3A3A3A] p-8 space-y-4 animate-fade-in">
-              <h3 className="text-base font-serif font-bold text-[#293B27] dark:text-[#F5F5F5]">
-                {isHindi ? 'आपके चयनित फ़िल्टर से कोई उत्पाद मेल नहीं खाता' : 'No products match your selected filters'}
+            <div className="text-center py-14 sm:py-16 bg-white dark:bg-[#242424] rounded-2xl border border-[#E2FAD3] dark:border-[#3A3A3A] p-8 space-y-4 animate-fade-in">
+              <div className="w-12 h-12 rounded-2xl bg-[#F7FEF0] dark:bg-[#1C241B] border border-[#E2FAD3] dark:border-[#344332] text-[#293B27] dark:text-[#87E64C] flex items-center justify-center mx-auto">
+                <Leaf className="w-6 h-6" />
+              </div>
+              <h3 className="text-lg font-serif font-bold text-[#293B27] dark:text-[#F5F5F5]">
+                {isEmptyCategoryOnly
+                  ? isHindi
+                    ? `${activeCategoryObj?.name} श्रेणी के उत्पाद शीघ्र उपलब्ध होंगे`
+                    : `${activeCategoryObj?.name} Formulations Coming Soon`
+                  : isHindi
+                    ? 'आपके चयनित फ़िल्टर से कोई उत्पाद मेल नहीं खाता'
+                    : 'No products match your selected filters'}
               </h3>
-              <p className="text-xs text-[#5C6E5A] dark:text-[#A0AFA0] max-w-sm mx-auto">
-                {isHindi
-                  ? 'मूल्य सीमा विस्तृत करें, खोज शब्द हटाएं या "सभी श्रेणियाँ" चुनें।'
-                  : 'Try widening your price range, clearing the search term, or selecting “All Categories”.'}
+              <p className="text-xs sm:text-sm text-[#5C6E5A] dark:text-[#A0AFA0] max-w-md mx-auto leading-relaxed">
+                {isEmptyCategoryOnly
+                  ? isHindi
+                    ? 'हमारी आयुर्वेदिक टीम इस शास्त्रीय श्रेणी के प्रामाणिक उत्पाद जोड़ने की तैयारी कर रही है। किसी विशेष औषधि के लिए व्हाट्सएप पर संपर्क करें।'
+                    : `We are preparing classical Kanti Veda ${activeCategoryObj?.name} formulations for our online store. Reach out on WhatsApp for direct availability or explore all ${products.length} products.`
+                  : isHindi
+                    ? 'मूल्य सीमा विस्तृत करें, खोज शब्द हटाएं या "सभी उत्पाद देखें" चुनें।'
+                    : 'Try widening your price range, clearing the search term, or viewing all products across our 13 categories.'}
               </p>
-              <button
-                type="button"
-                onClick={resetFilters}
-                className="px-4 py-2 rounded-lg bg-[#293B27] dark:bg-[#87E64C] text-white dark:text-[#1F1F1F] text-xs font-semibold hover:bg-[#374E34] dark:hover:bg-[#78d73d] transition-all duration-200 cursor-pointer"
-              >
-                {isHindi ? 'फ़िल्टर साफ़ करें' : 'Clear Filters'}
-              </button>
+              <div className="flex items-center justify-center gap-3 flex-wrap pt-1">
+                <button
+                  type="button"
+                  onClick={resetFilters}
+                  className="px-5 py-2.5 rounded-xl bg-[#293B27] dark:bg-[#87E64C] text-white dark:text-[#1F1F1F] text-xs font-bold hover:bg-[#374E34] dark:hover:bg-[#78d73d] transition-all duration-200 cursor-pointer"
+                >
+                  {isEmptyCategoryOnly
+                    ? isHindi
+                      ? `सभी ${products.length} उत्पाद देखें`
+                      : `View All ${products.length} Products`
+                    : isHindi
+                      ? 'फ़िल्टर साफ़ करें'
+                      : 'Clear Filters'}
+                </button>
+                {isEmptyCategoryOnly && (
+                  <a
+                    href={`${BRAND_INFO.whatsappLink}?text=${encodeURIComponent(
+                      `Namaste Kanti Veda Team, I would like to inquire about ${activeCategoryObj?.name} Ayurvedic formulations.`
+                    )}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="px-5 py-2.5 rounded-xl bg-[#F7FEF0] dark:bg-[#1E261D] border border-[#87E64C] text-[#293B27] dark:text-[#87E64C] text-xs font-bold inline-flex items-center gap-1.5 hover:bg-[#E2FAD3] dark:hover:bg-[#293B27] transition-colors"
+                  >
+                    <MessageCircle className="w-3.5 h-3.5" />
+                    <span>{isHindi ? 'व्हाट्सएप पर पूछें' : 'Inquire on WhatsApp'}</span>
+                  </a>
+                )}
+              </div>
             </div>
           ) : (
             <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-3 gap-6">
@@ -738,16 +1059,16 @@ export const ShopPage: React.FC<ShopPageProps> = ({
           )}
 
           {/* Load More / Show All Buttons */}
-          {visibleCount < filteredProducts.length && (
+          {displayedProducts.length < filteredProducts.length && (
             <div className="flex items-center justify-center gap-3 flex-wrap pt-6">
               <button
                 type="button"
-                onClick={() => setVisibleCount((prev) => prev + 24)}
+                onClick={() => setVisibleCount((prev) => prev + 30)}
                 className="px-6 py-2.5 rounded-xl border border-[#293B27] dark:border-[#87E64C] text-[#293B27] dark:text-[#87E64C] text-xs font-semibold hover:bg-[#293B27] dark:hover:bg-[#87E64C] hover:text-white dark:hover:text-[#1F1F1F] transition-all duration-200 cursor-pointer shadow-xs"
               >
                 {isHindi
-                  ? `और औषधियाँ देखें (${filteredProducts.length - visibleCount} शेष)`
-                  : `Load More Formulations (${filteredProducts.length - visibleCount} remaining)`}
+                  ? `और औषधियाँ देखें (${filteredProducts.length - displayedProducts.length} शेष)`
+                  : `Load More Formulations (${filteredProducts.length - displayedProducts.length} remaining)`}
               </button>
               <button
                 type="button"

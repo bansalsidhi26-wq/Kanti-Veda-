@@ -172,10 +172,10 @@ export const FreshHerbsSection: React.FC<FreshHerbsSectionProps> = ({ compact = 
               <div className="pt-1 flex flex-wrap items-center gap-3">
                 <button
                   type="button"
-                  onClick={() => navigate('/categories/pure-herbs')}
+                  onClick={() => navigate('/shop?category=single-herbs-powder')}
                   className="inline-flex items-center gap-2 px-6 py-3 rounded-xl bg-[#293B27] dark:bg-[#87E64C] text-white dark:text-[#1F1F1F] text-xs font-bold uppercase tracking-wider hover:bg-[#374E34] dark:hover:bg-[#77d63d] hover:-translate-y-0.5 transition-all duration-200 cursor-pointer group"
                 >
-                  <span>{isHindi ? 'शुद्ध वनौषधियाँ देखें' : 'Explore Pure Herbs'}</span>
+                  <span>{isHindi ? 'एकल जड़ी-बूटी चूर्ण देखें' : 'Explore Single Herbs Powder'}</span>
                   <ArrowRight className="w-4 h-4 group-hover:translate-x-1 transition-transform duration-200" />
                 </button>
                 <button

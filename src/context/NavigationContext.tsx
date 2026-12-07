@@ -2,6 +2,8 @@ import React, { createContext, useContext, useState, useEffect } from 'react';
 
 interface NavigationContextType {
   currentPath: string;
+  currentSearch: string;
+  navVersion: number;
   navigate: (path: string, options?: { replace?: boolean }) => void;
   searchQuery: string;
   setSearchQuery: (query: string) => void;
@@ -26,12 +28,18 @@ export const NavigationProvider: React.FC<{ children: React.ReactNode }> = ({ ch
   const [currentPath, setCurrentPath] = useState<string>(() => {
     return typeof window !== 'undefined' ? normalizePath(window.location.pathname) : '/';
   });
+  const [currentSearch, setCurrentSearch] = useState<string>(() => {
+    return typeof window !== 'undefined' ? window.location.search : '';
+  });
+  const [navVersion, setNavVersion] = useState(0);
   const [searchQuery, setSearchQuery] = useState('');
   const [isSearchModalOpen, setIsSearchModalOpen] = useState(false);
 
   useEffect(() => {
     const handlePopState = () => {
       setCurrentPath(normalizePath(window.location.pathname));
+      setCurrentSearch(window.location.search);
+      setNavVersion((v) => v + 1);
     };
 
     window.addEventListener('popstate', handlePopState);
@@ -60,6 +68,8 @@ export const NavigationProvider: React.FC<{ children: React.ReactNode }> = ({ ch
     }
 
     setCurrentPath(target);
+    setCurrentSearch(queryPart);
+    setNavVersion((v) => v + 1);
 
     const prefersReducedMotion =
       typeof window !== 'undefined' &&
@@ -86,6 +96,8 @@ export const NavigationProvider: React.FC<{ children: React.ReactNode }> = ({ ch
     <NavigationContext.Provider
       value={{
         currentPath,
+        currentSearch,
+        navVersion,
         navigate,
         searchQuery,
         setSearchQuery,

@@ -332,11 +332,11 @@ export const Header: React.FC = () => {
                           <button
                             key={cat.id}
                             type="button"
-                            onClick={() => handleLinkClick(`/categories/${cat.slug}`)}
+                            onClick={() => handleLinkClick(`/shop?category=${encodeURIComponent(cat.slug)}`)}
                             className="w-full min-h-[38px] text-left px-2.5 py-1.5 rounded-lg text-xs text-[#293B27] dark:text-[#E2FAD3] hover:bg-[#E2FAD3] dark:hover:bg-[#293B27] flex items-center justify-between font-medium transition-colors cursor-pointer"
                           >
                             <span className="truncate pr-2">{getCategoryName(cat)}</span>
-                            <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-white/80 dark:bg-[#141A13] text-[#293B27] dark:text-[#87E64C] shrink-0">
+                            <span className="text-[10px] font-bold px-1.5 py-0.5 rounded bg-white/80 dark:bg-[#141A13] text-[#293B27] dark:text-[#87E64C] shrink-0 tabular-nums">
                               {cat.productCount ?? 0}
                             </span>
                           </button>
@@ -936,21 +936,21 @@ export const Header: React.FC = () => {
                     <div className="px-3.5 py-1.5 text-[11px] font-bold tracking-wider text-[#5C6E5A] dark:text-[#A3A3A3] uppercase border-b border-[#E2EBDC] dark:border-[#3A3A3A]">
                       {isHindi ? 'शास्त्रीय आयुर्वेदिक श्रेणियाँ' : 'Classical Ayurvedic Categories'}
                     </div>
-                    <div className="max-h-80 overflow-y-auto py-1">
+                    <div className="max-h-96 overflow-y-auto py-1">
                       {categories.map((cat) => (
                         <button
                           key={cat.id}
                           type="button"
                           onClick={() => {
                             setCategoryDropdownOpen(false);
-                            handleLinkClick(`/categories/${cat.slug}`);
+                            handleLinkClick(`/shop?category=${encodeURIComponent(cat.slug)}`);
                           }}
-                          className="w-full text-left px-3.5 py-2 text-xs text-[#1F1F1F] dark:text-[#F5F5F5] hover:bg-[#F2F9EC] dark:hover:bg-[#2C2C2C] hover:text-[#293B27] dark:hover:text-[#87E64C] transition-colors flex items-center justify-between"
+                          className="w-full text-left px-3.5 py-2 text-xs text-[#1F1F1F] dark:text-[#F5F5F5] hover:bg-[#F2F9EC] dark:hover:bg-[#2C2C2C] hover:text-[#293B27] dark:hover:text-[#87E64C] transition-colors flex items-center justify-between cursor-pointer"
                         >
                           <span className="font-bold text-[#1F1F1F] dark:text-[#F5F5F5] hover:text-[#293B27] dark:hover:text-[#87E64C]">
                             {getCategoryName(cat)}
                           </span>
-                          <span className="text-[10px] text-[#5C6E5A] dark:text-[#A3A3A3] bg-[#F7FEF0] dark:bg-[#1E1E1E] px-1.5 py-0.5 rounded border border-[#E2EBDC] dark:border-[#3A3A3A] font-semibold">
+                          <span className="text-[10px] text-[#5C6E5A] dark:text-[#A3A3A3] bg-[#F7FEF0] dark:bg-[#1E1E1E] px-1.5 py-0.5 rounded border border-[#E2EBDC] dark:border-[#3A3A3A] font-semibold tabular-nums">
                             {cat.productCount ?? 0} {cat.productCount === 1 ? 'item' : 'items'}
                           </span>
                         </button>

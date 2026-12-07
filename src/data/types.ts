@@ -46,6 +46,7 @@ export interface Category {
   tagline: string;
   description: string;
   icon: string;
+  imageUrl?: string;
   productCount?: number;
 }
 

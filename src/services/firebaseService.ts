@@ -56,7 +56,7 @@ function buildProductFirestorePayload(product: Partial<Product>, isCreate: boole
   const id = sanitizeId(product.id, 'kv-prod');
   const name = clampString(product.name, 160, 'Ayurvedic Formulation') || 'Ayurvedic Formulation';
   const slug = sanitizeSlug(product.slug, name);
-  const category = clampString(product.category, 80, 'Tablets') || 'Tablets';
+  const category = clampString(product.category, 80, 'Patent') || 'Patent';
   const categorySlug = sanitizeSlug(product.categorySlug, category).slice(0, 80);
   const mrp = Math.max(0, Math.min(1000000, Math.round(Number(product.mrp ?? product.price ?? 0))));
   const rawPrice = Number(product.price);
@@ -185,7 +185,7 @@ export async function uploadProductImageToFirebaseStorage(
 
 function buildCategoryFirestorePayload(category: Partial<Category>) {
   const id = sanitizeId(category.id, 'cat');
-  const name = clampString(category.name, 80, 'Tablets') || 'Tablets';
+  const name = clampString(category.name, 80, 'Patent') || 'Patent';
   const slug = sanitizeSlug(category.slug, name).slice(0, 80);
 
   const payload: Record<string, unknown> = {

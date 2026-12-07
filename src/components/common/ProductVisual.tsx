@@ -284,10 +284,6 @@ export const ProductVisual: React.FC<ProductVisualProps> = ({
         </div>
       )}
 
-      {/* Form badge indicator */}
-      <div className="absolute bottom-2.5 left-3 text-[11px] font-medium tracking-wider text-[#293B27]/80 uppercase">
-        {category}
-      </div>
     </div>
   );
 };

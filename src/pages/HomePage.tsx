@@ -8,6 +8,7 @@ import { ProductCard } from '../components/shop/ProductCard';
 import { FaqSection } from '../components/home/FaqSection';
 import { FeaturedIngredientsSection } from '../components/home/FeaturedIngredientsSection';
 import { ShopByConcernSection } from '../components/home/ShopByConcernSection';
+import { CategoriesGridSection } from '../components/home/CategoriesGridSection';
 import { FreshHerbsSection } from '../components/home/FreshHerbsSection';
 import { CustomerReviewsSection } from '../components/common/CustomerReviewsSection';
 import { ScrollReveal } from '../components/common/ScrollReveal';
@@ -46,7 +47,7 @@ export const HomePage: React.FC = () => {
   const { products, categories } = useCatalog();
 
   // Best Sellers Filter Tab
-  const [bestSellerTab, setBestSellerTab] = useState<'all' | 'bati' | 'granules' | 'herbs'>('all');
+  const [bestSellerTab, setBestSellerTab] = useState<'all' | 'patent' | 'bati-goli' | 'churna' | 'single-herbs-powder'>('all');
 
   // Image fallback states
   const [qualityImgError, setQualityImgError] = useState(false);
@@ -65,10 +66,7 @@ export const HomePage: React.FC = () => {
     return products
       .filter((p) => {
         if (bestSellerTab === 'all') return p.bestseller || p.featured;
-        if (bestSellerTab === 'bati') return p.category === 'Bati' || p.category === 'Tablets';
-        if (bestSellerTab === 'granules') return p.category === 'Granules' || p.category === 'Churnas';
-        if (bestSellerTab === 'herbs') return p.category === 'Pure Herbs' || p.category === 'Bhasma';
-        return true;
+        return p.categorySlug === bestSellerTab;
       })
       .slice(0, 8);
   }, [products, bestSellerTab]);
@@ -303,126 +301,9 @@ export const HomePage: React.FC = () => {
       <ShopByConcernSection />
 
       {/* ========================================================================= */}
-      {/* 3. SHOP BY CATEGORY                                                       */}
+      {/* 3. SHOP BY CATEGORY (All 13 Official Kanti Veda Categories)               */}
       {/* ========================================================================= */}
-      <section id="home-categories-section" className="container mx-auto px-4 sm:px-6 scroll-mt-24">
-        <ScrollReveal variant="fade-up" className="flex flex-col md:flex-row md:items-end justify-between mb-4">
-          <div>
-            <div className="flex items-center gap-2.5 text-xs font-bold tracking-[0.16em] uppercase text-[#293B27] dark:text-[#87E64C]">
-              <span className="w-5 h-[2px] bg-[#87E64C]" aria-hidden="true" />
-              <span>{isHindi ? 'शास्त्रीय आयुर्वेदिक योग' : 'Classical Ayurvedic Dosage Forms'}</span>
-            </div>
-            <h2 className="text-3xl sm:text-4xl font-serif font-bold text-[#293B27] dark:text-white mt-2">
-              {isHindi ? 'श्रेणी अनुसार उत्पाद खोजें' : 'Shop by Category'}
-            </h2>
-            <p className="text-xs sm:text-sm text-[#4A5E48] dark:text-[#A3B1A5] mt-1.5 max-w-2xl">
-              {isHindi
-                ? `पारंपरिक संहिताओं के अनुसार तैयार ${categories.length} प्रामाणिक आयुर्वेदिक श्रेणियों का अन्वेषण करें।`
-                : `Explore ${categories.length} authentic Ayurvedic dosage categories crafted according to classical Samhita traditions.`}
-            </p>
-          </div>
-          <button
-            type="button"
-            onClick={() => navigate('/shop')}
-            className="mt-4 md:mt-0 text-xs font-bold text-[#293B27] dark:text-[#87E64C] hover:underline inline-flex items-center gap-1.5 group cursor-pointer self-start md:self-auto transition-colors"
-          >
-            <span>{isHindi ? 'सभी श्रेणियाँ देखें' : 'Explore all categories'}</span>
-            <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform duration-200" />
-          </button>
-        </ScrollReveal>
-
-        <ScrollReveal variant="line-reveal" delay={80} className="h-px w-full bg-[#E2FAD3] dark:bg-[#2E382F] mb-9" />
-
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5">
-          {categories.map((cat, index) => {
-            const catProducts = products.filter(
-              (p) => p.categorySlug === cat.slug || p.category === cat.name
-            );
-            const sampleNames = catProducts
-              .slice(0, 2)
-              .map((p) => getProductName(p))
-              .join(' · ');
-            const productTotal = catProducts.length;
-
-            const renderIcon = () => {
-              switch (cat.slug) {
-                case 'granules':
-                  return <Sparkles className="w-5 h-5" />;
-                case 'bhasma':
-                case 'rasayan':
-                  return <Flame className="w-5 h-5" />;
-                case 'guggulu':
-                  return <ShieldCheck className="w-5 h-5" />;
-                case 'loh':
-                  return <Zap className="w-5 h-5" />;
-                case 'mandur':
-                  return <Compass className="w-5 h-5" />;
-                case 'syrup':
-                  return <Droplets className="w-5 h-5" />;
-                case 'parpati':
-                  return <Layers className="w-5 h-5" />;
-                case 'pure-herbs':
-                  return <Leaf className="w-5 h-5" />;
-                case 'tablets':
-                case 'bati':
-                  return <CircleDot className="w-5 h-5" />;
-                default:
-                  return <Leaf className="w-5 h-5" />;
-              }
-            };
-
-            return (
-              <ScrollReveal
-                key={cat.id}
-                variant="fade-up"
-                delay={(index % 4) * 80}
-                className="h-full"
-              >
-                <div
-                  onClick={() => navigate(`/categories/${cat.slug}`)}
-                  className="group relative h-full p-5 sm:p-6 rounded-2xl bg-white dark:bg-[#222422] border border-[#E2FAD3] dark:border-[#343B35] hover:border-[#293B27]/45 dark:hover:border-[#87E64C]/75 hover:shadow-[0_20px_42px_-20px_rgba(41,59,39,0.22)] hover:-translate-y-1 transition-all duration-300 cursor-pointer flex flex-col justify-between"
-                >
-                  <div>
-                    <div className="flex items-center justify-between mb-4">
-                      <div className="w-11 h-11 rounded-xl bg-[#F7FEF0] dark:bg-[#19201A] border border-[#E2FAD3] dark:border-[#2E3C31] group-hover:bg-[#293B27] dark:group-hover:bg-[#87E64C] text-[#293B27] dark:text-[#87E64C] group-hover:text-[#87E64C] dark:group-hover:text-[#1F1F1F] flex items-center justify-center transition-all duration-250">
-                        {renderIcon()}
-                      </div>
-                      <span className="text-[11px] font-bold tracking-widest text-[#94A896] dark:text-[#5C6B5E] tabular-nums">
-                        {String(index + 1).padStart(2, '0')}
-                      </span>
-                    </div>
-
-                    <h3 className="text-lg font-serif font-bold text-[#293B27] dark:text-[#F5F5F5] group-hover:text-[#1F1F1F] dark:group-hover:text-[#87E64C] transition-colors leading-snug">
-                      {getCategoryName(cat)}
-                    </h3>
-
-                    <p className="text-xs text-[#4A5E48] dark:text-[#A3B1A5] line-clamp-2 mt-1.5 leading-relaxed">
-                      {getCategoryTagline(cat)}
-                    </p>
-
-                    {sampleNames && (
-                      <p className="text-[11px] text-[#6B7E6D] dark:text-[#88998B] mt-3 pt-2.5 border-t border-dashed border-[#E2FAD3] dark:border-[#2F3730] line-clamp-1">
-                        {sampleNames}
-                      </p>
-                    )}
-                  </div>
-
-                  <div className="mt-4 pt-3 border-t border-[#E2FAD3] dark:border-[#343B35] flex items-center justify-between text-xs font-semibold">
-                    <span className="text-[11px] font-semibold text-[#556857] dark:text-[#A3B1A5] group-hover:text-[#293B27] dark:group-hover:text-[#87E64C] tabular-nums transition-colors">
-                      {productTotal}{' '}
-                      {isHindi ? 'उत्पाद' : productTotal === 1 ? 'Formulation' : 'Formulations'}
-                    </span>
-                    <span className="inline-flex items-center gap-1 text-[#293B27] dark:text-[#87E64C] font-bold">
-                      <span className="text-[11px]">{isHindi ? 'देखें' : 'Explore'}</span>
-                      <ArrowRight className="w-3.5 h-3.5 group-hover:translate-x-1 transition-transform duration-200" />
-                    </span>
-                  </div>
-                </div>
-              </ScrollReveal>
-            );
-          })}
-        </div>
-      </section>
+      <CategoriesGridSection />
 
       {/* ========================================================================= */}
       {/* 4. BESTSELLING PRODUCTS + DIRECT WHATSAPP ORDERING STRIP                  */}
@@ -449,9 +330,10 @@ export const HomePage: React.FC = () => {
             <div className="inline-flex items-center gap-1 p-1 rounded-xl bg-[#F7FEF0] dark:bg-[#1A1E1B] border border-[#E2FAD3] dark:border-[#343B35] overflow-x-auto max-w-full [scrollbar-width:none]">
               {[
                 { id: 'all' as const, label: isHindi ? 'सभी लोकप्रिय' : 'All Best Sellers' },
-                { id: 'bati' as const, label: isHindi ? 'गोलियाँ एवं वटी' : 'Tablets' },
-                { id: 'granules' as const, label: isHindi ? 'ग्रैन्यूल्स व चूर्ण' : 'Granules' },
-                { id: 'herbs' as const, label: isHindi ? 'भस्म व शुद्ध जड़ी-बूटियाँ' : 'Pure Herbs & Bhasma' },
+                { id: 'patent' as const, label: isHindi ? 'पेटेंट' : 'Patent' },
+                { id: 'bati-goli' as const, label: isHindi ? 'वटी-गोली' : 'Bati-Goli' },
+                { id: 'churna' as const, label: isHindi ? 'चूर्ण' : 'Churna' },
+                { id: 'single-herbs-powder' as const, label: isHindi ? 'एकल जड़ी-बूटी चूर्ण' : 'Single Herbs Powder' },
               ].map((tab) => (
                 <button
                   key={tab.id}

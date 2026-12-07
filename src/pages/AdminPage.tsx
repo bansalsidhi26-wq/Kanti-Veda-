@@ -318,8 +318,8 @@ export const AdminPage: React.FC = () => {
       name: '',
       sanskritName: '',
       subtitle: '',
-      category: categories[0]?.name || 'Bati',
-      categorySlug: categories[0]?.slug || 'bati',
+      category: categories[0]?.name || 'Patent',
+      categorySlug: categories[0]?.slug || 'patent',
       mrp: defaultMrp,
       discountPercentage: defaultDiscount,
       price: calculateFinalPrice(defaultMrp, defaultDiscount),
@@ -381,7 +381,7 @@ export const AdminPage: React.FC = () => {
     try {
       // Find category slug
       const matchedCat = categories.find((c) => c.name === editingProduct.category);
-      const catSlug = matchedCat?.slug || editingProduct.categorySlug || 'tablets';
+      const catSlug = matchedCat?.slug || editingProduct.categorySlug || 'patent';
       const mrp = Math.max(1, Math.round(Number(editingProduct.mrp ?? editingProduct.price ?? 0)));
       const discountPercentage = Math.max(
         0,
@@ -1444,7 +1444,7 @@ export const AdminPage: React.FC = () => {
                     Ayurvedic Category Architecture
                   </h2>
                   <p className="text-xs text-[#5C6E5A] mt-0.5">
-                    Classical categories (Granules, Bhasma, Guggulu, Loh, Mandur, Parpati, Pure Herbs, Bati). Reorder categories to update live navigation dropdown.
+                    All 13 official Kanti Veda Ayurvedic categories (Patent, Gold Preparations, Bhasma & Pishti, Qupipakva, Ras-Rasayan, Bati-Goli, Loh-Mandur, Parpati, Churna, Single Herbs Powder, Aveleh Pak, Ark, Ashava-Arishta). Reorder categories to update live navigation.
                   </p>
                 </div>
 
@@ -2638,7 +2638,7 @@ export const AdminPage: React.FC = () => {
                       setEditingProduct({
                         ...editingProduct,
                         category: e.target.value,
-                        categorySlug: selected?.slug || 'bati',
+                        categorySlug: selected?.slug || 'patent',
                       });
                     }}
                     className="w-full px-3 py-2 rounded-xl border border-[#E2EBDC] text-xs font-bold text-[#1F1F1F] bg-white cursor-pointer"
