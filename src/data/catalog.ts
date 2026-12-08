@@ -5,8 +5,8 @@ import { SHEET2_CATEGORIES, SHEET2_PRODUCTS } from './sheet2Products.ts';
 export const BRAND_INFO = {
   name: 'Kanti Veda',
   officialName: 'Kantiveda Ayurved',
-  tagline: 'Ayurveda ka anmol khazana',
-  taglineHi: 'Ayurveda ka anmol khazana',
+  tagline: 'Ayurveda Ka Anmol Khazana',
+  taglineHi: 'Ayurveda Ka Anmol Khazana',
   vision: 'Taking Ayurveda to Every Home',
   customerCare: '+91 9896565400',
   customerCareTel: '+919896565400',
@@ -15,8 +15,7 @@ export const BRAND_INFO = {
   instagramHandle: '@kanti_veda_official',
   instagramUrl: 'https://www.instagram.com/kanti_veda_official/',
   email: 'kantiveda02@gmail.com',
-  freeShippingThreshold: 999,
-  announcementText: 'NO CASH ON DELIVERY | FREE SHIPPING ON ORDERS OF ₹999 OR MORE',
+  announcementText: 'NO CASH ON DELIVERY | SHIPPING CHARGES DEPEND ON YOUR DELIVERY LOCATION',
 };
 
 export const CATEGORIES: Category[] = [
@@ -1217,40 +1216,19 @@ export const BLOG_ARTICLES: BlogArticle[] = [
 
 export const GENERAL_FAQS: { category: string; items: ProductFaq[] }[] = [
   {
-    category: 'Products',
-    items: [
-      {
-        question: 'What types of Ayurvedic products does Kanti Veda offer?',
-        answer: 'Kanti Veda offers a curated catalog of classical Ayurvedic formulations and pure single-herb powders across Tablets (Bati), Granules & Churnas, Pure Herbs, Bhasma, Loh, Parpati, Rasayan, and Syrups—crafted in alignment with traditional Ayurvedic knowledge.'
-      },
-      {
-        question: 'Where can I find product ingredients, pack size, and usage information?',
-        answer: 'Each product detail page lists pack size, category, product description, available ingredient details, usage guidance, storage instructions, and precautions. Complete batch details and full ingredient declarations are also printed directly on the sealed product packaging.'
-      },
-      {
-        question: 'How should I store Kanti Veda Ayurvedic products?',
-        answer: 'Store all tablets, powders, granules, and syrups in a cool, dry place away from direct sunlight, kitchen steam, and moisture. Always keep the cap or lid tightly closed after each use, use a dry spoon for powders, and keep out of reach of children.'
-      },
-      {
-        question: 'Can I use Ayurvedic products alongside other ongoing medicines?',
-        answer: 'If you are taking prescription medications, managing a medical condition, pregnant, or nursing, please consult your primary physician or a qualified Ayurvedic practitioner (B.A.M.S.) before introducing any herbal preparation into your routine.'
-      }
-    ]
-  },
-  {
     category: 'Orders',
     items: [
       {
         question: 'How can I place an order on Kanti Veda?',
-        answer: 'All orders are placed conveniently via WhatsApp. Add your chosen formulations to your Shopping Bag (or click "Order on WhatsApp" directly on any product), and you will be connected to our official WhatsApp desk (+91 9896565400) with a pre-filled itemized order summary for direct confirmation.'
+        answer: 'You can browse our catalog, select the quantities you need, add products to your Shopping Bag, and proceed to Checkout—or click "Order on WhatsApp" directly on any product page. Your itemized order summary and delivery details are sent to our official WhatsApp desk (+91 9896565400) for direct confirmation.'
       },
       {
-        question: 'How can I check my order status after ordering?',
-        answer: 'Once your order is confirmed on WhatsApp (+91 9896565400), our support team shares confirmation and courier tracking updates directly on WhatsApp. Registered customers can also view recorded order summaries inside their My Account dashboard.'
+        question: 'How can I track my order after placing it?',
+        answer: 'Once your order is confirmed and dispatched by our team, dispatch confirmation and courier tracking updates are shared directly with you via WhatsApp (+91 9896565400). You can also reach out to our customer support team anytime with your order reference for a status update.'
       },
       {
         question: 'Can I modify or cancel my order after placing it?',
-        answer: 'Yes. You may request an order modification or cancellation before your parcel is dispatched from our facility by messaging us promptly on WhatsApp (+91 9896565400) or calling our support desk with your order details.'
+        answer: 'Yes. You may request an order modification or cancellation prior to dispatch by contacting our team promptly on WhatsApp (+91 9896565400) or by calling our customer care number with your order reference.'
       }
     ]
   },
@@ -1258,20 +1236,16 @@ export const GENERAL_FAQS: { category: string; items: ProductFaq[] }[] = [
     category: 'Shipping',
     items: [
       {
+        question: 'How are shipping charges calculated?',
+        answer: 'Shipping charges depend on your delivery location. The applicable shipping charges will be calculated and displayed at checkout.'
+      },
+      {
+        question: 'How does my delivery location affect shipping?',
+        answer: 'Delivery serviceability, transit distance, courier zone, and applicable shipping charges vary based on your delivery address and postal PIN code. Shipping charges depend on your delivery location. The applicable shipping charges will be calculated and displayed at checkout, and our team confirms all final details clearly with you before payment and dispatch.'
+      },
+      {
         question: 'Do you deliver Kanti Veda products across India?',
-        answer: 'Yes, Kanti Veda ships across India to serviceable postal pincodes through trusted courier and postal delivery networks.'
-      },
-      {
-        question: 'How much are the shipping charges? Is free shipping available?',
-        answer: 'Orders totaling ₹999 or above qualify for Free Standard Shipping across India. For orders below ₹999, standard shipping charges (typically ₹69) are confirmed clearly during your WhatsApp order verification.'
-      },
-      {
-        question: 'How long does dispatch and delivery usually take?',
-        answer: 'Confirmed orders are typically packed and dispatched within 24 to 48 business hours. Standard delivery takes 3 to 7 business days depending on your city, state, and regional courier transit timelines.'
-      },
-      {
-        question: 'What should I do if my shipment is delayed?',
-        answer: 'If your parcel takes longer than the estimated delivery window, message us on WhatsApp or call +91 9896565400 with your order reference. Our team will coordinate directly with the courier partner to assist you.'
+        answer: 'Yes, Kanti Veda delivers to serviceable postal PIN codes across India through reliable courier and postal delivery networks. If you would like to verify serviceability for your PIN code before ordering, please contact us on WhatsApp at +91 9896565400.'
       }
     ]
   },
@@ -1280,49 +1254,40 @@ export const GENERAL_FAQS: { category: string; items: ProductFaq[] }[] = [
     items: [
       {
         question: 'What payment methods are accepted?',
-        answer: 'Because orders are confirmed directly via our official WhatsApp desk (+91 9896565400), our team shares verified prepaid payment details (such as UPI or bank transfer) once your itemized cart and delivery address are confirmed.'
+        answer: 'All orders are confirmed directly through our official WhatsApp desk (+91 9896565400). Once your itemized cart, delivery address, and applicable shipping charges are confirmed, our team shares verified prepaid payment instructions.'
       },
       {
         question: 'Is Cash on Delivery (COD) available?',
-        answer: 'No. Kanti Veda currently operates on a prepaid-only basis (No COD). All orders are confirmed and settled directly through our official WhatsApp support channel (+91 9896565400) prior to dispatch.'
+        answer: 'No. Kanti Veda operates on a prepaid-only basis (No Cash on Delivery). Orders are confirmed and arranged directly through our official WhatsApp support channel (+91 9896565400) before dispatch.'
       },
       {
-        question: 'Are product prices inclusive of applicable discounts?',
-        answer: 'Yes. Every product card and product page transparently displays both the discounted offer price and the original MRP, along with your total savings before you send your order via WhatsApp.'
+        question: 'Are product prices shown clearly before ordering?',
+        answer: 'Yes. Every product card, product page, cart, and order summary transparently displays the current offer price, original MRP where applicable, and your product subtotal before you place an order.'
       }
     ]
   },
   {
-    category: 'Returns and Refunds',
+    category: 'Products & Policies',
     items: [
       {
-        question: 'What is Kanti Veda’s return and refund policy?',
-        answer: 'Because our products are Ayurvedic wellness and personal care formulations, we accept return or replacement requests within 7 days of delivery for items that arrive damaged, defective, leaked, or incorrect in their original, untampered, sealed packaging.'
+        question: 'What types of Ayurvedic products does Kanti Veda offer?',
+        answer: 'Kanti Veda offers classical Ayurvedic formulations and pure single-herb powders across Patent, Gold Preparations, Bhasma & Pishti, Qupipakva, Ras-Rasayan, Bati-Goli, Loh-Mandur, Parpati, Churna, Single Herbs Powder, Aveleh Pak, Ark, and Ashava-Arishta.'
       },
       {
-        question: 'What should I do if I receive a damaged or wrong product?',
-        answer: 'Please take clear photographs or a short unboxing video showing the outer package and product condition, and share them within 7 days via WhatsApp (+91 9896565400) or email (kantiveda02@gmail.com) along with your order details so we can arrange a prompt replacement or refund.'
+        question: 'Where can I find product ingredients, pack size, and usage information?',
+        answer: 'Each product detail page lists pack size, category, product description, available ingredient details, usage guidance, storage instructions, and precautions. Complete batch information and label declarations are printed directly on the sealed product packaging.'
       },
       {
-        question: 'Are opened or partially used Ayurvedic packs eligible for return?',
-        answer: 'For safety, hygiene, and product integrity reasons, opened, unsealed, or partially consumed packs cannot be returned unless they arrived damaged or defective upon delivery.'
-      }
-    ]
-  },
-  {
-    category: 'Account and Website',
-    items: [
-      {
-        question: 'Do I need an account to browse or order products?',
-        answer: 'No. You can freely browse the entire catalog, save favorites to your Wishlist, build your Shopping Bag, and place orders via WhatsApp without creating an account. Signing in allows you to keep your profile and saved wishlist preferences synced in your browser.'
+        question: 'How should I store Kanti Veda Ayurvedic products?',
+        answer: 'Store all tablets, powders, granules, and formulations in a cool, dry place away from direct sunlight and moisture. Keep containers tightly closed after each use, use a dry spoon for powders, and keep out of reach of children.'
       },
       {
-        question: 'How do I save products for later using the Wishlist?',
-        answer: 'Click the heart icon on any product card or product detail page to save it to your Wishlist. You can view your saved items anytime from the header heart icon and move individual items or your entire wishlist straight into your Shopping Bag.'
+        question: 'What should I do if I receive a damaged, leaked, or incorrect item?',
+        answer: 'Because Ayurvedic formulations are healthcare and personal care items, opened or unsealed products are generally not eligible for return for hygiene and safety reasons. If an item arrives damaged, leaked, or incorrect in transit, please contact our support team promptly on WhatsApp (+91 9896565400) or email (kantiveda02@gmail.com) with clear photos and your order details so we can review and assist you.'
       },
       {
-        question: 'Can I browse the website in Hindi or switch themes?',
-        answer: 'Yes. Use the language switcher (EN / हिंदी) and light/dark theme toggle in the top header to personalize your reading experience on both desktop and mobile.'
+        question: 'Can I use Ayurvedic products alongside other ongoing medicines?',
+        answer: 'If you are taking prescription medications, managing a medical condition, pregnant, or nursing, please consult your physician or a qualified B.A.M.S. Ayurvedic doctor before starting any herbal formulation.'
       }
     ]
   },
@@ -1330,16 +1295,16 @@ export const GENERAL_FAQS: { category: string; items: ProductFaq[] }[] = [
     category: 'Customer Support',
     items: [
       {
-        question: 'How can I contact the Kanti Veda customer support team?',
-        answer: 'You can reach our official customer support desk via WhatsApp or Phone at +91 9896565400, by Email at kantiveda02@gmail.com, on Instagram (@kanti_veda_official), or through our website’s Contact Us page.'
+        question: 'How can I contact Kanti Veda customer support?',
+        answer: 'You can reach Kanti Veda directly via Phone or WhatsApp at +91 9896565400, by Email at kantiveda02@gmail.com, on Instagram (@kanti_veda_official), or through our Contact Us page.'
       },
       {
-        question: 'What are your customer support hours?',
-        answer: 'Our support team is available Monday to Saturday, from 9:00 AM to 6:00 PM IST. Messages received outside working hours are answered promptly on the next business day.'
+        question: 'Can I ask for guidance before choosing a product?',
+        answer: 'Yes. You can message our team on WhatsApp (+91 9896565400) or email kantiveda02@gmail.com for assistance navigating our product catalog, pack sizes, or ordering process. For clinical diagnosis or personalized medical treatment, always consult a qualified B.A.M.S. doctor or registered medical practitioner.'
       },
       {
-        question: 'Can I ask for guidance before selecting a product?',
-        answer: 'Yes. You can message our team on WhatsApp (+91 9896565400) for help navigating our product catalog, pack sizes, or dosage forms. For clinical diagnosis or personalized medical treatment, we always advise consulting a qualified B.A.M.S. doctor.'
+        question: 'Do I need an account to browse or place an order?',
+        answer: 'No. You can browse all products, save favorites to your Wishlist, manage your Shopping Bag, and place orders via WhatsApp without creating an account. Creating an account lets you keep your profile and saved items accessible.'
       }
     ]
   }

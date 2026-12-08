@@ -19,6 +19,7 @@ import {
 } from 'lucide-react';
 import { WhatsAppIcon } from '../components/common/WhatsAppIcon';
 import { buildCartWhatsAppMessage, openWhatsAppOrder } from '../utils/whatsapp';
+import { getShippingPolicyMessage, getShippingShortLabel } from '../utils/shipping';
 import { useLanguage } from '../context/LanguageContext';
 
 export const CartPage: React.FC = () => {
@@ -58,8 +59,8 @@ export const CartPage: React.FC = () => {
     }
   };
 
-  const isFreeShipping = (subtotal - discount) >= 999;
-  const amountNeededForFreeShipping = Math.max(0, 999 - (subtotal - discount));
+  const shippingPolicyText = getShippingPolicyMessage(isHindi);
+  const shippingShortLabel = getShippingShortLabel(isHindi);
 
   const handleOrderOnWhatsApp = () => {
     const message = buildCartWhatsAppMessage(items, subtotal, discount, shippingFee, {
@@ -135,33 +136,19 @@ export const CartPage: React.FC = () => {
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
         {/* Left Column: Cart Items List */}
         <div className="lg:col-span-8 space-y-4">
-          {/* Free Shipping Alert (₹999 or more Rule) */}
-          <div className="p-3.5 rounded-xl bg-white dark:bg-[#242424] border border-[#E2EBDC] dark:border-[#3A3A3A] flex items-center justify-between text-xs shadow-xs">
-            {isFreeShipping ? (
-              <span className="text-[#293B27] dark:text-[#87E64C] font-semibold flex items-center gap-1.5">
-                <ShieldCheck className="w-4 h-4 text-[#87E64C] shrink-0" />
-                <span>
-                  {isHindi
-                    ? "बधाई हो! आपने मुफ़्त डिलीवरी अनलॉक कर ली है!"
-                    : "Congratulations! You've unlocked FREE SHIPPING!"}
-                </span>
-              </span>
-            ) : (
-              <span className="text-[#1F1F1F] dark:text-[#F5F5F5]">
-                {isHindi ? (
-                  <>
-                    मुफ़्त डिलीवरी अनलॉक करने के लिए <strong className="text-[#293B27] dark:text-[#87E64C]">₹{amountNeededForFreeShipping}</strong> और जोड़ें!
-                  </>
-                ) : (
-                  <>
-                    Add <strong className="text-[#293B27] dark:text-[#87E64C]">₹{amountNeededForFreeShipping}</strong> more to unlock FREE SHIPPING!
-                  </>
-                )}
-              </span>
-            )}
-            <span className="text-[11px] text-[#5C6E5A] dark:text-[#A0AFA0] font-medium shrink-0 ml-2">
-              {isHindi ? 'न्यूनतम: ₹999' : 'Threshold: ₹999'}
-            </span>
+          {/* Location-Based Shipping Policy Notice */}
+          <div className="p-4 rounded-2xl bg-[#F9FFF5] dark:bg-[#1E251E] border border-[#E2FAD3] dark:border-[#2E3C2B] flex items-start gap-3 text-xs shadow-2xs">
+            <div className="w-8 h-8 rounded-xl bg-[#E2FAD3] dark:bg-[#293B27] text-[#293B27] dark:text-[#87E64C] flex items-center justify-center shrink-0 mt-0.5">
+              <Truck className="w-4 h-4" />
+            </div>
+            <div className="space-y-0.5">
+              <p className="font-bold text-[#293B27] dark:text-[#87E64C]">
+                {isHindi ? 'शिपिंग जानकारी' : 'Shipping Information'}
+              </p>
+              <p className="text-[#3A4D38] dark:text-[#D4E4CF] leading-relaxed">
+                {shippingPolicyText}
+              </p>
+            </div>
           </div>
 
           <div className="space-y-3">
@@ -383,28 +370,23 @@ export const CartPage: React.FC = () => {
                   <span className="tabular-nums">-₹{discount}</span>
                 </div>
               )}
-              <div className="flex justify-between items-center">
-                <span>{isHindi ? 'शिपिंग शुल्क' : 'Shipping'}</span>
-                <span>
-                  {isFreeShipping ? (
-                    <span className="text-[#293B27] dark:text-[#87E64C] font-bold">
-                      {isHindi ? 'मुफ़्त (₹999 या अधिक पर)' : 'FREE (Orders of ₹999 or more)'}
-                    </span>
-                  ) : (
-                    <span className="text-xs text-[#1F1F1F] dark:text-white font-semibold">
-                      {isHindi ? `₹${shippingFee} (मानक डिलीवरी)` : `₹${shippingFee} (Standard Delivery)`}
-                    </span>
-                  )}
+              <div className="flex justify-between items-center gap-2">
+                <span>{isHindi ? 'शिपिंग शुल्क' : 'Shipping Charges'}</span>
+                <span className="text-[11px] font-semibold text-[#293B27] dark:text-[#87E64C] text-right">
+                  {shippingShortLabel}
                 </span>
               </div>
               <div className="flex justify-between text-base font-bold text-[#1F1F1F] dark:text-[#FFFFFF] pt-2 border-t border-[#E2EBDC]/60 dark:border-[#3A3A3A]">
-                <span>{isHindi ? 'कुल देय राशि' : 'Final Payable Amount'}</span>
+                <span>{isHindi ? 'उत्पाद देय उप-कुल' : 'Product Payable Subtotal'}</span>
                 <span className="text-lg text-[#293B27] dark:text-[#87E64C] tabular-nums">
                   ₹{total}
                 </span>
               </div>
+              <p className="text-[11px] leading-relaxed text-[#4A5E48] dark:text-[#A0AFA0] bg-[#F9FFF5] dark:bg-[#1C221C] px-3 py-2 rounded-xl border border-[#E2FAD3] dark:border-[#2E3C2B]">
+                {shippingPolicyText}
+              </p>
               {totalSavings > 0 && (
-                <div className="flex justify-between items-center text-xs font-bold text-[#293B27] dark:text-[#87E64C] bg-[#F7FEF0] dark:bg-[#19281A] px-3 py-2 rounded-xl border border-[#DFEBDA] dark:border-[#2E4630]">
+                <div className="flex justify-between items-center text-xs font-bold text-[#293B27] dark:text-[#87E64C] bg-[#F9FFF5] dark:bg-[#19281A] px-3 py-2 rounded-xl border border-[#DFEBDA] dark:border-[#2E4630]">
                   <span>{isHindi ? 'आपकी कुल बचत' : 'Your Total Savings'}</span>
                   <span className="tabular-nums">₹{totalSavings}</span>
                 </div>

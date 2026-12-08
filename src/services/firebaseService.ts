@@ -331,7 +331,7 @@ export async function fetchSiteContentFromFirestore(): Promise<SiteContent | nul
 export async function saveSiteContentToFirestore(content: Partial<SiteContent>): Promise<boolean> {
   const path = 'siteContent/main';
   const payload: Record<string, unknown> = {
-    heroTitle: clampString(content.heroTitle, 160, 'Ayurved Ka Anmol Khazana') || 'Ayurved Ka Anmol Khazana',
+    heroTitle: clampString(content.heroTitle, 160, 'Ayurveda Ka Anmol Khazana') || 'Ayurveda Ka Anmol Khazana',
     customerCarePhone: clampString(content.customerCarePhone, 40, '+91 9896565400') || '+91 9896565400',
     customerCareEmail: clampString(content.customerCareEmail, 160, 'kantiveda02@gmail.com') || 'kantiveda02@gmail.com',
     updatedAt: serverTimestamp(),

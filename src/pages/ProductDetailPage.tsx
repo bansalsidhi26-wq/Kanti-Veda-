@@ -32,6 +32,7 @@ import {
 } from 'lucide-react';
 import { WhatsAppIcon } from '../components/common/WhatsAppIcon';
 import { buildSingleProductWhatsAppMessage, openWhatsAppOrder } from '../utils/whatsapp';
+import { getShippingPolicyMessage } from '../utils/shipping';
 import { getEffectiveDiscountPercentage } from '../utils/pricing';
 
 interface ProductDetailPageProps {
@@ -335,47 +336,16 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({ productSlu
               )}
             </div>
 
-            {/* Shipping Eligibility Status */}
-            <div className="p-3 rounded-xl bg-[#F7FEF0] dark:bg-[#1E1E1E] border border-[#E2FAD3] dark:border-[#3A3A3A] space-y-1.5 text-xs">
-              <div className="flex items-center gap-2 font-medium text-[#293B27] dark:text-[#87E64C]">
-                <Truck className="w-4 h-4 text-[#87E64C] shrink-0" />
-                <span>
-                  {roundedPrice * quantity >= 999 ? (
-                    <strong className="text-[#293B27] dark:text-[#87E64C]">
-                      {isHindi
-                        ? 'बधाई हो! आपने मुफ़्त डिलीवरी अनलॉक कर ली है!'
-                        : "Congratulations! You've unlocked FREE SHIPPING!"}
-                    </strong>
-                  ) : (
-                    <span>
-                      {isHindi ? (
-                        <>
-                          मुफ़्त डिलीवरी अनलॉक करने के लिए{' '}
-                          <strong className="text-[#293B27] dark:text-[#87E64C]">
-                            ₹{Math.max(0, 999 - roundedPrice * quantity)}
-                          </strong>{' '}
-                          और जोड़ें!
-                        </>
-                      ) : (
-                        <>
-                          Add{' '}
-                          <strong className="text-[#293B27] dark:text-[#87E64C]">
-                            ₹{Math.max(0, 999 - roundedPrice * quantity)}
-                          </strong>{' '}
-                          more to unlock FREE SHIPPING!
-                        </>
-                      )}
-                    </span>
-                  )}
-                </span>
-              </div>
-              <div className="flex items-center gap-1.5 text-[11px] text-[#5C6E5A] dark:text-[#A0AFA0]">
-                <span className="w-1.5 h-1.5 rounded-full bg-[#293B27] dark:bg-[#87E64C]" />
-                <span>
-                  {isHindi
-                    ? '₹999 या अधिक के ऑर्डर पर पूरे भारत में मुफ़्त डिलीवरी उपलब्ध है।'
-                    : 'Free shipping applies on orders of ₹999 or more across India.'}
-                </span>
+            {/* Location-Based Shipping Policy Notice */}
+            <div className="p-3.5 rounded-xl bg-[#F9FFF5] dark:bg-[#1E1E1E] border border-[#E2FAD3] dark:border-[#3A3A3A] flex items-start gap-2.5 text-xs">
+              <Truck className="w-4 h-4 text-[#293B27] dark:text-[#87E64C] shrink-0 mt-0.5" />
+              <div className="space-y-0.5">
+                <p className="font-bold text-[#293B27] dark:text-[#87E64C]">
+                  {isHindi ? 'शिपिंग नीति' : 'Shipping Policy'}
+                </p>
+                <p className="text-[11px] sm:text-xs text-[#3A4D38] dark:text-[#D4E4CF] leading-relaxed">
+                  {getShippingPolicyMessage(isHindi)}
+                </p>
               </div>
             </div>
 
@@ -482,11 +452,15 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({ productSlu
 
           {/* Delivery & Advisory Highlights */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 pt-2">
-            <div className="p-3 rounded-xl bg-[#F7FEF0] dark:bg-[#1E1E1E] border border-[#E2FAD3] dark:border-[#3A3A3A] flex items-center gap-2.5 text-xs text-[#1F1F1F] dark:text-[#F5F5F5]">
+            <div className="p-3 rounded-xl bg-[#F9FFF5] dark:bg-[#1E1E1E] border border-[#E2FAD3] dark:border-[#3A3A3A] flex items-center gap-2.5 text-xs text-[#1F1F1F] dark:text-[#F5F5F5]">
               <Truck className="w-4 h-4 text-[#293B27] dark:text-[#87E64C] flex-shrink-0" />
-              <span>{t('trust.panIndia', 'Pan-India Delivery in 3–7 business days')}</span>
+              <span>
+                {isHindi
+                  ? 'भारत भर के सेवेबल पिन कोड्स पर डिलीवरी उपलब्ध'
+                  : 'Pan-India delivery to serviceable PIN codes'}
+              </span>
             </div>
-            <div className="p-3 rounded-xl bg-[#F7FEF0] dark:bg-[#1E1E1E] border border-[#E2FAD3] dark:border-[#3A3A3A] flex items-center gap-2.5 text-xs text-[#1F1F1F] dark:text-[#F5F5F5]">
+            <div className="p-3 rounded-xl bg-[#F9FFF5] dark:bg-[#1E1E1E] border border-[#E2FAD3] dark:border-[#3A3A3A] flex items-center gap-2.5 text-xs text-[#1F1F1F] dark:text-[#F5F5F5]">
               <ShieldCheck className="w-4 h-4 text-[#293B27] dark:text-[#87E64C] flex-shrink-0" />
               <span>{t('trust.ayurvedicExperts', 'Formulation guided by B.A.M.S. doctors')}</span>
             </div>
@@ -847,10 +821,8 @@ export const ProductDetailPage: React.FC<ProductDetailPageProps> = ({ productSlu
                     <div className="text-2xl font-serif font-bold text-[#293B27] dark:text-[#87E64C] tabular-nums">
                       ₹{fbtTotal}
                     </div>
-                    <p className="text-[11px] text-[#4A5E48] dark:text-[#A3B1A5]">
-                      {fbtTotal >= 999
-                        ? 'Qualifies for complimentary pan-India shipping.'
-                        : `Add ₹${999 - fbtTotal} more to unlock free shipping.`}
+                    <p className="text-[11px] text-[#4A5E48] dark:text-[#A3B1A5] leading-relaxed">
+                      {getShippingPolicyMessage(isHindi)}
                     </p>
                   </div>
 

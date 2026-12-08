@@ -530,11 +530,11 @@ const INITIAL_INVENTORY_LOGS = [
 ];
 
 const INITIAL_SITE_CONTENT = {
-  heroTitle: 'Ayurved Ka Anmol Khazana',
+  heroTitle: 'Ayurveda Ka Anmol Khazana',
   heroSubtitle: 'Taking Ayurveda to Every Home',
   heroTagline: 'Pure, classical herbo-mineral preparations and doctor-guided formulations crafted strictly in accordance with authentic Charaka, Sushruta, and Sharangdhara Samhitas.',
   heroBadge: 'Classical Ayurvedic Formulations & Authentic Pharmacopeia',
-  announcementText: 'Namaste! Free Pan-India Delivery on all Ayurvedic orders above ₹999. Formulated under guidance of B.A.M.S. Acharyas.',
+  announcementText: 'NO CASH ON DELIVERY | SHIPPING CHARGES DEPEND ON YOUR DELIVERY LOCATION',
   announcementActive: true,
   announcementLink: '/shop',
   customerCarePhone: BRAND_INFO.customerCare,
@@ -545,19 +545,19 @@ const INITIAL_SITE_CONTENT = {
     {
       id: 'faq-1',
       question: 'Are Kanti Veda formulations prepared according to classical Ayurvedic texts?',
-      answer: 'Yes. All classical formulations—including Chandraprabha Bati, Agnitundi Bati, Mahatriphala Ghrit, and Dadimashtak Churna—are prepared according to referenced Samhitas (Charaka Samhita, Sharangdhara Samhita, and Bhaishajya Ratnavali) without synthetic additives or artificial colorants.',
+      answer: 'Yes. Classical formulations are prepared following referenced Ayurvedic traditions with carefully selected botanical ingredients and without artificial additives.',
       category: 'Formulations',
     },
     {
       id: 'faq-2',
-      question: 'How does Kanti Veda handle quality assurance and heavy metal testing?',
-      answer: 'Every botanical raw ingredient undergoes identity verification, organoleptic analysis, and classical Shodhana (purification) processes. Finished herbo-mineral batches undergo strict testing to ensure compliance with Ayurvedic Pharmacopoeia of India standards.',
+      question: 'How does Kanti Veda uphold product quality and consistency?',
+      answer: 'Every raw herb and formulation follows disciplined quality evaluation, clean handling, and standardized preparation processes overseen by experienced Ayurvedic advisors.',
       category: 'Quality',
     },
     {
       id: 'faq-3',
-      question: 'What is the standard shipping timeline across India?',
-      answer: 'Orders are dispatched within 24 to 48 business hours via leading express couriers. Standard delivery timeline ranges from 3 to 7 business days depending on delivery pincode.',
+      question: 'How are shipping charges calculated?',
+      answer: 'Shipping charges depend on your delivery location. The applicable shipping charges will be calculated and displayed at checkout.',
       category: 'Shipping',
     },
   ],

@@ -275,18 +275,18 @@ export const AyurvedicHeroSplit: React.FC = () => {
   //   that fades cleanly to transparent over the right focal photography so products stay vibrant
   const adaptiveOverlayClasses =
     currentBrightness === 'bright'
-      ? 'bg-gradient-to-b from-[#F7FEF0]/72 via-[#F7FEF0]/54 to-[#F7FEF0]/68 md:bg-gradient-to-r md:from-[#F7FEF0]/82 md:via-[#F7FEF0]/50 md:via-45% md:to-transparent dark:from-[#121713]/78 dark:via-[#121713]/56 dark:to-[#121713]/68 md:dark:from-[#121713]/84 md:dark:via-[#121713]/54 md:dark:to-transparent'
+      ? 'bg-gradient-to-b from-[#F9FFF5]/78 via-[#F9FFF5]/60 to-[#F9FFF5]/74 md:bg-gradient-to-r md:from-[#F9FFF5]/88 md:via-[#F9FFF5]/56 md:via-46% md:to-transparent dark:from-[#121713]/80 dark:via-[#121713]/58 dark:to-[#121713]/70 md:dark:from-[#121713]/86 md:dark:via-[#121713]/56 md:dark:to-transparent'
       : currentBrightness === 'dark'
-        ? 'bg-gradient-to-b from-[#F7FEF0]/84 via-[#F7FEF0]/68 to-[#F7FEF0]/78 md:bg-gradient-to-r md:from-[#F7FEF0]/92 md:via-[#F7FEF0]/72 md:via-42% lg:via-[#F7FEF0]/66 lg:via-40% md:to-transparent md:to-72% dark:from-[#121713]/82 dark:via-[#121713]/64 dark:to-[#121713]/76 md:dark:from-[#121713]/88 md:dark:via-[#121713]/62 md:dark:via-42% md:dark:to-transparent md:dark:to-72%'
-        : 'bg-gradient-to-b from-[#F7FEF0]/78 via-[#F7FEF0]/60 to-[#F7FEF0]/72 md:bg-gradient-to-r md:from-[#F7FEF0]/86 md:via-[#F7FEF0]/58 md:via-44% md:to-transparent md:to-70% dark:from-[#121713]/80 dark:via-[#121713]/58 dark:to-[#121713]/70 md:dark:from-[#121713]/86 md:dark:via-[#121713]/56 md:dark:to-transparent md:dark:to-70%';
+        ? 'bg-gradient-to-b from-[#F9FFF5]/88 via-[#F9FFF5]/72 to-[#F9FFF5]/82 md:bg-gradient-to-r md:from-[#F9FFF5]/94 md:via-[#F9FFF5]/76 md:via-44% lg:via-[#F9FFF5]/70 lg:via-42% md:to-transparent md:to-74% dark:from-[#121713]/84 dark:via-[#121713]/66 dark:to-[#121713]/78 md:dark:from-[#121713]/90 md:dark:via-[#121713]/64 md:dark:via-44% md:dark:to-transparent md:dark:to-74%'
+        : 'bg-gradient-to-b from-[#F9FFF5]/82 via-[#F9FFF5]/64 to-[#F9FFF5]/76 md:bg-gradient-to-r md:from-[#F9FFF5]/90 md:via-[#F9FFF5]/62 md:via-45% md:to-transparent md:to-72% dark:from-[#121713]/82 dark:via-[#121713]/60 dark:to-[#121713]/72 md:dark:from-[#121713]/88 md:dark:via-[#121713]/58 md:dark:to-transparent md:dark:to-72%';
 
   const trustHighlights = [
     {
       icon: Truck,
-      title: isHindi ? 'मुफ़्त डिलीवरी (₹999+)' : 'Free Shipping (₹999+)',
+      title: isHindi ? 'संपूर्ण भारत में डिलीवरी' : 'Pan-India Delivery',
       subtitle: isHindi
-        ? '₹999 या अधिक के सभी ऑर्डरों पर पूरे भारत में डिलीवरी'
-        : 'Complimentary pan-India delivery on orders ₹999 & above',
+        ? 'शिपिंग शुल्क आपके डिलीवरी स्थान पर निर्भर करता है'
+        : 'Shipping charges calculated by delivery location at checkout',
     },
     {
       icon: Leaf,
@@ -317,7 +317,7 @@ export const AyurvedicHeroSplit: React.FC = () => {
   return (
     <section
       aria-label="Kanti Veda Hero Showcase"
-      className="relative w-full border-b border-[#E2FAD3] dark:border-[#2E382F] bg-[#F7FEF0] dark:bg-[#121212]"
+      className="relative w-full border-b border-[#E2FAD3] dark:border-[#2E382F] bg-[#F9FFF5] dark:bg-[#121212]"
     >
       {/* ================================================================= */}
       {/* FULL-BACKGROUND 10-IMAGE AUTOMATIC HERO SLIDER STAGE              */}
@@ -466,7 +466,7 @@ export const AyurvedicHeroSplit: React.FC = () => {
           aria-hidden="true"
         />
         <div
-          className="absolute inset-0 z-10 pointer-events-none bg-gradient-to-t from-[#F7FEF0]/62 via-transparent via-30% to-[#F7FEF0]/14 dark:from-[#121713]/72 dark:via-transparent dark:via-30% dark:to-[#121713]/20"
+          className="absolute inset-0 z-10 pointer-events-none bg-gradient-to-t from-[#F9FFF5]/66 via-transparent via-30% to-[#F9FFF5]/16 dark:from-[#121713]/72 dark:via-transparent dark:via-30% dark:to-[#121713]/20"
           aria-hidden="true"
         />
 

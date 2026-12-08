@@ -506,11 +506,10 @@ export const Header: React.FC = () => {
           <div className="container mx-auto flex items-center justify-between gap-4 overflow-x-auto [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
             {/* Main Announcement */}
             <div className="flex items-center gap-2 whitespace-nowrap shrink-0 text-[11px] sm:text-xs">
-              <span className="w-1.5 h-1.5 rounded-full bg-[#87E64C] animate-pulse shrink-0" aria-hidden="true" />
               <span className="font-bold tracking-wider uppercase text-[#87E64C]">
                 {isHindi
-                  ? 'कैश ऑन डिलीवरी उपलब्ध नहीं | ₹999 या अधिक के ऑर्डर पर मुफ़्त डिलीवरी'
-                  : 'NO CASH ON DELIVERY | FREE SHIPPING ON ORDERS OF ₹999 OR MORE'}
+                  ? 'कैश ऑन डिलीवरी उपलब्ध नहीं | शिपिंग शुल्क आपके डिलीवरी स्थान पर निर्भर करता है'
+                  : 'NO CASH ON DELIVERY | SHIPPING CHARGES DEPEND ON YOUR DELIVERY LOCATION'}
               </span>
             </div>
 

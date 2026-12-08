@@ -192,8 +192,8 @@ export const HomePage: React.FC = () => {
       num: '03',
       title: isHindi ? 'पुष्टि एवं भारत-व्यापी डिलीवरी' : 'Direct Confirmation & Dispatch',
       desc: isHindi
-        ? 'हमारी टीम तुरंत पुष्टि करती है; ₹999 या अधिक के ऑर्डर पर मुफ़्त डिलीवरी।'
-        : 'Our team confirms your order personally with transparent payment details and free shipping on ₹999+.',
+        ? 'हमारी टीम आपके ऑर्डर, डिलीवरी स्थान के अनुसार शिपिंग शुल्क और भुगतान विवरण की स्पष्ट पुष्टि करती है।'
+        : 'Our team confirms your order personally along with applicable location-based shipping charges and transparent payment details.',
     },
   ];
 
@@ -254,7 +254,7 @@ export const HomePage: React.FC = () => {
       >
         <ScrollReveal
           variant="fade-up"
-          className="rounded-3xl bg-[#F7FEF0] dark:bg-[#1B231A] border border-[#E2FAD3] dark:border-[#2E3C2B] px-6 py-10 sm:px-12 sm:py-14"
+          className="rounded-3xl bg-[#F9FFF5] dark:bg-[#1B231A] border border-[#E2FAD3] dark:border-[#2E3C2B] px-6 py-10 sm:px-12 sm:py-14"
         >
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-center">
             <div className="lg:col-span-8 space-y-3.5">
@@ -265,7 +265,7 @@ export const HomePage: React.FC = () => {
               <h2 className="text-3xl sm:text-4xl font-serif font-bold text-[#293B27] dark:text-white leading-tight">
                 {isHindi
                   ? 'कांतिवेदा — आयुर्वेद का अनमोल खजाना'
-                  : 'Kanti Veda — Ayurveda ka Anmol Khazana'}
+                  : 'Kanti Veda — Ayurveda Ka Anmol Khazana'}
               </h2>
               <p className="text-sm sm:text-base text-[#3A4D38] dark:text-[#C9D8C5] leading-relaxed max-w-3xl">
                 {isHindi
@@ -603,7 +603,7 @@ export const HomePage: React.FC = () => {
                       {isHindi ? 'गुणवत्ता एवं ग्राहक विश्वास' : 'Quality & Customer Trust'}
                     </strong>
                     {isHindi
-                      ? 'पारदर्शी पैकेजिंग, मुफ़्त डिलीवरी (₹999+) और सीधा व्हाट्सएप सहयोग।'
+                      ? 'पारदर्शी पैकेजिंग, प्राकृतिक उत्पाद और सीधा व्हाट्सएप सहयोग।'
                       : 'Transparent packaging, natural formulations, and personal support.'}
                   </span>
                 </div>

@@ -3806,15 +3806,15 @@
     }
   ],
   "siteContent": {
-    "heroTitle": "Ayurved Ka Anmol Khazana",
+    "heroTitle": "Ayurveda Ka Anmol Khazana",
     "heroSubtitle": "Taking Ayurveda to Every Home",
     "heroTagline": "Pure, classical herbo-mineral preparations and doctor-guided formulations crafted strictly in accordance with authentic Charaka, Sushruta, and Sharangdhara Samhitas.",
     "heroBadge": "Classical Ayurvedic Formulations & Authentic Pharmacopeia",
-    "announcementText": "Namaste! Free Pan-India Delivery on all Ayurvedic orders above ₹999. Formulated under guidance of B.A.M.S. Acharyas.",
+    "announcementText": "NO CASH ON DELIVERY | SHIPPING CHARGES DEPEND ON YOUR DELIVERY LOCATION",
     "announcementActive": true,
     "announcementLink": "/shop",
     "customerCarePhone": "+91 9896565400",
-    "customerCareWhatsapp": "919896565400",
+    "customerCareWhatsapp": "9198965400",
     "customerCareEmail": "kantiveda02@gmail.com",
     "aboutUsSnippet": "Kantiveda Ayurved was founded with a singular conviction: taking genuine, unadulterated Ayurveda to every home. Every classical tablet, medicated oil, and calcined herbo-mineral formulation is prepared following rigorous Samhita protocols.",
     "faqs": [
@@ -3826,14 +3826,14 @@
       },
       {
         "id": "faq-2",
-        "question": "How does Kanti Veda handle quality assurance and heavy metal testing?",
-        "answer": "Every botanical raw ingredient undergoes identity verification, organoleptic analysis, and classical Shodhana (purification) processes. Finished herbo-mineral batches undergo strict testing to ensure compliance with Ayurvedic Pharmacopoeia of India standards.",
+        "question": "How does Kanti Veda handle quality assurance and testing?",
+        "answer": "Every botanical raw ingredient undergoes identity verification, organoleptic analysis, and classical Shodhana (purification) processes. Finished batches are evaluated carefully to maintain classical purity and safety standards.",
         "category": "Quality"
       },
       {
         "id": "faq-3",
-        "question": "What is the standard shipping timeline across India?",
-        "answer": "Orders are dispatched within 24 to 48 business hours via leading express couriers. Standard delivery timeline ranges from 3 to 7 business days depending on delivery pincode.",
+        "question": "How are shipping charges calculated?",
+        "answer": "Shipping charges depend on your delivery location. The applicable shipping charges will be calculated and displayed at checkout.",
         "category": "Shipping"
       }
     ]

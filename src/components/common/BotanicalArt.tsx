@@ -72,7 +72,7 @@ export const BotanicalApothecaryHero: React.FC<{ className?: string }> = ({ clas
           Discover the Timeless Treasure of Ayurveda
         </h1>
         <p className="text-sm md:text-base text-[#D4E4CF] font-light leading-relaxed mb-4">
-          “Ayurved Ka Anmol Khazana” — Authentic Ayurvedic healthcare, herbal wellness, and natural personal care formulations guided by traditional wisdom and expert practitioners.
+          “Ayurveda Ka Anmol Khazana” — Authentic Ayurvedic healthcare, herbal wellness, and natural personal care formulations guided by traditional wisdom and expert practitioners.
         </p>
         <div className="flex flex-wrap items-center gap-3 text-xs text-[#87E64C]">
           <span className="flex items-center gap-1.5">

@@ -84,7 +84,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, className = '
     >
       <div>
         {/* Visual Box with Floating Wishlist, Discount & Stock Status */}
-        <div className="cursor-pointer overflow-hidden rounded-xl border border-[#DFEBDA]/80 dark:border-[#343B35] bg-[#F7FEF0] dark:bg-[#191C1A] mb-3.5 relative">
+        <div className="cursor-pointer overflow-hidden rounded-xl border border-[#DFEBDA]/80 dark:border-[#343B35] bg-[#F9FFF5] dark:bg-[#191C1A] mb-3.5 relative">
           <div className="transition-transform duration-500 ease-[cubic-bezier(0.22,1,0.36,1)] group-hover:scale-[1.06]">
             <ProductVisual
               type={product.illustrationType}
@@ -178,7 +178,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, className = '
 
       {/* Pricing & Interactive Action Zone */}
       <div className="pt-3 border-t border-[#DFEBDA] dark:border-[#343B35] mt-1 space-y-2.5">
-        {/* Pricing & Free Shipping / Cart Count Indicator */}
+        {/* Pricing & Cart Count Indicator */}
         <div className="flex items-baseline justify-between gap-2">
           <div className="flex items-baseline gap-2">
             <span className="text-lg font-bold text-[#293B27] dark:text-[#87E64C] tabular-nums">
@@ -195,11 +195,7 @@ export const ProductCard: React.FC<ProductCardProps> = ({ product, className = '
               ? isHindi
                 ? `बैग में: ${cartQty}`
                 : `In Cart: ${cartQty}`
-              : roundedPrice >= 999
-                ? isHindi
-                  ? 'मुफ़्त डिलीवरी'
-                  : 'Free Shipping'
-                : t('cta.inclusiveTaxes', 'Incl. of all taxes')}
+              : t('cta.inclusiveTaxes', 'Incl. of all taxes')}
           </span>
         </div>
 

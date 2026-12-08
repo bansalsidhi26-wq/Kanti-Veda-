@@ -4,12 +4,13 @@
 
 :root {
   --theme-bg-main: #FFFFFF;
-  --theme-bg-secondary: #F7FEF0;
+  --theme-bg-secondary: #F9FFF5;
+  --theme-bg-accent: #E2FAD3;
   --theme-text-main: #1F1F1F;
   --theme-text-muted: #556857;
-  --theme-heading: #24452D;
+  --theme-heading: #293B27;
   --theme-card: #FFFFFF;
-  --theme-card-subtle: #FAFDF7;
+  --theme-card-subtle: #F9FFF5;
   --theme-border: #DFEBDA;
   --theme-border-strong: #BDD3B7;
   --theme-primary: #87E64C;
@@ -19,6 +20,7 @@
 html.dark {
   --theme-bg-main: #121212;
   --theme-bg-secondary: #1E1E1E;
+  --theme-bg-accent: #1E2E1B;
   --theme-text-main: #F5F5F5;
   --theme-text-muted: #9E9E9E;
   --theme-heading: #FFFFFF;
@@ -32,11 +34,12 @@ html.dark {
 
 @theme {
   --color-brand-primary: #87E64C;
-  --color-brand-cream: #F7FEF0;
+  --color-brand-cream: #F9FFF5;
+  --color-brand-soft: #E2FAD3;
   --color-brand-dark: #1F1F1F;
-  --color-brand-forest: #24452D;
-  --color-brand-forest-light: #315A3C;
-  --color-brand-forest-dark: #193220;
+  --color-brand-forest: #293B27;
+  --color-brand-forest-light: #355033;
+  --color-brand-forest-dark: #1C291B;
   --color-brand-surface: #FFFFFF;
   --color-brand-muted: #556857;
   --color-brand-border: #DFEBDA;
@@ -52,7 +55,7 @@ html.dark {
   html {
     scroll-behavior: smooth;
     font-family: var(--font-sans);
-    background-color: #F7FEF0;
+    background-color: #F9FFF5;
     color-scheme: light;
     -webkit-font-smoothing: antialiased;
     -moz-osx-font-smoothing: grayscale;

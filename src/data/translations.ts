@@ -8,11 +8,11 @@ export const TRANSLATIONS: Record<string, { en: string; hi: string }> = {
   // Brand & Identity
   'brand.name': { en: 'Kanti Veda', hi: 'कांतिवेदा' },
   'brand.officialName': { en: 'Kantiveda Ayurved', hi: 'कांतिवेदा आयुर्वेद' },
-  'brand.tagline': { en: 'Ayurveda ka anmol khazana', hi: 'Ayurveda ka anmol khazana' },
+  'brand.tagline': { en: 'Ayurveda Ka Anmol Khazana', hi: 'Ayurveda Ka Anmol Khazana' },
   'brand.vision': { en: 'Taking Ayurveda to Every Home', hi: 'हर घर तक आयुर्वेद पहुँचाना' },
   'brand.announcement': {
-    en: 'NO CASH ON DELIVERY | FREE SHIPPING ON ORDERS OF ₹999 OR MORE',
-    hi: 'कैश ऑन डिलीवरी उपलब्ध नहीं | ₹999 या अधिक के ऑर्डर पर मुफ़्त डिलीवरी'
+    en: 'NO CASH ON DELIVERY | SHIPPING CHARGES DEPEND ON YOUR DELIVERY LOCATION',
+    hi: 'कैश ऑन डिलीवरी उपलब्ध नहीं | शिपिंग शुल्क आपके डिलीवरी स्थान पर निर्भर करता है'
   },
   'brand.customerCare': { en: 'Customer Care', hi: 'ग्राहक सेवा सहायता' },
 
@@ -65,17 +65,17 @@ export const TRANSLATIONS: Record<string, { en: string; hi: string }> = {
   'cta.total': { en: 'Order Total', hi: 'अंतिम कुल' },
   'cta.discount': { en: 'Discount', hi: 'छूट' },
   'cta.shipping': { en: 'Shipping', hi: 'डिलीवरी शुल्क' },
-  'cta.freeShipping': { en: 'FREE (Orders of ₹999 or more)', hi: 'मुफ़्त (₹999 या अधिक पर)' },
-  'cta.standardShipping': { en: '₹60 (Standard Delivery)', hi: '₹60 (मानक डिलीवरी शुल्क)' },
+  'cta.freeShipping': { en: 'Calculated based on delivery location', hi: 'डिलीवरी स्थान के अनुसार' },
+  'cta.standardShipping': { en: 'Calculated based on delivery location', hi: 'डिलीवरी स्थान के अनुसार' },
   'cta.noCod': { en: 'NO CASH ON DELIVERY (NO COD)', hi: 'कैश ऑन डिलीवरी उपलब्ध नहीं (NO COD)' },
   'cta.noCodDesc': {
-    en: 'Orders are placed exclusively via WhatsApp (+91 9896565400). Payment arrangements and delivery timeline are confirmed directly with our team.',
-    hi: 'सभी ऑर्डर केवल व्हाट्सएप (+91 9896565400) द्वारा बुक किए जाते हैं। भुगतान व डिलीवरी की पुष्टि हमारी टीम द्वारा व्हाट्सएप पर सीधे की जाती है।'
+    en: 'Orders are placed via WhatsApp (+91 9896565400). Applicable shipping charges and payment arrangements are confirmed directly with our team.',
+    hi: 'सभी ऑर्डर व्हाट्सएप (+91 9896565400) द्वारा कन्फर्म किए जाते हैं। लागू शिपिंग शुल्क व भुगतान की पुष्टि हमारी टीम द्वारा सीधे की जाती है।'
   },
 
   // Homepage Specific
   'home.badge': { en: '100% Classical & Genuine Ayurveda', hi: '100% प्रामाणिक शास्त्रीय आयुर्वेद' },
-  'home.heroTitle': { en: 'Ayurveda ka anmol khazana', hi: 'Ayurveda ka anmol khazana' },
+  'home.heroTitle': { en: 'Ayurveda Ka Anmol Khazana', hi: 'Ayurveda Ka Anmol Khazana' },
   'home.heroSubtitle': {
     en: 'Authentic classical formulations, potent herbal churnas, therapeutic medicated tailas, and daily vitality Rasayanas prepared under the guidance of experienced Ayurvedic Vaidyas.',
     hi: 'अनुभवी वैद्यों व बी.ए.एम.एस. डॉक्टरों के मार्गदर्शन में निर्मित प्रामाणिक शास्त्रीय योग, गुणकारी चूर्ण, औषधीय तैल एवं दैनिक ओजस रस रसायन।'
@@ -87,9 +87,9 @@ export const TRANSLATIONS: Record<string, { en: string; hi: string }> = {
   'home.trust2Title': { en: 'Direct WhatsApp Ordering', hi: 'व्हाट्सएप द्वारा सीधा ऑर्डर' },
   'home.trust2Desc': { en: 'Instant communication with customer support on +91 9896565400.', hi: '+91 9896565400 पर हमारी टीम से सीधा संवाद व त्वरित सहायता।' },
   'home.trust3Title': { en: 'Pan-India Delivery', hi: 'संपूर्ण भारत में डिलीवरी' },
-  'home.trust3Desc': { en: 'Carefully packaged and delivered to serviceable pincodes across India.', hi: 'सुरक्षित पैकेजिंग के साथ भारत के सभी सेवेबल पिन कोड्स पर 3-7 दिनों में डिलीवरी।' },
-  'home.trust4Title': { en: 'Pure Botanical Botanicals', hi: 'शुद्ध वनौषधि घटक' },
-  'home.trust4Desc': { en: 'Sustainably sourced, micro-tested raw botanicals without harsh fillers.', hi: 'प्राकृतिक, रसायन-मुक्त और गुणवत्ता-परीक्षित दुर्लभ जड़ी-बूटियाँ।' },
+  'home.trust3Desc': { en: 'Carefully packaged and delivered to serviceable pincodes across India.', hi: 'सुरक्षित पैकेजिंग के साथ भारत के सेवेबल पिन कोड्स पर डिलीवरी।' },
+  'home.trust4Title': { en: 'Pure Botanical Ingredients', hi: 'शुद्ध वनौषधि घटक' },
+  'home.trust4Desc': { en: 'Sustainably sourced, quality-checked raw botanicals without harsh fillers.', hi: 'प्राकृतिक, रसायन-मुक्त और गुणवत्ता-परीक्षित जड़ी-बूटियाँ।' },
 
   'home.categoriesSectionTitle': { en: 'Explore by Dosage Form & Category', hi: 'औषधीय श्रेणी अनुसार खोजें' },
   'home.categoriesSectionSubtitle': {
@@ -143,12 +143,12 @@ export const TRANSLATIONS: Record<string, { en: string; hi: string }> = {
     hi: 'हमारे समय-परीक्षित शास्त्रीय योग और हर्बल उत्पादों का अवलोकन करें।'
   },
   'cart.qualifyFree': {
-    en: "Congratulations! You've unlocked FREE SHIPPING!",
-    hi: 'बधाई हो! आपने मुफ़्त डिलीवरी अनलॉक कर ली है!'
+    en: 'Shipping charges depend on your delivery location. The applicable shipping charges will be calculated and displayed at checkout.',
+    hi: 'शिपिंग शुल्क आपके डिलीवरी स्थान पर निर्भर करता है। लागू शिपिंग शुल्क चेकआउट के समय गणना कर प्रदर्शित किया जाएगा।'
   },
   'cart.addMoreFree': {
-    en: 'Add more to unlock FREE SHIPPING!',
-    hi: 'मुफ़्त डिलीवरी अनलॉक करने के लिए और जोड़ें!'
+    en: 'Shipping charges depend on your delivery location. The applicable shipping charges will be calculated and displayed at checkout.',
+    hi: 'शिपिंग शुल्क आपके डिलीवरी स्थान पर निर्भर करता है। लागू शिपिंग शुल्क चेकआउट के समय गणना कर प्रदर्शित किया जाएगा।'
   },
   'cart.couponTip': {
     en: 'Tip: Use AYURVED10 for 10% off.',

@@ -11,10 +11,14 @@ import {
   openWhatsAppOrder, 
   getWhatsAppOrderUrl,
   WHATSAPP_PHONE_DISPLAY,
-  WHATSAPP_NUMBER,
-  FREE_SHIPPING_THRESHOLD,
-  STANDARD_SHIPPING_FEE
+  WHATSAPP_NUMBER
 } from '../utils/whatsapp';
+import {
+  getShippingPolicyMessage,
+  getShippingShortLabel,
+  SHIPPING_CHECKOUT_NOTE,
+  SHIPPING_CHECKOUT_NOTE_HI,
+} from '../utils/shipping';
 import { 
   ShieldCheck, 
   ChevronRight, 
@@ -95,7 +99,9 @@ export const CheckoutPage: React.FC = () => {
   const [lastGeneratedMessage, setLastGeneratedMessage] = useState('');
   const [copiedText, setCopiedText] = useState(false);
 
-  const isFreeShipping = (subtotal - discount) >= FREE_SHIPPING_THRESHOLD;
+  const shippingPolicyText = getShippingPolicyMessage(isHindi);
+  const shippingShortLabel = getShippingShortLabel(isHindi);
+  const shippingCheckoutNote = isHindi ? SHIPPING_CHECKOUT_NOTE_HI : SHIPPING_CHECKOUT_NOTE;
 
   if (items.length === 0 && !hasOpenedWhatsApp) {
     return (
@@ -313,7 +319,7 @@ export const CheckoutPage: React.FC = () => {
       {hasOpenedWhatsApp ? (
         <div className="max-w-3xl mx-auto space-y-6">
           <div className="p-6 sm:p-8 rounded-3xl bg-white dark:bg-[#242424] border-2 border-[#87E64C]/60 shadow-lg space-y-6 text-center">
-            <div className="w-16 h-16 rounded-full bg-[#87E64C]/20 border border-[#87E64C]/40 flex items-center justify-center text-[#293B27] dark:text-[#87E64C] mx-auto animate-pulse">
+            <div className="w-16 h-16 rounded-full bg-[#87E64C]/20 border border-[#87E64C]/40 flex items-center justify-center text-[#293B27] dark:text-[#87E64C] mx-auto">
               <WhatsAppIcon className="w-8 h-8 text-[#293B27] dark:text-[#87E64C]" />
             </div>
 
@@ -622,20 +628,18 @@ export const CheckoutPage: React.FC = () => {
                 </p>
               </div>
 
-              {/* Free Shipping Highlight */}
-              <div className="p-3.5 rounded-xl bg-[#F7FEF0] dark:bg-[#1E1E1E] border border-[#E2EBDC] dark:border-[#3A3A3A] text-xs text-[#293B27] dark:text-[#87E64C] flex items-center gap-2.5">
-                <Truck className="w-4 h-4 shrink-0 text-[#293B27] dark:text-[#87E64C]" />
-                <span className="text-[11px] leading-relaxed">
-                  {isHindi ? (
-                    <>
-                      <strong>शिपिंग नियम:</strong> ₹999 या उससे अधिक के ऑर्डर पर पूरे भारत में <strong>मुफ़्त डिलीवरी</strong> उपलब्ध है। ₹999 से कम के ऑर्डर पर मानक डिलीवरी शुल्क ₹{STANDARD_SHIPPING_FEE} है।
-                    </>
-                  ) : (
-                    <>
-                      <strong>Shipping Rule:</strong> Orders of ₹999 or more enjoy <strong>Free Delivery</strong> pan-India. For orders below ₹999, standard delivery is ₹{STANDARD_SHIPPING_FEE}.
-                    </>
-                  )}
-                </span>
+              {/* Location-Based Shipping Policy Notice */}
+              <div className="p-4 rounded-xl bg-[#F9FFF5] dark:bg-[#1E1E1E] border border-[#E2FAD3] dark:border-[#3A3A3A] text-xs text-[#293B27] dark:text-[#D4E4CF] flex items-start gap-2.5">
+                <Truck className="w-4 h-4 shrink-0 text-[#293B27] dark:text-[#87E64C] mt-0.5" />
+                <div className="space-y-1">
+                  <p className="font-bold text-[#293B27] dark:text-[#87E64C]">
+                    {isHindi ? 'शिपिंग शुल्क नीति' : 'Shipping Policy'}
+                  </p>
+                  <p className="text-[11px] leading-relaxed">{shippingPolicyText}</p>
+                  <p className="text-[11px] leading-relaxed text-[#5C6E5A] dark:text-[#A0AFA0]">
+                    {shippingCheckoutNote}
+                  </p>
+                </div>
               </div>
             </div>
           </div>
@@ -733,26 +737,21 @@ export const CheckoutPage: React.FC = () => {
                     <span className="tabular-nums">-₹{discount}</span>
                   </div>
                 )}
-                <div className="flex justify-between items-center">
+                <div className="flex justify-between items-center gap-2">
                   <span>{isHindi ? 'शिपिंग शुल्क' : 'Shipping Charges'}</span>
-                  <span>
-                    {isFreeShipping ? (
-                      <span className="text-[#293B27] dark:text-[#87E64C] font-bold">
-                        {isHindi ? 'मुफ़्त (₹999 या अधिक पर)' : 'FREE (Orders of ₹999 or more)'}
-                      </span>
-                    ) : (
-                      <span className="text-[#1F1F1F] dark:text-white font-semibold">
-                        {isHindi ? `₹${shippingFee} (मानक)` : `₹${shippingFee} (Standard)`}
-                      </span>
-                    )}
+                  <span className="text-[11px] font-semibold text-[#293B27] dark:text-[#87E64C] text-right">
+                    {shippingShortLabel}
                   </span>
                 </div>
                 <div className="flex justify-between text-base font-bold text-[#1F1F1F] dark:text-white pt-2 border-t border-[#E2EBDC] dark:border-[#3A3A3A]">
-                  <span>{isHindi ? 'अंतिम कुल ऑर्डर राशि' : 'Final Order Total'}</span>
+                  <span>{isHindi ? 'उत्पाद देय राशि' : 'Product Payable Total'}</span>
                   <span className="text-xl text-[#293B27] dark:text-[#87E64C] tabular-nums font-mono">
                     ₹{total}
                   </span>
                 </div>
+                <p className="text-[11px] leading-relaxed text-[#4A5E48] dark:text-[#A0AFA0] bg-[#F9FFF5] dark:bg-[#1B221B] px-3 py-2 rounded-xl border border-[#E2FAD3] dark:border-[#2E3C2B]">
+                  {shippingPolicyText}
+                </p>
               </div>
 
               {/* Terms and Medical Disclaimer Agreement */}

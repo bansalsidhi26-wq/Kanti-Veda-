@@ -80,16 +80,20 @@ const AppContent: React.FC = () => {
         desc = `${prod.name}: ${prod.subtitle}. 100% botanical ingredients under Ayurveda doctor guidance.`;
       }
     } else if (currentPath === '/cart') {
-      title = `Shopping Bag (${BRAND_INFO.name})`;
+      title = `Shopping Bag | ${BRAND_INFO.name}`;
+      desc = 'Review your selected Kanti Veda Ayurvedic formulations before checkout. Shipping charges depend on your delivery location.';
     } else if (currentPath === '/wishlist') {
       title = `My Saved Formulations & Wishlist | ${BRAND_INFO.name}`;
       desc = 'View your saved Ayurvedic formulations, herbal remedies, and personal care products.';
     } else if (currentPath === '/checkout') {
       title = `Secure Checkout | ${BRAND_INFO.name}`;
+      desc = 'Complete your Kanti Veda Ayurvedic order securely. Applicable shipping charges are calculated based on your delivery location.';
     } else if (currentPath.startsWith('/order-confirmation')) {
       title = `Order Confirmed | ${BRAND_INFO.name}`;
+      desc = 'View your Kanti Veda Ayurvedic order reference, summary, and WhatsApp order confirmation details.';
     } else if (currentPath === '/account') {
       title = `My Account & Orders | ${BRAND_INFO.name}`;
+      desc = 'Manage your Kanti Veda profile, saved delivery addresses, and Ayurvedic order history.';
     } else if (currentPath === '/about-us') {
       title = `About Us — Taking Ayurveda to Every Home | ${BRAND_INFO.name}`;
       desc = 'Discover Kantiveda Ayurved, our vision of Taking Ayurveda to Every Home, and our 14 specialized natural health and wellness offerings.';
@@ -111,22 +115,28 @@ const AppContent: React.FC = () => {
       desc = 'Get in touch with Kanti Veda customer care via phone, WhatsApp, or email.';
     } else if (currentPath === '/faq') {
       title = `Frequently Asked Questions | ${BRAND_INFO.name}`;
+      desc = 'Answers to common questions about ordering, shipping charges by delivery location, payment policy, order tracking, and Kanti Veda Ayurvedic products.';
     } else if (currentPath === '/admin/login') {
       title = `Admin Login — Kantiveda Ayurved Security`;
+      desc = 'Authorized administrator access portal for Kantiveda Ayurved.';
     } else if (currentPath === '/admin' || currentPath.startsWith('/admin')) {
       title = `Admin Operations Console — Kantiveda Ayurved`;
+      desc = 'Storefront operations and catalog management portal for Kantiveda Ayurved.';
     } else if (currentPath === '/medical-disclaimer') {
       title = `Terms & Medical Disclaimer | ${BRAND_INFO.name}`;
       desc = 'Read the official Terms and Medical Disclaimer for Kantiveda Ayurved regarding Ayurvedic wellness products and informational content.';
     } else if (currentPath === '/privacy-policy') {
       title = `Privacy Policy | ${BRAND_INFO.name}`;
+      desc = 'Learn how Kanti Veda (Kantiveda Ayurved) handles, protects, and uses customer information for order fulfillment and support.';
     } else if (currentPath === '/terms-and-conditions') {
       title = `Terms & Conditions | ${BRAND_INFO.name}`;
       desc = 'Read the Terms & Conditions for Kanti Veda (Kantiveda Ayurved) covering website usage, pricing, WhatsApp ordering, shipping, privacy, and legal jurisdiction.';
     } else if (currentPath === '/shipping-policy') {
       title = `Shipping & Delivery Policy | ${BRAND_INFO.name}`;
+      desc = 'Shipping charges depend on your delivery location. The applicable shipping charges will be calculated and displayed at checkout.';
     } else if (currentPath === '/return-refund-policy') {
       title = `Return & Refund Policy | ${BRAND_INFO.name}`;
+      desc = 'Review Kanti Veda return, cancellation, damaged-item reporting, and refund policy guidelines for Ayurvedic healthcare orders.';
     }
 
     document.title = title;
@@ -399,7 +409,7 @@ const AppContent: React.FC = () => {
   const isAdminRoute = currentPath === '/admin' || currentPath.startsWith('/admin');
   if (isAdminRoute) {
     return (
-      <div className="min-h-screen bg-[#F7FEF0] dark:bg-[#121212] text-[#1F1F1F] dark:text-[#F5F5F5]">
+      <div className="min-h-screen bg-[#F9FFF5] dark:bg-[#121212] text-[#1F1F1F] dark:text-[#F5F5F5]">
         <ErrorBoundary level="section" sectionName="Admin Workspace">
           {renderRoute()}
         </ErrorBoundary>
@@ -408,7 +418,7 @@ const AppContent: React.FC = () => {
   }
 
   return (
-    <div className="min-h-screen flex flex-col bg-[#F7FEF0] dark:bg-[#121212] text-[#1F1F1F] dark:text-[#F5F5F5] selection:bg-[#87E64C] selection:text-[#1F1F1F] animate-fade-in">
+    <div className="min-h-screen flex flex-col bg-[#F9FFF5] dark:bg-[#121212] text-[#1F1F1F] dark:text-[#F5F5F5] selection:bg-[#87E64C] selection:text-[#1F1F1F] animate-fade-in">
       <BrandedPreloader />
       <Header />
       <main key={currentPath} className="flex-1 overflow-x-clip animate-page-enter">

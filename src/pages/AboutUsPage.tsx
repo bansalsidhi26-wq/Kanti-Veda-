@@ -141,7 +141,7 @@ export const AboutUsPage: React.FC = () => {
           description:
             'Traditional Guggulu and classical herbal preparations formulated to support joint comfort and everyday mobility.',
           icon: Bone,
-          route: '/categories/guggulu',
+          route: '/shop?q=ortho',
         },
         {
           number: '05',
@@ -149,7 +149,7 @@ export const AboutUsPage: React.FC = () => {
           description:
             'Ayurvedic wellness formulations designed to support neck, spine, and musculoskeletal ease alongside guided care.',
           icon: Stethoscope,
-          route: '/categories/guggulu',
+          route: '/shop?category=patent',
         },
         {
           number: '06',

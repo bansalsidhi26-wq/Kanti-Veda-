@@ -171,10 +171,9 @@ export const CartProvider: React.FC<{ children: React.ReactNode }> = ({ children
 
   const totalSavings = productSavings + discount;
 
-  // Shipping rule: subtotal >= 999 is Free Shipping; < 999 is standard ₹60
-  const isFreeShipping = (subtotal - discount) >= 999;
-  const shippingFee = items.length > 0 ? (isFreeShipping ? 0 : 60) : 0;
-  const total = Math.max(0, Math.round(subtotal - discount + shippingFee));
+  // Shipping charges depend on delivery location; never add an unverified flat fee to the cart total.
+  const shippingFee = 0;
+  const total = Math.max(0, Math.round(subtotal - discount));
 
   const applyCoupon = (code: string): boolean => {
     const trimmed = code.trim().toUpperCase();

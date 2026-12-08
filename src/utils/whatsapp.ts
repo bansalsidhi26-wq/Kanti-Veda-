@@ -1,17 +1,14 @@
 import { Product, CartItem } from '../data/types';
+import {
+  SHIPPING_POLICY_MESSAGE,
+  SHIPPING_POLICY_MESSAGE_HI,
+  SHIPPING_LABEL_SHORT,
+  SHIPPING_LABEL_SHORT_HI,
+} from './shipping';
 
 export const WHATSAPP_NUMBER = '919896565400';
 export const WHATSAPP_PHONE_DISPLAY = '+91 9896565400';
 export const WHATSAPP_LINK_BASE = 'https://wa.me/919896565400';
-export const FREE_SHIPPING_THRESHOLD = 999;
-export const STANDARD_SHIPPING_FEE = 60;
-
-export interface ShippingEligibility {
-  isFreeShipping: boolean;
-  shippingFee: number;
-  shippingLabel: string;
-  orderTotalText: string;
-}
 
 export interface DeliveryDetails {
   name?: string;
@@ -25,33 +22,8 @@ export interface DeliveryDetails {
 }
 
 /**
- * Calculates shipping eligibility per the strict rules:
- * - Cart subtotal of ₹999 or above (>= 999) qualifies for Free Shipping.
- * - Cart subtotal below ₹999 (< 999) incurs standard nominal shipping (₹60).
- * - Clearly displayed before order submission.
- */
-export function getShippingEligibility(subtotal: number, isHindi = false): ShippingEligibility {
-  if (subtotal >= FREE_SHIPPING_THRESHOLD) {
-    return {
-      isFreeShipping: true,
-      shippingFee: 0,
-      shippingLabel: isHindi ? 'मुफ़्त (₹999 या अधिक पर)' : 'FREE (Orders of ₹999 or more)',
-      orderTotalText: `₹${subtotal.toLocaleString('en-IN')}`,
-    };
-  }
-
-  return {
-    isFreeShipping: false,
-    shippingFee: STANDARD_SHIPPING_FEE,
-    shippingLabel: isHindi
-      ? `₹${STANDARD_SHIPPING_FEE} (मानक डिलीवरी शुल्क)`
-      : `₹${STANDARD_SHIPPING_FEE} (Standard Delivery across India)`,
-    orderTotalText: `₹${(subtotal + STANDARD_SHIPPING_FEE).toLocaleString('en-IN')}`,
-  };
-}
-
-/**
  * Generates dynamically pre-filled WhatsApp message for a single product order.
+ * Shipping charges are never hardcoded or invented; they depend on delivery location.
  */
 export function buildSingleProductWhatsAppMessage(
   product: Product,
@@ -61,14 +33,16 @@ export function buildSingleProductWhatsAppMessage(
   const isHindi = deliveryDetails?.lang === 'hi';
   const unitPrice = Math.round(product.price);
   const productTotal = Math.round(unitPrice * quantity);
-  const shipping = getShippingEligibility(productTotal, isHindi);
-  const finalTotal = Math.round(productTotal + shipping.shippingFee);
 
   const fullAddress = [
     deliveryDetails?.address,
     deliveryDetails?.city,
-    deliveryDetails?.state ? `${deliveryDetails.state}${deliveryDetails?.pincode ? ` - ${deliveryDetails.pincode}` : ''}` : deliveryDetails?.pincode,
-  ].filter(Boolean).join(', ');
+    deliveryDetails?.state
+      ? `${deliveryDetails.state}${deliveryDetails?.pincode ? ` - ${deliveryDetails.pincode}` : ''}`
+      : deliveryDetails?.pincode,
+  ]
+    .filter(Boolean)
+    .join(', ');
 
   if (isHindi) {
     const lines = [
@@ -91,19 +65,18 @@ export function buildSingleProductWhatsAppMessage(
       `   • मात्रा: ${quantity} × ₹${unitPrice.toLocaleString('en-IN')} = ₹${productTotal.toLocaleString('en-IN')}`,
       '',
       '💰 *बिलिंग विवरण (Billing Summary):*',
-      `• उत्पाद उप-कुल (Subtotal): ₹${productTotal.toLocaleString('en-IN')}`,
-      `• शिपिंग शुल्क: ${shipping.shippingLabel}`,
-      `• *अंतिम कुल ऑर्डर राशि: ₹${finalTotal.toLocaleString('en-IN')}*`,
+      `• उत्पाद उप-कुल (Product Subtotal): ₹${productTotal.toLocaleString('en-IN')}`,
+      `• शिपिंग शुल्क: ${SHIPPING_LABEL_SHORT_HI}`,
+      `• *उत्पाद देय राशि (शिपिंग को छोड़कर): ₹${productTotal.toLocaleString('en-IN')}*`,
+      `• शिपिंग नीति: ${SHIPPING_POLICY_MESSAGE_HI}`,
       '',
-      ...(deliveryDetails?.notes?.trim() ? [
-        '📝 *विशेष निर्देश / परामर्श नोट:*',
-        `• ${deliveryDetails.notes.trim()}`,
-        '',
-      ] : []),
+      ...(deliveryDetails?.notes?.trim()
+        ? ['📝 *विशेष निर्देश / परामर्श नोट:*', `• ${deliveryDetails.notes.trim()}`, '']
+        : []),
       '--------------------------------',
       '✅ *ऑर्डर माध्यम:* केवल आधिकारिक व्हाट्सएप (+91 9896565400)',
-      'ℹ️ *सूचना:* कैश ऑन डिलीवरी (COD) उपलब्ध नहीं है। भुगतान एवं डिलीवरी का समन्वय सीधे हमारी टीम द्वारा किया जाता है।',
-      '🙏 कृपया मेरे ऑर्डर की पुष्टि करें और भुगतान विवरण साझा करें।',
+      'ℹ️ *सूचना:* कैश ऑन डिलीवरी (COD) उपलब्ध नहीं है। भुगतान, लागू शिपिंग शुल्क व डिलीवरी की पुष्टि हमारी टीम द्वारा सीधे की जाती है।',
+      '🙏 कृपया मेरे ऑर्डर और डिलीवरी स्थान के अनुसार लागू शिपिंग शुल्क की पुष्टि करें।',
     ];
     return lines.join('\n');
   }
@@ -129,18 +102,17 @@ export function buildSingleProductWhatsAppMessage(
     '',
     '💰 *BILLING SUMMARY:*',
     `• Product Subtotal: ₹${productTotal.toLocaleString('en-IN')}`,
-    `• Shipping: ${shipping.shippingLabel}`,
-    `• *FINAL ORDER TOTAL: ₹${finalTotal.toLocaleString('en-IN')}*`,
+    `• Shipping Charges: ${SHIPPING_LABEL_SHORT}`,
+    `• *PRODUCT PAYABLE TOTAL (excl. location-based shipping): ₹${productTotal.toLocaleString('en-IN')}*`,
+    `• Shipping Policy: ${SHIPPING_POLICY_MESSAGE}`,
     '',
-    ...(deliveryDetails?.notes?.trim() ? [
-      '📝 *ORDER NOTES:*',
-      `• ${deliveryDetails.notes.trim()}`,
-      '',
-    ] : []),
+    ...(deliveryDetails?.notes?.trim()
+      ? ['📝 *ORDER NOTES:*', `• ${deliveryDetails.notes.trim()}`, '']
+      : []),
     '--------------------------------',
     '✅ *Order Channel:* WhatsApp Only (+91 9896565400)',
-    'ℹ️ *Notice:* No Cash on Delivery. Payment & dispatch arrangements are confirmed directly with our team.',
-    '🙏 Please confirm my order and share payment instructions.',
+    'ℹ️ *Notice:* No Cash on Delivery. Applicable shipping charges and payment instructions are confirmed directly with our team.',
+    '🙏 Please confirm my order, applicable shipping charges for my delivery location, and payment instructions.',
   ];
 
   return lines.join('\n');
@@ -148,7 +120,7 @@ export function buildSingleProductWhatsAppMessage(
 
 /**
  * Generates dynamically pre-filled WhatsApp message for a multi-item cart order.
- * Accepts optional shippingFee and deliveryDetails while maintaining backward compatibility.
+ * Preserves backward-compatible parameter signature while never inventing fixed shipping rates.
  */
 export function buildCartWhatsAppMessage(
   items: CartItem[],
@@ -157,28 +129,17 @@ export function buildCartWhatsAppMessage(
   shippingOrDetails?: number | DeliveryDetails,
   maybeDetails?: DeliveryDetails
 ): string {
-  let shippingFee = 0;
-  let deliveryDetails: DeliveryDetails | undefined = undefined;
-
-  if (typeof shippingOrDetails === 'number') {
-    shippingFee = shippingOrDetails;
-    deliveryDetails = maybeDetails;
-  } else if (typeof shippingOrDetails === 'object' && shippingOrDetails !== null) {
-    deliveryDetails = shippingOrDetails;
-    const isFree = (subtotal - discount) >= FREE_SHIPPING_THRESHOLD;
-    shippingFee = isFree ? 0 : STANDARD_SHIPPING_FEE;
-  } else {
-    const isFree = (subtotal - discount) >= FREE_SHIPPING_THRESHOLD;
-    shippingFee = isFree ? 0 : STANDARD_SHIPPING_FEE;
-  }
+  const deliveryDetails: DeliveryDetails | undefined =
+    typeof shippingOrDetails === 'number'
+      ? maybeDetails
+      : typeof shippingOrDetails === 'object' && shippingOrDetails !== null
+        ? shippingOrDetails
+        : undefined;
 
   const isHindi = deliveryDetails?.lang === 'hi';
   const roundedSubtotal = Math.round(subtotal);
   const roundedDiscount = Math.round(discount);
-  const finalSubtotal = Math.max(0, roundedSubtotal - roundedDiscount);
-  const isFree = finalSubtotal >= FREE_SHIPPING_THRESHOLD;
-  const computedShippingFee = isFree ? 0 : Math.round(shippingFee > 0 ? shippingFee : STANDARD_SHIPPING_FEE);
-  const finalTotal = Math.round(finalSubtotal + (finalSubtotal > 0 ? computedShippingFee : 0));
+  const productPayableTotal = Math.max(0, roundedSubtotal - roundedDiscount);
 
   const productLines = items.map((item, index) => {
     const unitPrice = Math.round(item.product.price);
@@ -191,8 +152,12 @@ export function buildCartWhatsAppMessage(
   const fullAddress = [
     deliveryDetails?.address,
     deliveryDetails?.city,
-    deliveryDetails?.state ? `${deliveryDetails.state}${deliveryDetails?.pincode ? ` - ${deliveryDetails.pincode}` : ''}` : deliveryDetails?.pincode,
-  ].filter(Boolean).join(', ');
+    deliveryDetails?.state
+      ? `${deliveryDetails.state}${deliveryDetails?.pincode ? ` - ${deliveryDetails.pincode}` : ''}`
+      : deliveryDetails?.pincode,
+  ]
+    .filter(Boolean)
+    .join(', ');
 
   if (isHindi) {
     const lines = [
@@ -216,18 +181,17 @@ export function buildCartWhatsAppMessage(
       '💰 *बिलिंग विवरण (Billing Summary):*',
       `• उप-कुल (Subtotal, ${items.reduce((s, i) => s + i.quantity, 0)} उत्पाद): ₹${roundedSubtotal.toLocaleString('en-IN')}`,
       ...(roundedDiscount > 0 ? [`• कूपन छूट: -₹${roundedDiscount.toLocaleString('en-IN')}`] : []),
-      `• शिपिंग शुल्क: ${isFree ? 'मुफ़्त (₹999 या अधिक के ऑर्डर पर)' : `₹${computedShippingFee.toLocaleString('en-IN')} (मानक डिलीवरी शुल्क)`}`,
-      `• *अंतिम कुल ऑर्डर राशि: ₹${finalTotal.toLocaleString('en-IN')}*`,
+      `• शिपिंग शुल्क: ${SHIPPING_LABEL_SHORT_HI}`,
+      `• *उत्पाद देय राशि (शिपिंग को छोड़कर): ₹${productPayableTotal.toLocaleString('en-IN')}*`,
+      `• शिपिंग नीति: ${SHIPPING_POLICY_MESSAGE_HI}`,
       '',
-      ...(deliveryDetails?.notes?.trim() ? [
-        '📝 *विशेष निर्देश / परामर्श नोट:*',
-        `• ${deliveryDetails.notes.trim()}`,
-        '',
-      ] : []),
+      ...(deliveryDetails?.notes?.trim()
+        ? ['📝 *विशेष निर्देश / परामर्श नोट:*', `• ${deliveryDetails.notes.trim()}`, '']
+        : []),
       '--------------------------------',
       '✅ *ऑर्डर माध्यम:* केवल आधिकारिक व्हाट्सएप (+91 9896565400)',
-      'ℹ️ *सूचना:* कैश ऑन डिलीवरी (COD) उपलब्ध नहीं है। भुगतान एवं डिलीवरी का समन्वय सीधे हमारी टीम द्वारा किया जाता है।',
-      '🙏 कृपया मेरे ऑर्डर की पुष्टि करें और भुगतान विवरण साझा करें।',
+      'ℹ️ *सूचना:* कैश ऑन डिलीवरी (COD) उपलब्ध नहीं है। भुगतान, लागू शिपिंग शुल्क व डिलीवरी की पुष्टि हमारी टीम द्वारा सीधे की जाती है।',
+      '🙏 कृपया मेरे ऑर्डर और डिलीवरी स्थान के अनुसार लागू शिपिंग शुल्क की पुष्टि करें।',
     ];
     return lines.join('\n');
   }
@@ -253,18 +217,17 @@ export function buildCartWhatsAppMessage(
     '💰 *BILLING SUMMARY:*',
     `• Subtotal (${items.reduce((s, i) => s + i.quantity, 0)} items): ₹${roundedSubtotal.toLocaleString('en-IN')}`,
     ...(roundedDiscount > 0 ? [`• Coupon Discount: -₹${roundedDiscount.toLocaleString('en-IN')}`] : []),
-    `• Shipping Charges: ${isFree ? 'FREE (Orders of ₹999 or more)' : `₹${computedShippingFee.toLocaleString('en-IN')} (Standard Delivery)`}`,
-    `• *FINAL ORDER TOTAL: ₹${finalTotal.toLocaleString('en-IN')}*`,
+    `• Shipping Charges: ${SHIPPING_LABEL_SHORT}`,
+    `• *PRODUCT PAYABLE TOTAL (excl. location-based shipping): ₹${productPayableTotal.toLocaleString('en-IN')}*`,
+    `• Shipping Policy: ${SHIPPING_POLICY_MESSAGE}`,
     '',
-    ...(deliveryDetails?.notes?.trim() ? [
-      '📝 *ORDER NOTES / SPECIAL INSTRUCTIONS:*',
-      `• ${deliveryDetails.notes.trim()}`,
-      '',
-    ] : []),
+    ...(deliveryDetails?.notes?.trim()
+      ? ['📝 *ORDER NOTES / SPECIAL INSTRUCTIONS:*', `• ${deliveryDetails.notes.trim()}`, '']
+      : []),
     '--------------------------------',
     '✅ *Order Channel:* WhatsApp Only (+91 9896565400)',
-    'ℹ️ *Notice:* No Cash on Delivery. Payment & dispatch arrangements are confirmed directly with our team.',
-    '🙏 Please confirm my order and share payment instructions.',
+    'ℹ️ *Notice:* No Cash on Delivery. Applicable shipping charges and payment instructions are confirmed directly with our team.',
+    '🙏 Please confirm my order, applicable shipping charges for my delivery location, and payment instructions.',
   ];
 
   return lines.join('\n');
@@ -284,4 +247,3 @@ export function openWhatsAppOrder(message: string): void {
   const url = getWhatsAppOrderUrl(message);
   window.open(url, '_blank', 'noopener,noreferrer');
 }
-

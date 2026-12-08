@@ -403,11 +403,13 @@ export const LegalPage: React.FC<LegalPageProps> = ({ type }) => {
                 6. Shipping and Delivery
               </h3>
               <p className="text-[#3A4D38] dark:text-[#C9D8C5]">
-                Orders with an eligible product subtotal of{' '}
-                <strong className="text-[#293B27] dark:text-white">₹999 or more</strong> qualify for
-                Free Shipping as stated on our storefront. For orders below ₹999, applicable delivery
-                charges are communicated directly by our team during order confirmation. For general
-                dispatch information, please also review our{' '}
+                <strong className="text-[#293B27] dark:text-white">
+                  Shipping charges depend on your delivery location. The applicable shipping charges
+                  will be calculated and displayed at checkout.
+                </strong>{' '}
+                Orders are shipped to serviceable postal PIN codes across India, and final shipping
+                charges and dispatch details are confirmed clearly with you before payment and
+                dispatch. Please also review our dedicated{' '}
                 <button
                   type="button"
                   onClick={() => navigate('/shipping-policy')}
@@ -417,13 +419,12 @@ export const LegalPage: React.FC<LegalPageProps> = ({ type }) => {
                 </button>
                 .
               </p>
-              <p className="text-xs px-3.5 py-2.5 rounded-xl bg-[#F7FEF0] dark:bg-[#172116] border border-[#E2FAD3] dark:border-[#2E3C2B] text-[#5C6E5A] dark:text-[#A6B8A4]">
+              <p className="text-xs px-3.5 py-2.5 rounded-xl bg-[#F9FFF5] dark:bg-[#172116] border border-[#E2FAD3] dark:border-[#2E3C2B] text-[#5C6E5A] dark:text-[#A6B8A4]">
                 <strong className="text-[#293B27] dark:text-[#87E64C]">
-                  Draft — Subject to Business &amp; Legal Review:
+                  Delivery Note:
                 </strong>{' '}
-                Exact courier partners, guaranteed dispatch cut-off hours, and region-specific
-                delivery timelines are subject to verification and final confirmation by Kanti Veda
-                operations.
+                Serviceability, courier partners, and transit times vary by delivery destination and
+                are communicated directly by Kanti Veda customer care once your order is confirmed.
               </p>
             </section>
 
@@ -592,44 +593,58 @@ export const LegalPage: React.FC<LegalPageProps> = ({ type }) => {
 
         {type === 'shipping' && (
           <div className="space-y-5">
+            <div className="p-4 sm:p-5 rounded-2xl bg-[#F9FFF5] dark:bg-[#172116] border border-[#E2FAD3] dark:border-[#2E3C2B]">
+              <p className="text-sm sm:text-base font-semibold text-[#293B27] dark:text-[#87E64C] leading-relaxed">
+                Shipping charges depend on your delivery location. The applicable shipping charges
+                will be calculated and displayed at checkout.
+              </p>
+            </div>
+
             <h3 className="text-lg font-serif font-bold text-[#293B27] dark:text-[#87E64C]">
-              1. Shipping Coverage &amp; Rates
+              1. Shipping Coverage &amp; Location-Based Charges
             </h3>
             <p className="text-[#3A4D38] dark:text-[#C9D8C5]">
-              We ship to serviceable pincodes across India. All orders with an eligible product
-              subtotal <strong className="text-[#293B27] dark:text-white">of ₹999 or more</strong>{' '}
-              qualify for Free Shipping. For orders below ₹999, shipping charges are confirmed by
-              our team on WhatsApp (+91 9896565400). Please note:{' '}
+              Kanti Veda delivers to serviceable postal PIN codes across India. Shipping charges
+              depend on your delivery location. The applicable shipping charges will be calculated
+              and displayed at checkout, and our customer care team confirms the complete order and
+              shipping details clearly with you on WhatsApp ({BRAND_INFO.customerCare}) prior to
+              payment and dispatch. Please note:{' '}
               <strong className="text-[#293B27] dark:text-white">
                 No Cash on Delivery (No COD)
               </strong>{' '}
-              is accepted; all orders and payment arrangements are confirmed directly with our team
-              on WhatsApp.
+              is accepted; all orders operate on a prepaid basis confirmed directly with our team.
             </p>
 
             <h3 className="text-lg font-serif font-bold text-[#293B27] dark:text-[#87E64C]">
-              2. Dispatch Timelines
+              2. How Delivery Location Affects Shipping
             </h3>
             <p className="text-[#3A4D38] dark:text-[#C9D8C5]">
-              Orders are typically dispatched from our facility within 24–48 working hours
-              (excluding Sundays and national holidays).
-            </p>
-
-            <h3 className="text-lg font-serif font-bold text-[#293B27] dark:text-[#87E64C]">
-              3. Transit &amp; Estimated Delivery
-            </h3>
-            <p className="text-[#3A4D38] dark:text-[#C9D8C5]">
-              Standard delivery takes approximately 3 to 7 business days, depending on destination
-              distance, regional transit infrastructure, and courier schedules.
-            </p>
-
-            <h3 className="text-lg font-serif font-bold text-[#293B27] dark:text-[#87E64C]">
-              4. Tracking &amp; Courier Updates
-            </h3>
-            <p className="text-[#3A4D38] dark:text-[#C9D8C5]">
-              Once your shipment is dispatched, courier tracking information is shared with you. For
-              delivery inquiries, contact customer support at{' '}
+              Applicable shipping charges, courier availability, and transit duration vary based on
+              your city, state, postal PIN code, parcel weight, and regional courier serviceability.
+              To confirm serviceability for your PIN code in advance, you may contact our support
+              team on WhatsApp at{' '}
               <strong className="text-[#293B27] dark:text-white">{BRAND_INFO.customerCare}</strong>.
+            </p>
+
+            <h3 className="text-lg font-serif font-bold text-[#293B27] dark:text-[#87E64C]">
+              3. Order Verification &amp; Dispatch
+            </h3>
+            <p className="text-[#3A4D38] dark:text-[#C9D8C5]">
+              Once your order details, delivery address, applicable shipping charges, and payment
+              are confirmed, your products are carefully packed and handed over to our delivery
+              partner. Dispatch updates are shared directly with you.
+            </p>
+
+            <h3 className="text-lg font-serif font-bold text-[#293B27] dark:text-[#87E64C]">
+              4. Tracking &amp; Customer Support
+            </h3>
+            <p className="text-[#3A4D38] dark:text-[#C9D8C5]">
+              After dispatch, tracking details are communicated directly via WhatsApp or your
+              registered contact details so you can stay informed about your shipment. For any
+              shipping or delivery inquiry, contact Kanti Veda Customer Care at{' '}
+              <strong className="text-[#293B27] dark:text-white">{BRAND_INFO.customerCare}</strong>{' '}
+              or email{' '}
+              <strong className="text-[#293B27] dark:text-white">{BRAND_INFO.email}</strong>.
             </p>
           </div>
         )}
@@ -637,35 +652,38 @@ export const LegalPage: React.FC<LegalPageProps> = ({ type }) => {
         {type === 'return' && (
           <div className="space-y-5">
             <h3 className="text-lg font-serif font-bold text-[#293B27] dark:text-[#87E64C]">
-              1. Return Eligibility
+              1. Return Eligibility &amp; Hygiene Standards
             </h3>
             <p className="text-[#3A4D38] dark:text-[#C9D8C5]">
-              Because our products are healthcare and personal wellness formulations, opened or
-              consumed products cannot be returned for hygiene and safety reasons. We accept returns
-              or replacements exclusively for:
+              Because our products are Ayurvedic healthcare and personal wellness formulations,
+              opened, unsealed, or partially consumed packs cannot be returned for hygiene and
+              safety reasons. Requests for return or replacement review are considered for:
             </p>
             <ul className="list-disc pl-5 space-y-1.5 text-[#3A4D38] dark:text-[#C9D8C5]">
-              <li>Products received in damaged, broken, or tampered outer condition.</li>
-              <li>Incorrect products delivered that do not match the confirmed order receipt.</li>
-              <li>Products with manufacturing defects in their original sealed packaging.</li>
+              <li>Products received in damaged, leaked, or tampered outer condition.</li>
+              <li>Incorrect products delivered that do not match the confirmed order details.</li>
+              <li>Sealed products with verified packaging or manufacturing defects.</li>
             </ul>
 
             <h3 className="text-lg font-serif font-bold text-[#293B27] dark:text-[#87E64C]">
-              2. Notification Window
+              2. Reporting a Delivery Issue
             </h3>
             <p className="text-[#3A4D38] dark:text-[#C9D8C5]">
-              Damage or delivery discrepancies must be reported to our customer care team within{' '}
-              <strong className="text-[#293B27] dark:text-white">7 days</strong> of verified
-              delivery with photographic evidence.
+              If your order arrives damaged, leaked, or incorrect, please notify our customer care
+              team promptly after delivery via WhatsApp ({BRAND_INFO.customerCare}) or email (
+              {BRAND_INFO.email}) with your order reference and clear photographs of the outer
+              parcel and product condition.
             </p>
 
             <h3 className="text-lg font-serif font-bold text-[#293B27] dark:text-[#87E64C]">
-              3. Refund Processing
+              3. Review, Replacement &amp; Refund Coordination
             </h3>
             <p className="text-[#3A4D38] dark:text-[#C9D8C5]">
-              Approved refunds are credited to the customer’s original payment method or bank
-              account within 5–7 business days following receipt and inspection of the returned
-              parcel.
+              Once your request and supporting photographs are reviewed by our support team, we
+              coordinate directly with you regarding replacement or eligible refund resolution.
+              Order modifications or cancellations may also be requested prior to dispatch by
+              contacting{' '}
+              <strong className="text-[#293B27] dark:text-white">{BRAND_INFO.customerCare}</strong>.
             </p>
           </div>
         )}

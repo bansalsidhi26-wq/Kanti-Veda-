@@ -247,8 +247,8 @@ export const ContactUsPage: React.FC = () => {
                 </h3>
                 <p className="text-xs text-[#5C6E5A] dark:text-[#A0AFA0] leading-relaxed max-w-sm mx-auto">
                   {isHindi
-                    ? 'कांतिवेदा से संपर्क करने के लिए धन्यवाद। हमारी ग्राहक सेवा टीम आपके संदेश की समीक्षा करेगी और 24 कार्य घंटों के भीतर जवाब देगी।'
-                    : 'Thank you for reaching out to Kanti Veda. Our customer support representative will review your inquiry and respond within 24 working hours.'}
+                    ? 'कांतिवेदा से संपर्क करने के लिए धन्यवाद। हमारी ग्राहक सेवा टीम आपके संदेश की समीक्षा करेगी और शीघ्र ही आपसे संपर्क करेगी।'
+                    : 'Thank you for reaching out to Kanti Veda. Our customer support team has received your inquiry and will get back to you soon.'}
                 </p>
                 <button
                   onClick={() => setStatus('idle')}

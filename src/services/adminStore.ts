@@ -778,11 +778,11 @@ export async function fetchSiteContent(): Promise<SiteContent> {
   } catch {}
 
   return {
-    heroTitle: 'Ayurved Ka Anmol Khazana',
+    heroTitle: 'Ayurveda Ka Anmol Khazana',
     heroSubtitle: 'Taking Ayurveda to Every Home',
     heroTagline: 'Pure, classical herbo-mineral preparations and doctor-guided formulations crafted strictly in accordance with authentic Charaka, Sushruta, and Sharangdhara Samhitas.',
     heroBadge: 'Classical Ayurvedic Formulations & Authentic Pharmacopeia',
-    announcementText: 'Namaste! Free Pan-India Delivery on all Ayurvedic orders above ₹999. Formulated under guidance of B.A.M.S. Acharyas.',
+    announcementText: 'NO CASH ON DELIVERY | SHIPPING CHARGES DEPEND ON YOUR DELIVERY LOCATION',
     announcementActive: true,
     announcementLink: '/shop',
     customerCarePhone: BRAND_INFO.customerCare,
